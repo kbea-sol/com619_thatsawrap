@@ -190,7 +190,7 @@ As it runs as a package it needs to understand dependencies, which can make incl
 Sonarqube bypasses this issue, and it lets you manage the project at a top level without having much knowledge of how dependencies interact with each other.
 It also has its downsides, those being that it needs to be hosted and that it can be quite complex to setup in a pipeline.
 
-That said, I'd prefer to use this as I have existing knowledge of how it works which I can't say about EsLint (and the surrounding family of technologies)
+That said.. I'd prefer to use this as I have existing knowledge of how it works, which I can't say about EsLint (and the surrounding family of technologies)
 
 - If the hosting solution allows it sonarQube is preferred
 - Otherwise, client-side tools will be required.
@@ -201,12 +201,20 @@ That said, I'd prefer to use this as I have existing knowledge of how it works w
 
 | Assessment section | Potential tool/stage |
 |---|---|
-| Unit testing | **TBD** |
+| Unit testing - Frontend | Vitest/Jest? |
+| Unit testing - Backend | Pytest |
 | Integration testing | **TBD** |
 | End-to-end testing | **TBD** |
 | Code Coverage | **TBD** |
 
 ---
+
+#### Recommendations
+
+We don't really know which tools we're going to use for each component that needs to be tested yet.
+What we do know is how these tests can be executed.
+
+We'll provide a hook to execute them from the CI environment, if all tests pass then the pipeline proceeds. Else, it's a fail. 
 
 ### Static Analysis
 
@@ -217,6 +225,55 @@ That said, I'd prefer to use this as I have existing knowledge of how it works w
 #### Scheduled Package Scan
 
 Daily cron job which takes a list of dependencies and validates that nothing we're using is outdated. We decouple this from a PR because forcing an update could break other components and muddy the responsibilities of a PR.
+
+---
+
+### Release Toolsuite
+
+This is a general location to consider different options for handling a release. As I have assumed GitHub actions for many of these sections, a lot of the previous sections favour keeping to this ecosystem. However, it's worth detailing potential alternatives and why I've not chosen to lean into them.
+
+| Assessment section | Potential tool/stage |
+|---|---|
+| Release Tools | Github Actions/Jenkins |
+
+
+### GitHub Actions
+GitHub's built-in release pipeline jobs can fulfill many of the benefits that come from a specialised tool that handles releases. For example, you can have a workflow which executes upon selecting a release candidate via the 'on release' trigger, which will run a pipeline against the selected tag which can be catered towards your desired workflow.
+
+This replaces a lot of the functionalities that can be given by a release-specific framework such as Jenkins without having to learn any more additional tools than what would already be required. 
+
+#### Pros
+- Uses tooling we will already have to become familiar with
+- Built-in to the platform, so does not require additional indirection that would come from a dedicated server outside of the GitHub ecosystem
+- Highly configurable
+- Relatively simple API, largely yml
+- Used widely, good support
+
+#### Cons
+- Limited in the set of preconfigured options, much of it will be 'build it yourself'
+- Relatively simple API, largely yml (also a downside, as configuration is largely text-based)
+
+### Jenkins
+Jenkins is a dedicated server which is designed to handle much of the standard release ecosystem, including the handling of tests before a release (for example). It has a wide variety of plugins in its ecosystem which can be used to extend the capabilities of the server.
+
+#### Pros
+- Large existing ecosystem
+- Comes with a dashboard
+- Used widely, good support
+
+#### Cons
+- Overhead of having to run a server
+- Unfamiliar API
+- Much of it's functionality is fulfilled by planned pipeline capabliities that can be reused
+
+### Recommendation
+I recommend using GitHub Actions as the CI/CD platform.
+
+This allows us to build on the capabilities already required for the CI pipeline rather than introducing a separate CI/CD system. The same workflows and configuration can be used to perform testing, build release artifacts and execute deployment processes.
+
+Using GitHub Actions also keeps the CI/CD process within the existing GitHub ecosystem. GitHub already provides interfaces for viewing workflow runs, pull requests, releases and artifacts, providing much of the visibility we would otherwise require a separate CI/CD dashboard to provide.
+
+Jenkins could provide additional functionality and flexibility, but I do not believe this provides sufficient benefit for the project to justify the additional infrastructure and complexity.
 
 ---
 
@@ -231,6 +288,7 @@ E.g. a mandatory security check before we can deploy...
 
 We don't know exactly what is going to be created for an actual release. 
 This may differ from a standard build, so I'm making this a separate section, to be filled once we have an understanding of the architecture.
+
 
 ---
 
