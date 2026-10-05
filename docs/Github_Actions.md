@@ -2,6 +2,14 @@
 
 Very high level overview of a basic workflow. Used for understanding how github actions works.
 
+### Setup
+
+*To setup workflows, we create a workflows folder, and define yml within this hierarchy*
+```bash
+mkdir -p .github/workflows
+touch .github/workflows/actions-example.yml
+```
+
 ### Example
 
 ```yml
