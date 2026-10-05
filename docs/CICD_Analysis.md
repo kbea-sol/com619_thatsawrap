@@ -215,7 +215,11 @@ jobs:
 
 | Assessment section | Potential tool/stage |
 |---|---|
-| Scheduled Pipeline Package Scan | **TBD** |
+| Scheduled Package Scan | Github Actions |
+
+#### Scheduled Package Scan
+
+Daily cron job which takes a list of dependencies and validates that nothing we're using is outdated. We decouple this from a PR because forcing an update could break other components and muddy the responsibilities of a PR.
 
 ---
 
@@ -229,17 +233,24 @@ E.g. a mandatory security check before we can deploy...
 ### Release Build Creation
 
 We don't know exactly what is going to be created for an actual release. 
-This may differ from a standard build, so needs to be highlighted.
+This may differ from a standard build, so I'm making this a separate section, to be filled once we have an understanding of the architecture.
 
 ---
 
 ### Release Build Artifact Storage
 
 Where do we put the release when it's built? Github? Artifactory? Other?
+This needs to be easily accessible from the hosting service, and have protections to avoid modification from unauthorised users once release is finalised. (i.e. r/o protection)
 
 ---
 
 ### Deployment
 
 How do we deploy to a live environment? Does this need staging in a test environment first? Are all tests automatic and already done before this? 
+
+Conceptually the idea would be:
+- Release process places package(s) in shared environment
+- Hosting service is able to grab these from the agreed source
+- Packages are loaded into test environment, validated to work correctly either through automated tests or manual work
+- Packages are installed in live environment
 
