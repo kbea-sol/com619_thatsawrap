@@ -85,75 +85,57 @@
 
 #### Setup
 
-Some example code below for setup. Not sure how valid this is, I ripped it from a blog.
-
 ``` bash
 npm init -y
-npm install eslint -DE
+npm install --save-dev eslint
+npm init @eslint/config@latest
 ```
-**container**
-
-``` yml
-# .eslintrc.yml
-
-env:
-es2021: true
-browser: true
-
-extends:
-    - eslint:recommended
-
-parserOptions:
-ecmaVersion: 2021
-sourceType: module
-```
-**github yml**
+**setup npm installation**
 
 ``` json
 {
-    "scripts": {
-        "lint:js": "eslint src/**/*.js",
-        "lint": "npm run lint:js"
-    }
+  "devDependencies": {
+    "@eslint/css": "^2.0.0",
+    "@eslint/js": "^10.0.1",
+    "@eslint/json": "^2.1.0",
+    "@eslint/markdown": "^8.0.3",
+    "eslint": "^10.12.0",
+    "globals": "^17.13.0",
+    "jest": "^30.5.2",
+    "prettier": "^3.9.9"
+  },
+  "scripts": {
+    "test": "jest",
+    "lint": "eslint ."
+  }
 }
 ```
-**package.json**
+**package.json example**
 
-``` yml
-# .github/workflows/lint.yml
+```js
+import js from "@eslint/js";
+import globals from "globals";
+import json from "@eslint/json";
+import markdown from "@eslint/markdown";
+import css from "@eslint/css";
+import { defineConfig } from "eslint/config";
 
-name: Lint # name of the action (displayed in the github interface)
-
-on: # event list
-  pull_request: # on a pull request to each of these branches
-    branches:
-      - development
-      - staging
-      - production
-
-env: # environment variables (available in any part of the action)
-  NODE_VERSION: 14
-
-jobs: # list of things to do
-  linting:
-    name: Linting # job name (unique id)
-    runs-on: ubuntu-latest # on which machine to run
-    steps: # list of steps
-      - name: Install NodeJS
-        uses: actions/setup-node@v2
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-
-      - name: Code Checkout
-        uses: actions/checkout@v2
-
-      - name: Install Dependencies
-        run: npm ci
-
-      - name: Code Linting
-        run: npm run lint
+export default defineConfig([
+  {
+    ignores : [
+      "node_modules/",
+      "package-lock.json",
+      "dist/"
+    ]
+  },
+  { files: ["**/*.{js,mjs,cjs}"], plugins: { js }, extends: ["js/recommended"], languageOptions: { globals: {...globals.browser, ...globals.node} } },
+  { files: ["**/*.json"], plugins: { json }, language: "json/json", extends: ["json/recommended"] },
+  { files: ["**/*.md"], plugins: { markdown }, language: "markdown/gfm", extends: ["markdown/recommended"] },
+  { files: ["**/*.css"], plugins: { css }, language: "css/css", extends: ["css/recommended"] },
+]);
 ```
-**workflow**
+**EsLint Example (I gave up here, so this is not fully configured)**
+
 
 ### <u>Prettier</u>
 
@@ -197,6 +179,21 @@ jobs:
         with:
           commit-message: "Apply Prettier format"
 ```
+
+#### Recommendation
+I played with setting up EsLint and it requires some npm knowledge to get going.
+Not necessarily difficult but the options it gives you are to setup for
+Js/Css/Json/Ts essentially. Seeing as we're likely using a python backend (maybe Java, the details don't actually matter here) we'd need a separate tool for python.
+
+As it runs as a package it needs to understand dependencies, which can make included files become quite a dense web (imo). I think this sucks so I want to avoid this
+
+Sonarqube bypasses this issue, and it lets you manage the project at a top level without having much knowledge of how dependencies interact with each other.
+It also has its downsides, those being that it needs to be hosted and that it can be quite complex to setup in a pipeline.
+
+That said, I'd prefer to use this as I have existing knowledge of how it works which I can't say about EsLint (and the surrounding family of technologies)
+
+- If the hosting solution allows it sonarQube is preferred
+- Otherwise, client-side tools will be required.
 
 ---
 

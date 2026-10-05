@@ -34,11 +34,16 @@ jobs:
 ```
 
 ### Syntax
+
 name
 - Name for the workflow. Can be seen in the actions sidebar on web
 
+---
+
 run-name
 - Description for workflow when viewing workflow runs. 
+
+---
 
 on
 When the job should occur.
@@ -59,15 +64,20 @@ When the job should occur.
 - workflow_call
     - Executes when another workflow calls this
 
+---
 jobs
+
 What Jobs act under the workflow. A workflow contains one or more jobs, and jobs may depend on each other
 
+---
 runs-on
+
 Runner environment. E.g. ubuntu, ubuntu-slim.
 
+---
 steps
-Steps to perform within a job.
-Essentially commands to run in-container.
+
+**Steps to perform within a job. Essentially commands to run in-container.**
 - run
     - command to run
 - name
