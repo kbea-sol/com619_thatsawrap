@@ -40,14 +40,13 @@
 
 | Assessment section | Potential tool/stage |
 |---|---|
-| Linting | SonarQube/EsLint/Prettier |
+| Linting | SonarQube/EsLint |
+| Formatting | Prettier
 
 
 ### <u>SonarQube Community</u>
 
 #### Capablities
-- Branch analysis
-- Pull Request analysis
 - Quality profiles
 - SSO
 - DevOps capabilities
@@ -56,16 +55,29 @@
 - Client-side extension for pre-verification
 
 #### Pros
-- Covers all required linting capabilities nicely
+- Covers most required linting/static analyis capabilities. Some gaps, but good coverage.
 - Multi-language. Can be used for whole project
 
 #### Cons
 - Requires a server-side host to perform work.
 - Somewhat complex setup process
+- Branch analysis & PR analysis not *natively* supported (plugin & hack available)
 
 #### Setup
 - [Setup found here](https://docs.sonarsource.com/sonarqube-community-build/analyzing-source-code/ci-integration/overview) 
+- Note: Environment dependent. I have tested this within Microsoft Azure and had to do some awkward steps to get it to work. If this option is chosen I will document this properly, but general flow is below.
+- Note2: SonarQube CE does not natively support per-branch tracking or PR comment decoration. There is a [community plugin](https://github.com/mc1arke/sonarqube-community-branch-plugin) which facilitates this, but this will require stapling the version to the most recently supported (26.5). Alternatively, there is a hack around this which involves making a project per-branch.
 
+
+
+```mermaid
+flowchart TD
+    A[GitHub] -->|GitHub Actions| B[SonarQube]
+    B -->|HTTPS| C[Azure VM]
+    C --> D[Nginx reverse proxy]
+    D -->|Docker network: proxy| E[SonarQube container :9000]
+
+```
 ### <u>EsLint</u>
 
 #### Capablities
@@ -179,6 +191,7 @@ jobs:
         with:
           commit-message: "Apply Prettier format"
 ```
+**Example setup from online. I believe this is also available via npm**
 
 #### Recommendation
 I played with setting up EsLint and it requires some npm knowledge to get going.
@@ -192,8 +205,8 @@ It also has its downsides, those being that it needs to be hosted and that it ca
 
 That said.. I'd prefer to use this as I have existing knowledge of how it works, which I can't say about EsLint (and the surrounding family of technologies)
 
-- If the hosting solution allows it sonarQube is preferred
-- Otherwise, client-side tools will be required.
+- I would recommend to use SonarQube. It provides good coverage of both linting and static analysis, without the headaches of having to manage a linting tool for each language we choose to use.
+- Optionally, if we don't feel that SonarQube is enough, we could introduce additional tools per-language to either run in the client standalone or be verified by the pipeline as well. If we chose to do so the key areas to target would be python, css, html from my understanding. Needs clarifying.
 
 ---
 
@@ -207,8 +220,6 @@ That said.. I'd prefer to use this as I have existing knowledge of how it works,
 | End-to-end testing | **TBD** |
 | Code Coverage | **TBD** |
 
----
-
 #### Recommendations
 
 We don't really know which tools we're going to use for each component that needs to be tested yet.
@@ -216,10 +227,13 @@ What we do know is how these tests can be executed.
 
 We'll provide a hook to execute them from the CI environment, if all tests pass then the pipeline proceeds. Else, it's a fail. 
 
+---
+
 ### Static Analysis
 
 | Assessment section | Potential tool/stage |
 |---|---|
+| Static Analysis | SonarQube/Other? |
 | Scheduled Package Scan | Github Actions |
 
 #### Scheduled Package Scan
@@ -228,7 +242,7 @@ Daily cron job which takes a list of dependencies and validates that nothing we'
 
 ---
 
-### Release Toolsuite
+### Release Toolchain
 
 This is a general location to consider different options for handling a release. As I have assumed GitHub actions for many of these sections, a lot of the previous sections favour keeping to this ecosystem. However, it's worth detailing potential alternatives and why I've not chosen to lean into them.
 
@@ -267,7 +281,7 @@ Jenkins is a dedicated server which is designed to handle much of the standard r
 - Much of it's functionality is fulfilled by planned pipeline capabliities that can be reused
 
 ### Recommendation
-I recommend using GitHub Actions as the CI/CD platform.
+I recommend using GitHub Actions as the CI/CD platform (Release Toolchain).
 
 This allows us to build on the capabilities already required for the CI pipeline rather than introducing a separate CI/CD system. The same workflows and configuration can be used to perform testing, build release artifacts and execute deployment processes.
 
@@ -296,6 +310,8 @@ This may differ from a standard build, so I'm making this a separate section, to
 
 Where do we put the release when it's built? Github? Artifactory? Other?
 This needs to be easily accessible from the hosting service, and have protections to avoid modification from unauthorised users once release is finalised. (i.e. r/o protection)
+
+**NEXT TODO**
 
 ---
 
