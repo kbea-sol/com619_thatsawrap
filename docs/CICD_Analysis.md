@@ -207,6 +207,7 @@ That said.. I'd prefer to use this as I have existing knowledge of how it works,
 
 - I would recommend to use SonarQube. It provides good coverage of both linting and static analysis, without the headaches of having to manage a linting tool for each language we choose to use.
 - Optionally, if we don't feel that SonarQube is enough, we could introduce additional tools per-language to either run in the client standalone or be verified by the pipeline as well. If we chose to do so the key areas to target would be python, css, html from my understanding. Needs clarifying.
+- As a separate note, I think a dedicated formatter is probably worth adding regardless of the linting technology used. I've not looked into options here, but am happy to just say prettier for now.
 
 ---
 
@@ -294,7 +295,9 @@ Jenkins could provide additional functionality and flexibility, but I do not bel
 ### Additional Release Checks
 
 Are there any other checks we need to do specifically for release?
-E.g. a mandatory security check before we can deploy...
+E.g. 
+- a mandatory security check before we can deploy
+- artifact validation: does the built package work as expected?
 
 ---
 
