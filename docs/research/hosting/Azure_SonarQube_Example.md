@@ -4,6 +4,8 @@
 
 This document outlines the process used to deploy a SonarQube server on Microsoft Azure, including virtual machine provisioning, SSH access, network configuration, Docker deployment, HTTPS configuration, and GitHub integration.
 
+Please note that the example nginx configuration and docker startup scripts have been provided at 'docs/research/hosting/sonar_example.zip' for further setup information.
+
 ### 1.1. Architecture
 
 The deployment consists of the following components:
