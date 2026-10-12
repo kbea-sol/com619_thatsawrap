@@ -6,7 +6,6 @@ on:
     schedule: 
         # every day at 4am
         - cron: '0 4 * * *'
-    # x:
 jobs:
     stub-scan:
         runs-on: ubuntu-latest
