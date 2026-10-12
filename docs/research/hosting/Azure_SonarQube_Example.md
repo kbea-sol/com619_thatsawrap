@@ -85,7 +85,7 @@ Configure the following settings.
 | Region | Preferably a European region | Availability depends on the subscription. |
 | Image | Ubuntu image published by Canonical | Select a compatible image. |
 | VM size | Approximately 2 vCPUs and 8 GB RAM | A starting point for lightweight workloads. |
-| Example VM size | `B2ats_v2` | Check regional availability, architecture compatibility, and subscription restrictions. |
+| Example VM size | `standard B2ats_v2` | Check regional availability, architecture compatibility, and subscription restrictions. Ensure this is covered in student subscription to avoid fees|
 | Authentication | SSH public key | Preferred over password-based SSH authentication. |
 | Username | Choose a suitable username | This is the account used to connect to the VM. |
 | Inbound ports | Allow SSH (TCP 22) | Restrict access to trusted IP addresses where possible. |
