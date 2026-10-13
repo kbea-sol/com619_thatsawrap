@@ -11,7 +11,7 @@ jobs:
             - name: Stub Build
               run: 'echo "Stub build called"'
 
-            # build step
+            # TODO: build step
             # - name: Build
             # ...
 

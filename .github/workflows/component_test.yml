@@ -19,5 +19,5 @@ jobs:
             #     name: artifact-name
             #     path: destination/for/artifact
 
-            # perform tests on retrieved artifact
+            # TODO: perform tests on retrieved artifact
             # Note: May have to pull artifact(s) within each testing step.

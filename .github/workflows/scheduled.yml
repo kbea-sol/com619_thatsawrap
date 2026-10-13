@@ -13,5 +13,5 @@ jobs:
             - name: Stub Scan
               run: 'echo "scheduled pipeline ran"'
 
-            #dependency vulnerability scan stage
-            #other stages?
+            #TODO: dependency vulnerability scan stage
+            #TODO: other stages?
