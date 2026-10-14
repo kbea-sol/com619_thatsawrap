@@ -6,7 +6,7 @@ on:
     push:
     pull_request:
 jobs:
-    test:
+    python_test:
         runs-on: ubuntu-latest
         steps: 
             - name: Checkout repository
@@ -24,4 +24,4 @@ jobs:
 
             - name: Run tests
               run: |
-                python -m pytest
+                python -m pytest -v
