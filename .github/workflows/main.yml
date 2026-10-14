@@ -1,0 +1,10 @@
+#ensure that the main branch is linted on push 
+name: Main
+on:
+  push:
+    branches:
+      - main
+jobs:
+  lint:
+    uses: ./.github/workflows/component_lint.yml
+    secrets: inherit
