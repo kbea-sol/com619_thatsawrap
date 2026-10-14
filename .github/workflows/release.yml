@@ -1,0 +1,25 @@
+# Release parent workflow
+# Uses a dependency chain, where each job requires the last to succeed before executing.
+
+name : Release
+on:
+    #May need to be restricted to certain release actions. Keep generic for now
+    release:
+jobs:
+    #TODO: may want a dependency retrieval step here as a requirement before anything else. 
+    #Not deciding this yet as project structure is not fully established, and this may end up being redundant.
+    build:
+        uses: ./.github/workflows/component_build.yml
+    test:
+        uses: ./.github/workflows/component_test.yml
+        needs: build
+    #TODO: If required, additional checks should go here in the dependency chain.
+    publish-release:
+        uses: ./.github/workflows/component_publish-release.yml
+        needs: [build, test]
+        permissions:
+            contents: write
+
+    #run parallel to other jobs. May be preferrable to pass artifacts at a later date from build.
+    lint:
+        uses: ./.github/workflows/component_lint.yml
