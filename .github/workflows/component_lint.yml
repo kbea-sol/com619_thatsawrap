@@ -1,0 +1,21 @@
+# Stub lint workflow
+# For each component of linting, should have a separate workflow file defining this. See pull_request.yml for general structure
+
+#Note: both linting & static analysis jobs are done here. If required, we can split these at a later date
+
+name: Lint
+on:
+    workflow_call:
+jobs:
+    lint:
+        runs-on: ubuntu-latest
+        steps: 
+            - name: Stub lint
+              run: 'echo "Stub lint called"'
+            
+            # If we require a build first, should establish this in parent and pull artifact.
+            # See test.yml for an example.
+
+            # TODO: SonarQube stage
+            # TODO: Prettier stage
+            # TODO: Other(?) stage
