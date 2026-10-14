@@ -89,3 +89,11 @@ The reusable `SonarQube` workflow is invoked through `workflow_call` by another 
 2. Runs `SonarSource/sonarqube-scan-action` v6.0.0, also pinned to a commit SHA.
 3. Authenticates with the server using the `SONAR_TOKEN` and `SONAR_HOST_URL` secrets.
 4. Submits analysis results to SonarQube.
+
+### 6. Swap File
+
+Swap space is required due to the limitations that arise from using a Student License.
+
+These VMs are restricted to having 1GB of RAM, which is not sufficient for the configuration used here.
+
+To bypass this, we use a large swap space (virtual memory on-disk) as a replacement to physical RAM. This comes at a cost of performance, but it is not expected that this will cause issues on this deployment.
