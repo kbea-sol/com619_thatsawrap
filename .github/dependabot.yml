@@ -32,4 +32,11 @@ updates:
     schedule:
       interval: "daily"
 
+  # Enable version updates for pip
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "daily"
+
+
 
