@@ -1,0 +1,23 @@
+# Stub test workflow
+# For each component of testing, should have a separate workflow file defining this. See pull_request.yml for general structure
+
+name: Test
+on:
+    workflow_call:
+jobs:
+    test:
+        runs-on: ubuntu-latest
+        steps: 
+            - name: Stub Test
+              run: 'echo "Stub test called"'
+
+            # retrieve build artifact 
+            # https://github.com/actions/download-artifact
+            # - name: Download build artifact
+            #   uses: actions/download-artifact@v8
+            #   with: 
+            #     name: artifact-name
+            #     path: destination/for/artifact
+
+            # TODO: perform tests on retrieved artifact
+            # Note: May have to pull artifact(s) within each testing step.
