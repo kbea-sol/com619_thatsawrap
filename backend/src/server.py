@@ -1,0 +1,154 @@
+import os
+import sys
+
+import uvicorn
+from fastapi import FastAPI
+
+DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
+
+app = FastAPI(debug=DEBUG)
+
+
+@app.get("/")
+def read_root():
+    # implementation yet to be done
+    pass
+
+
+@app.post("/api/auth/register")
+def register():
+    # implementation yet to be done
+    pass
+
+
+@app.post("/api/auth/login")
+def login():
+    # implementation yet to be done
+    pass
+
+
+@app.get("/api/users/me")
+def get_me():
+    # implementation yet to be done
+    pass
+
+
+@app.patch("/api/users/me")
+def update_me():
+    # implementation yet to be done
+    pass
+
+
+@app.post("/api/users/me/avatar")
+def upload_avatar():
+    # implementation yet to be done
+    pass
+
+
+@app.get("/api/users/{user_id}/avatar")
+def get_user_avatar(user_id: int):
+    # separate endpoint for getting the photo, as having a large file in the payload could slow the response down
+    # implementation yet to be done
+    pass
+
+
+@app.get("/api/recipes")
+def list_recipes(privacy: str = "public", is_favourite: bool = False):
+    # is_favourite might not be necessary but included for now
+    # implementation yet to be done
+    pass
+
+
+@app.post("/api/recipes")
+def create_recipe():
+    # implementation yet to be done
+    pass
+
+
+@app.get("/api/recipes/{recipe_id}")
+def get_recipe(recipe_id: int):
+    # implementation yet to be done
+    pass
+
+
+@app.put("/api/recipes/{recipe_id}")
+def update_recipe(recipe_id: int):
+    # implementation yet to be done
+    pass
+
+
+@app.delete("/api/recipes/{recipe_id}")
+def delete_recipe(recipe_id: int):
+    # implementation yet to be done
+    pass
+
+
+@app.post("/api/recipes/{recipe_id}/photo")
+def upload_recipe_photo(recipe_id: int):
+    # implementation yet to be done
+    pass
+
+
+@app.get("/api/recipes/{recipe_id}/photo")
+def get_recipe_photo(recipe_id: int):
+    # separate endpoint for getting the photo, as having a large file in the payload could slow the response down
+    # implementation yet to be done
+    pass
+
+
+@app.put("/api/recipes/{recipe_id}/like")
+def like_recipe(recipe_id: int):
+    # implementation yet to be done
+    pass
+
+
+@app.delete("/api/recipes/{recipe_id}/like")
+def unlike_recipe(recipe_id: int):
+    # implementation yet to be done
+    pass
+
+
+@app.put("/api/recipes/{recipe_id}/favourite")
+def favourite_recipe(recipe_id: int):
+    # implementation yet to be done
+    pass
+
+
+@app.delete("/api/recipes/{recipe_id}/favourite")
+def unfavourite_recipe(recipe_id: int):
+    # implementation yet to be done
+    pass
+
+
+@app.get("/api/recipes/{recipe_id}/comments")
+def list_comments(recipe_id: int):
+    # implementation yet to be done
+    pass
+
+
+@app.post("/api/recipes/{recipe_id}/comments")
+def add_comment(recipe_id: int):
+    # implementation yet to be done
+    pass
+
+
+@app.put("/api/comments/{comment_id}")
+def edit_comment(comment_id: int):
+    # implementation yet to be done
+    pass
+
+
+@app.delete("/api/comments/{comment_id}")
+def delete_comment(comment_id: int):
+    # implementation yet to be done
+    pass
+
+
+def main(argv=sys.argv[1:]):
+    try:
+        uvicorn.run("server:app", host="0.0.0.0", port=3001, reload=DEBUG)
+    except KeyboardInterrupt:
+        pass
+
+if __name__ == "__main__":
+    main()
