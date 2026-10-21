@@ -1,0 +1,24 @@
+# Stub build workflow
+# For each component of building, should have a separate workflow file defining this. See pull_request.yml for general structure
+
+name: Build
+on:
+    workflow_call:
+jobs:
+    build:
+        runs-on: ubuntu-latest
+        steps: 
+            - name: Stub Build
+              run: 'echo "Stub build called"'
+
+            # TODO: build step
+            # - name: Build
+            # ...
+
+            # upload artifact step (uses: actions/upload-artifact...)
+            # https://github.com/actions/upload-artifact
+            # - name: Upload build artifact
+            #   uses: actions/upload-artifact@v7
+            #   with: 
+            #     name: artifact-name
+            #     path: location/of/artifact
