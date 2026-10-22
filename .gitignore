@@ -1,1 +1,6 @@
 *.pyc
+backend/.coverage
+backend/.coverage.*
+backend/htmlcov/
+*.env
+*.idea
