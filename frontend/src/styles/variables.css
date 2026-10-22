@@ -1,0 +1,271 @@
+
+/* ========================================
+   Design tokens — That's a Wrap
+   Based on the Figma Material Design palette
+   ======================================== */
+
+/* ----------------------------------------
+   Light theme (default)
+   ---------------------------------------- */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Primary */
+  --md-primary: #6A5F11;
+  --md-surface-tint: #6A5F11;
+  --md-on-primary: #FFFFFF;
+  --md-primary-container: #F3E489;
+  --md-on-primary-container: #504700;
+
+  /* Secondary */
+  --md-secondary: #8F4B38;
+  --md-on-secondary: #FFFFFF;
+  --md-secondary-container: #FFDBD1;
+  --md-on-secondary-container: #723523;
+
+  /* Tertiary */
+  --md-tertiary: #865219;
+  --md-on-tertiary: #FFFFFF;
+  --md-tertiary-container: #FFDCBF;
+  --md-on-tertiary-container: #6A3B01;
+
+  /* Error */
+  --md-error: #BA1A1A;
+  --md-on-error: #FFFFFF;
+  --md-error-container: #FFDAD6;
+  --md-on-error-container: #93000A;
+
+  /* Background and surfaces */
+  --md-background: #FFF9EB;
+  --md-on-background: #1D1C13;
+  --md-surface: #FFF9EB;
+  --md-on-surface: #1D1C13;
+  --md-surface-variant: #E8E2D0;
+  --md-on-surface-variant: #4A4739;
+
+  /* Outlines and overlays */
+  --md-outline: #7B7768;
+  --md-outline-variant: #CCC6B5;
+  --md-shadow: #000000;
+  --md-scrim: #000000;
+
+  /* Inverse colours */
+  --md-inverse-surface: #333027;
+  --md-inverse-on-surface: #F6F0E2;
+  --md-inverse-primary: #D6C870;
+
+  /* Primary fixed */
+  --md-primary-fixed: #F3E489;
+  --md-on-primary-fixed: #201C00;
+  --md-primary-fixed-dim: #D6C870;
+  --md-on-primary-fixed-variant: #504700;
+
+  /* Secondary fixed */
+  --md-secondary-fixed: #FFDBD1;
+  --md-on-secondary-fixed: #3A0B01;
+  --md-secondary-fixed-dim: #FFB5A0;
+  --md-on-secondary-fixed-variant: #723523;
+
+  /* Tertiary fixed */
+  --md-tertiary-fixed: #FFDCBF;
+  --md-on-tertiary-fixed: #2D1600;
+  --md-tertiary-fixed-dim: #FDB876;
+  --md-on-tertiary-fixed-variant: #6A3B01;
+
+  /* Surface containers */
+  --md-surface-dim: #DFDACC;
+  --md-surface-bright: #FFF9EB;
+  --md-surface-container-lowest: #FFFFFF;
+  --md-surface-container-low: #F9F3E5;
+  --md-surface-container: #F3EDE0;
+  --md-surface-container-high: #EDE8DA;
+  --md-surface-container-highest: #E8E2D4;
+}
+
+
+/* ----------------------------------------
+   Dark theme
+   ---------------------------------------- */
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Primary */
+  --md-primary: #D6C870;
+  --md-surface-tint: #D6C870;
+  --md-on-primary: #373100;
+  --md-primary-container: #504700;
+  --md-on-primary-container: #F3E489;
+
+  /* Secondary */
+  --md-secondary: #FFB5A0;
+  --md-on-secondary: #561F0F;
+  --md-secondary-container: #723523;
+  --md-on-secondary-container: #FFDBD1;
+
+  /* Tertiary */
+  --md-tertiary: #FDB876;
+  --md-on-tertiary: #4B2800;
+  --md-tertiary-container: #6A3B01;
+  --md-on-tertiary-container: #FFDCBF;
+
+  /* Error */
+  --md-error: #FFB4AB;
+  --md-on-error: #690005;
+  --md-error-container: #93000A;
+  --md-on-error-container: #FFDAD6;
+
+  /* Background and surfaces */
+  --md-background: #15130C;
+  --md-on-background: #E8E2D4;
+  --md-surface: #15130C;
+  --md-on-surface: #E8E2D4;
+  --md-surface-variant: #4A4739;
+  --md-on-surface-variant: #CCC6B5;
+
+  /* Outlines and overlays */
+  --md-outline: #959181;
+  --md-outline-variant: #4A4739;
+  --md-shadow: #000000;
+  --md-scrim: #000000;
+
+  /* Inverse colours */
+  --md-inverse-surface: #E8E2D4;
+  --md-inverse-on-surface: #333027;
+  --md-inverse-primary: #6A5F11;
+
+  /* Primary fixed */
+  --md-primary-fixed: #F3E489;
+  --md-on-primary-fixed: #201C00;
+  --md-primary-fixed-dim: #D6C870;
+  --md-on-primary-fixed-variant: #504700;
+
+  /* Secondary fixed */
+  --md-secondary-fixed: #FFDBD1;
+  --md-on-secondary-fixed: #3A0B01;
+  --md-secondary-fixed-dim: #FFB5A0;
+  --md-on-secondary-fixed-variant: #723523;
+
+  /* Tertiary fixed */
+  --md-tertiary-fixed: #FFDCBF;
+  --md-on-tertiary-fixed: #2D1600;
+  --md-tertiary-fixed-dim: #FDB876;
+  --md-on-tertiary-fixed-variant: #6A3B01;
+
+  /* Surface containers */
+  --md-surface-dim: #15130C;
+  --md-surface-bright: #3C3930;
+  --md-surface-container-lowest: #100E07;
+  --md-surface-container-low: #1D1C13;
+  --md-surface-container: #212017;
+  --md-surface-container-high: #2C2A21;
+  --md-surface-container-highest: #37352B;
+}
+
+
+/* ----------------------------------------
+   Typography
+   Shared between themes
+   ---------------------------------------- */
+
+:root {
+  /* Font families */
+  --font-family-base: Arial, Helvetica, sans-serif;
+  --font-family-heading: var(--font-family-base);
+  --font-family-monospace: "Courier New", monospace;
+
+  /* Font sizes */
+  --font-size-xs: 0.75rem;    /* 12px */
+  --font-size-sm: 0.875rem;   /* 14px */
+  --font-size-base: 1rem;     /* 16px */
+  --font-size-lg: 1.125rem;   /* 18px */
+  --font-size-xl: 1.25rem;    /* 20px */
+  --font-size-2xl: 1.5rem;    /* 24px */
+  --font-size-3xl: 2rem;      /* 32px */
+  --font-size-4xl: 2.5rem;    /* 40px */
+
+  /* Font weights */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Line heights */
+  --line-height-tight: 1.2;
+  --line-height-heading: 1.3;
+  --line-height-base: 1.5;
+  --line-height-relaxed: 1.75;
+
+  /* Letter spacing */
+  --letter-spacing-tight: -0.025em;
+  --letter-spacing-normal: 0;
+  --letter-spacing-wide: 0.05em;
+}
+
+
+/* ----------------------------------------
+   Spacing
+   ---------------------------------------- */
+
+:root {
+  --spacing-0: 0;
+  --spacing-1: 0.25rem;  /* 4px */
+  --spacing-2: 0.5rem;   /* 8px */
+  --spacing-3: 0.75rem;  /* 12px */
+  --spacing-4: 1rem;     /* 16px */
+  --spacing-5: 1.25rem;  /* 20px */
+  --spacing-6: 1.5rem;   /* 24px */
+  --spacing-8: 2rem;     /* 32px */
+  --spacing-10: 2.5rem;  /* 40px */
+  --spacing-12: 3rem;    /* 48px */
+  --spacing-16: 4rem;    /* 64px */
+}
+
+
+/* ----------------------------------------
+   Borders and shapes
+   ---------------------------------------- */
+
+:root {
+  --border-width: 1px;
+  --border-width-thick: 2px;
+
+  --radius-none: 0;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-full: 9999px;
+}
+
+
+/* ----------------------------------------
+   Shadows
+   ---------------------------------------- */
+
+:root {
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.08);
+  --shadow-md: 0 2px 6px rgb(0 0 0 / 0.12);
+  --shadow-lg: 0 4px 12px rgb(0 0 0 / 0.16);
+}
+
+
+/* ----------------------------------------
+   Layout and interaction
+   ---------------------------------------- */
+
+:root {
+  --content-max-width: 1200px;
+  --header-height: 64px;
+
+  --transition-fast: 150ms ease-in-out;
+  --transition-normal: 250ms ease-in-out;
+
+  --z-index-dropdown: 100;
+  --z-index-sticky: 200;
+  --z-index-overlay: 300;
+  --z-index-modal: 400;
+  --z-index-tooltip: 500;
+}
