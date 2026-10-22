@@ -3,6 +3,9 @@
 name: Python Test
 on:
     workflow_call:
+    push:
+      path:
+      - 'backend/**'
 jobs:
     python_test:
         runs-on: ubuntu-latest
