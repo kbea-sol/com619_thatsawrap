@@ -41,8 +41,7 @@
       "src/**/*.{js,jsx}",
       "!src/**/*.test.{js,jsx}",
       "!src/api/*",
-      "!src/reportWebVitals.js",
-      "!src/index.js"
+      "!src/reportWebVitals.js"
     ],
     "coverageReporters": ["text", "html"],
     "coverageThreshold": {
