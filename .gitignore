@@ -1,3 +1,5 @@
 # secrets and local config
 .env
 *.pyc
+
+*.coverage

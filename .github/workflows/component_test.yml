@@ -10,6 +10,8 @@ jobs:
         steps: 
             - name: Stub Test
               run: 'echo "Stub test called"'
+    react_test:
+        uses: ./.github/workflows/component_react_test.yml
 
             # retrieve build artifact 
             # https://github.com/actions/download-artifact

@@ -12,9 +12,6 @@ jobs:
     component_test:
         uses: ./.github/workflows/component_test.yml
         needs: build
-    react_test:
-        uses: ./.github/workflows/react_test.yml
-        needs: build
     #run parallel to other jobs. May be preferrable to pass artifacts at a later date from build.
     lint:
         uses: ./.github/workflows/component_lint.yml
