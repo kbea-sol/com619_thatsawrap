@@ -2,9 +2,6 @@ name: React Test
 
 on:
   workflow_call:
-  push:
-    paths:
-      - 'frontend/**'
 
 jobs:
   react_test:
