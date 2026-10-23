@@ -6,6 +6,6 @@
 *.idea
 
 # Coverage reports
-backend/.coverage
-backend/.coverage.*
+*/.coverage
+*/.coverage.*
 backend/htmlcov/
