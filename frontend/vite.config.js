@@ -16,6 +16,28 @@ export default defineConfig({
       }
     })
   ],
+  test: {
+    globals: true,
+    environment: 'jsdom',
+    // Keep your existing setup file, if any
+    setupFiles: ['./src/setupTests.js'],
+    clearMocks: false,
+    coverage: {
+        include: ['src/**/*.{js,jsx}'],
+        exclude: [
+        'src/**/*.test.{js,jsx}',
+        'src/reportWebVitals.js',
+        'src/index.js',
+        ],
+        reporter: ['text', 'html'],
+        thresholds: {
+        lines: 70,
+        functions: 70,
+        branches: 70,
+        statements: 70,
+        },
+    },
+  },
   server: {
     host: '0.0.0.0',
     port: 3000,
