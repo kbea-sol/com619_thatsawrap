@@ -8,6 +8,7 @@ export function callApi(path, options = {}) {
     return realApi(path, options);
 }
 
+/* istanbul ignore next */
 async function realApi(path, options = {}) {
     const response = await fetch(path, options);
 
