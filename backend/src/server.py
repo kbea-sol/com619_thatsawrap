@@ -10,145 +10,168 @@ app = FastAPI(debug=DEBUG)
 
 
 @app.get("/")
-def read_root():
+def read_root(): # pragma: no cover 
+    # TODO Exclusion to be remove once implementation is done
     # implementation yet to be done
     pass
 
 
 @app.post("/api/auth/register")
-def register():
+def register(): # pragma: no cover 
+    # TODO Exclusion to be remove once implementation is done
     # implementation yet to be done
     pass
 
 
 @app.post("/api/auth/login")
-def login():
+def login(): # pragma: no cover 
+    # TODO Exclusion to be remove once implementation is done
     # implementation yet to be done
     pass
 
 
 @app.get("/api/users/me")
-def get_me():
+def get_me(): # pragma: no cover 
+    # TODO Exclusion to be remove once implementation is done
     # implementation yet to be done
     pass
 
 
 @app.patch("/api/users/me")
-def update_me():
+def update_me(): # pragma: no cover 
+    # TODO Exclusion to be remove once implementation is done
     # implementation yet to be done
     pass
 
 
 @app.post("/api/users/me/avatar")
-def upload_avatar():
+def upload_avatar(): # pragma: no cover 
+    # TODO Exclusion to be remove once implementation is done
     # implementation yet to be done
     pass
 
 
 @app.get("/api/users/{user_id}/avatar")
-def get_user_avatar(user_id: int):
+def get_user_avatar(user_id: int): # pragma: no cover 
+    # TODO Exclusion to be remove once implementation is done
     # separate endpoint for getting the photo, as having a large file in the payload could slow the response down
     # implementation yet to be done
     pass
 
 
 @app.get("/api/recipes")
-def list_recipes(privacy: str = "public", is_favourite: bool = False):
+def list_recipes(privacy: str = "public", is_favourite: bool = False): # pragma: no cover 
+    # TODO Exclusion to be remove once implementation is done
     # is_favourite might not be necessary but included for now
     # implementation yet to be done
     pass
 
 
 @app.post("/api/recipes")
-def create_recipe():
+def create_recipe(): # pragma: no cover 
+    # TODO Exclusion to be remove once implementation is done
     # implementation yet to be done
     pass
 
 
 @app.get("/api/recipes/{recipe_id}")
-def get_recipe(recipe_id: int):
+def get_recipe(recipe_id: int): # pragma: no cover 
+    # TODO Exclusion to be remove once implementation is done
     # implementation yet to be done
     pass
 
 
 @app.put("/api/recipes/{recipe_id}")
-def update_recipe(recipe_id: int):
+def update_recipe(recipe_id: int): # pragma: no cover 
+    # TODO Exclusion to be remove once implementation is done
     # implementation yet to be done
     pass
 
 
 @app.delete("/api/recipes/{recipe_id}")
-def delete_recipe(recipe_id: int):
+def delete_recipe(recipe_id: int): # pragma: no cover 
+    # TODO Exclusion to be remove once implementation is done
     # implementation yet to be done
     pass
 
 
 @app.post("/api/recipes/{recipe_id}/photo")
-def upload_recipe_photo(recipe_id: int):
+def upload_recipe_photo(recipe_id: int): # pragma: no cover 
+    # TODO Exclusion to be remove once implementation is done
     # implementation yet to be done
     pass
 
 
 @app.get("/api/recipes/{recipe_id}/photo")
-def get_recipe_photo(recipe_id: int):
+def get_recipe_photo(recipe_id: int): # pragma: no cover 
+    # TODO Exclusion to be remove once implementation is done
     # separate endpoint for getting the photo, as having a large file in the payload could slow the response down
     # implementation yet to be done
     pass
 
 
 @app.put("/api/recipes/{recipe_id}/like")
-def like_recipe(recipe_id: int):
+def like_recipe(recipe_id: int): # pragma: no cover 
+    # TODO Exclusion to be remove once implementation is done
     # implementation yet to be done
     pass
 
 
 @app.delete("/api/recipes/{recipe_id}/like")
-def unlike_recipe(recipe_id: int):
+def unlike_recipe(recipe_id: int): # pragma: no cover 
+    # TODO Exclusion to be remove once implementation is done
     # implementation yet to be done
     pass
 
 
 @app.put("/api/recipes/{recipe_id}/favourite")
-def favourite_recipe(recipe_id: int):
+def favourite_recipe(recipe_id: int): # pragma: no cover 
+    # TODO Exclusion to be remove once implementation is done
     # implementation yet to be done
     pass
 
 
 @app.delete("/api/recipes/{recipe_id}/favourite")
-def unfavourite_recipe(recipe_id: int):
+def unfavourite_recipe(recipe_id: int): # pragma: no cover 
+    # TODO Exclusion to be remove once implementation is done
     # implementation yet to be done
     pass
 
 
 @app.get("/api/recipes/{recipe_id}/comments")
-def list_comments(recipe_id: int):
+def list_comments(recipe_id: int): # pragma: no cover 
+    # TODO Exclusion to be remove once implementation is done
     # implementation yet to be done
     pass
 
 
 @app.post("/api/recipes/{recipe_id}/comments")
-def add_comment(recipe_id: int):
+def add_comment(recipe_id: int): # pragma: no cover 
+    # TODO Exclusion to be remove once implementation is done
     # implementation yet to be done
     pass
 
 
 @app.put("/api/comments/{comment_id}")
-def edit_comment(comment_id: int):
+def edit_comment(comment_id: int): # pragma: no cover 
+    # TODO Exclusion to be remove once implementation is done
     # implementation yet to be done
     pass
 
 
 @app.delete("/api/comments/{comment_id}")
-def delete_comment(comment_id: int):
+def delete_comment(comment_id: int): # pragma: no cover 
+    # TODO Exclusion to be remove once implementation is done
     # implementation yet to be done
     pass
 
 
-def main(argv=sys.argv[1:]):
+def main(argv=sys.argv[1:]): # pragma: no cover 
+    # TODO Exclusion to be remove once implementation is done
     try:
         uvicorn.run("server:app", host="0.0.0.0", port=3001, reload=DEBUG)
     except KeyboardInterrupt:
         pass
 
-if __name__ == "__main__":
+if __name__ == "__main__": # pragma: no cover 
     main()

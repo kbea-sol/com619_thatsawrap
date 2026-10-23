@@ -6,7 +6,7 @@ import os
 import psycopg
 
 
-def get_db():
+def get_db(): # pragma: no cover
     # one connection per request
     # can be changed further to use connection pooling if needed
     # psycopg does not autocommit, so write queries must call conn.commit()
