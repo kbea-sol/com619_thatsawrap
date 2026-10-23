@@ -1,6 +1,11 @@
+# secrets and local config
+*.env
+
+# Python metadata
 *.pyc
+*.idea
+
+# Coverage reports
 backend/.coverage
 backend/.coverage.*
 backend/htmlcov/
-*.env
-*.idea
