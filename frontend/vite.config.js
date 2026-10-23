@@ -2,6 +2,9 @@
 import { defineConfig, transformWithOxc  } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 
+// convert js files to jsx to fix build issues
+// Added as part of migration from cra to vite
+// See: https://github.com/kbea-sol/com619_thatsawrap/issues/65
 const jsxInJs = {
   name: 'jsx-in-js',
   enforce: 'pre',
