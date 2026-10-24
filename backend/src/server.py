@@ -2,7 +2,10 @@ import os
 import sys
 
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
+from typing import Annotated
+from backend.src.dao.user_dao import UserDao
+from backend.src.dao.daos import get_user_dao
 
 DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
 
@@ -31,9 +34,10 @@ def login(): # pragma: no cover
 
 
 @app.get("/api/users/me")
-def get_me(): # pragma: no cover 
+def get_me(dao : Annotated[UserDao, Depends(get_user_dao)]): # pragma: no cover 
     # TODO Exclusion to be remove once implementation is done
     # implementation yet to be done
+    dao.get_user()
     pass
 
 

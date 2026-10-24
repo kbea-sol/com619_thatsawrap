@@ -2,12 +2,13 @@ from typing import Annotated
 
 from fastapi import Depends, FastAPI
 from fastapi.security import OAuth2PasswordBearer
+from backend.src.dao.user_dao import UserDao
 
 """Initial stub for login operations. Subject to change"""
 class LoginController:
-    def __init__(self, database_interface):
+    def __init__(self, db_if : UserDao):
         # Acts as an interface to the database
-        self.database_interface = database_interface
+        self.db_if = db_if
 
     """Attempt to login as user"""
     def try_login(self, username : str, password : str) -> tuple[bool, str]:
