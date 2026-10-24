@@ -15,10 +15,19 @@ class FakeDatabase:
 
     """Mock a row of data being returned from the database"""
     def mock_fetchone(self, row : tuple | None):
-        #return value of execute is a cursor, which hosts the fetchone method
+        #replace the value of fetchone in cursor
         self._cursor.fetchone.return_value = row
 
     """Mock many rows of data being returned from the database"""
     def mock_fetchall(self, rows : list[tuple]):
-        #return value of execute is a cursor, which hosts the fetchall method
-        self._cursor.return_value.fetchall.return_value = rows
+        #replace the value of fetchall in cursor
+        self._cursor.fetchall.return_value = rows
+
+    def mock_rowcount(self, count: int):
+        self._cursor.rowcount = count
+
+    def mock_commit(self):
+        self.connection.commit.return_value = None
+
+    def mock_rollback(self):
+        self.connection.rollback.return_value = None
