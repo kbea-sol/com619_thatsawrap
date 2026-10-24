@@ -9,8 +9,8 @@ class UserDao:
     def __init__(self, conn : Connection):
         self._conn = conn
 
-    def get_user(self, conn : Connection, user_id : int) -> 'User|None':
-        row = conn.execute(
+    def get_user(self, user_id : int) -> 'User|None':
+        row = self._conn.execute(
             "SELECT id FROM users WHERE id = %s",
             (user_id,),
         ).fetchone()
