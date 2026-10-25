@@ -5,13 +5,13 @@ from tests.fakes.fake_database import FakeDatabase
 """Ensure that we handle returning results from the database correctly"""
 def test_get_user_returns_user():
     db = FakeDatabase()
-    db.mock_fetchone((42,"Simon", "fake_password_hash"))
+    db.mock_fetchone((42,"Simon", "fake_hashed_password"))
 
     dao = UserDao(db.get_connection())
 
     user = dao.get_user(42)
 
-    assert user == User(id=42, username="Simon", password_hash="fake_password_hash")
+    assert user == User(id=42, username="Simon", hashed_password="fake_hashed_password")
 
 """Ensure that we handle returning no results from the database correctly"""
 def test_get_user_invalid_returns_none():

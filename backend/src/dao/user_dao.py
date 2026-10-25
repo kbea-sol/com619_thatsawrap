@@ -12,11 +12,22 @@ class UserDao:
     def get_user(self, user_id : int) -> 'User|None':
         #TODO: ensure correct column names are used
         row = self._conn.execute(
-            "SELECT id, username, password_hash FROM users WHERE id = %s",
+            "SELECT id, username, hashed_password FROM users WHERE id = %s",
             (user_id,),
         ).fetchone()
 
         if row is None:
             return None
 
-        return User(id=row[0], username=row[1], password_hash=row[2])
+        return User(id=row[0], username=row[1], hashed_password=row[2])
+
+    def get_user(self, username : str) -> 'User|None':
+        row = self._conn.execute(
+            "SELECT id, username, hashed_password FROM users WHERE username = %s",
+            (username,),
+        ).fetchone()
+
+        if row is None:
+            return None
+
+        return User(id=row[0], username=row[1], hashed_password=row[2])

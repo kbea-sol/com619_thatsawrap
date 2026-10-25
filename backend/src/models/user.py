@@ -6,7 +6,7 @@ from dataclasses import dataclass
 class User:
     id : int
     username : str
-    password_hash : str
+    hashed_password : str
 
 class UserPD(BaseModel):
     id : int

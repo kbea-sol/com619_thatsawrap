@@ -9,7 +9,7 @@ from src.models.user import UserPD
 from src.controller.login_controller import LoginController
 import src.dao.daos as daos
 import src.controller.controllers as controllers
-import src.auth.session as session
+import backend.src.auth.session_auth as session_auth
 
 DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
 
@@ -46,10 +46,9 @@ def login(
 # We don't want to put the password in the response, so use UserPD
 @app.get("/api/users/me", response_model=UserPD)
 def get_me(
-    user_id: Annotated[int, Depends(session.get_current_user_id)],
-    dao : Annotated[UserDao, Depends(daos.get_user_dao)]
+    user: Annotated[int, Depends(session_auth.get_current_user)]
 ):
-    return dao.get_user(user_id)
+    return user
 
 
 @app.patch("/api/users/me")
