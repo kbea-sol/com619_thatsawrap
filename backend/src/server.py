@@ -5,7 +5,8 @@ import uvicorn
 from fastapi import FastAPI, Depends
 from typing import Annotated
 from src.dao.user_dao import UserDao
-from src.dao.daos import get_user_dao
+import src.dao.daos as daos
+import src.auth.session as session
 
 DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
 
@@ -34,11 +35,11 @@ def login(): # pragma: no cover
 
 
 @app.get("/api/users/me")
-def get_me(dao : Annotated[UserDao, Depends(get_user_dao)]): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # implementation yet to be done
-    dao.get_user()
-    pass
+def get_me(
+            user_id: Annotated[int, Depends(session.get_current_user_id)],
+            dao : Annotated[UserDao, Depends(daos.get_user_dao)]
+        ):
+    return dao.get_user(user_id)
 
 
 @app.patch("/api/users/me")

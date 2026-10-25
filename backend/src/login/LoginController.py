@@ -2,7 +2,7 @@ from typing import Annotated
 
 from fastapi import Depends, FastAPI
 from fastapi.security import OAuth2PasswordBearer
-from backend.src.dao.user_dao import UserDao
+from src.dao.user_dao import UserDao
 
 """Initial stub for login operations. Subject to change"""
 class LoginController:
