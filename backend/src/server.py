@@ -4,8 +4,8 @@ import sys
 import uvicorn
 from fastapi import FastAPI, Depends
 from typing import Annotated
-from backend.src.dao.user_dao import UserDao
-from backend.src.dao.daos import get_user_dao
+from src.dao.user_dao import UserDao
+from src.dao.daos import get_user_dao
 
 DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
 

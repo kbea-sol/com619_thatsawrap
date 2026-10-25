@@ -1,6 +1,6 @@
 from unittest.mock import MagicMock, patch
 import pytest
-import backend.src.dal as dal
+import src.dal as dal
 
 test_datbase_url = "postgresql://test"
 

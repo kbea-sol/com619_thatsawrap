@@ -1,7 +1,7 @@
 import os
 import psycopg
 from psycopg import Connection
-from backend.src.dao.User import User
+from src.dao.User import User
 
 #returns a basic user model from the database
 #relies on a connection, which isn't handed directly back from psycopg. 
@@ -18,4 +18,4 @@ class UserDao:
         if row is None:
             return None
 
-        return User(id=row[0])
+        return User(id=row[0], username=row[1], password_hash=row[2])

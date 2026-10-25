@@ -1,5 +1,5 @@
-from backend.src.dao.user_dao import UserDao
-from backend.src.dal import get_db
+from src.dao.user_dao import UserDao
+from src.dal import get_db
 from fastapi import Depends
 from psycopg import Connection
 from typing import Annotated
