@@ -1,23 +1,42 @@
 from src.models.user import User
-from src.models.token import Token
+from src.models.token import TokenData
 from fastapi import Depends
+import src.httpexceptions as httpexceptions
 from fastapi.security import OAuth2PasswordBearer
 from typing import Annotated
 from src.dao.user_dao import UserDao
 import src.dao.daos as daos
 from src.config import Config
+from datetime import timedelta, datetime, timezone
+import jwt
 
 #passes a token back to dependent callers
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
 
 #retrieve a user based on their session token.
+#if retrieval fails, raise a 401
 def get_current_user(
         token : Annotated[str, Depends(oauth2_scheme)],
-        dao : Annotated[UserDao, Depends(daos.get_user_dao)],
-) -> 'User|None':
+        dao : Annotated[UserDao, Depends(daos.get_user_dao)]
+) -> User:
+    #for now, construct in-place
     session = SessionAuth()
+
+    #decode the retrieved token
     user_id = session.decode_token(token)
-    return dao.get_user(user_id)
+
+    #if None, decoding failed. Return an exception
+    if user_id is None:
+        raise httpexceptions.CREDENTIALS_EXCEPTION
+
+    #Now, retrieve the associated user from the database
+    user = dao.get_user(user_id)
+    #If retrieval failed, user will be None. Return an exception
+    if user is None:
+        raise httpexceptions.CREDENTIALS_EXCEPTION
+    #Finally, return the user's information
+    return user
+
 
 class SessionAuth:
     #jwt variables
@@ -25,7 +44,31 @@ class SessionAuth:
     ALGORITHM = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES = 60
 
-    #decode the jwt token
-    def decode_token(token : str) -> int:
-        id = 1
-        return id
+    """Create an access token containing the user's id in the database and an expiry time"""
+    def create_access_token(self, user_id : int, expires_delta : 'timedelta|None' = None):
+        #set expiry time for the token. Default is 60 minutes
+        if expires_delta:
+            expire = datetime.now(timezone.utc) + expires_delta
+        else:
+            expire = datetime.now(timezone.utc) + timedelta(minutes=self.ACCESS_TOKEN_EXPIRE_MINUTES)
+
+        #encode the user id into the token using the given secret key and algorithm
+        to_encode = ({"sub" : str(user_id), "exp": expire})
+        encoded_jwt = jwt.encode(to_encode, self.SECRET_KEY, algorithm=self.ALGORITHM)
+
+        return encoded_jwt
+
+    """Decode a given token, returning the user's id in the database if valid"""
+    def decode_token(self, token : str) -> int|None:
+        #Decode the token using given secret key and algorithm
+        payload = jwt.decode(token, self.SECRET_KEY, algorithms=[self.ALGORITHM])
+
+        #retrieve the user's id
+        user_id = payload.get("sub")
+
+        if user_id is None:
+            return None
+
+        #and return it as an int
+        return int(user_id)
+

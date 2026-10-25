@@ -1,16 +1,14 @@
 from typing import Annotated
 
-from fastapi import Depends, FastAPI
-from fastapi.security import OAuth2PasswordBearer
 from src.dao.user_dao import UserDao
 from src.models.user import User
-from datetime import timedelta, datetime, timezone
-from src.auth.session_auth import oauth2_scheme as oauth2_scheme
+import src.httpexceptions as httpexceptions
 
-import jwt
-from jwt.exceptions import InvalidTokenError
-from src.config import Config
+from src.models.token import Token
+
+from src.auth.session_auth import oauth2_scheme as oauth2_scheme
 from src.auth.password_auth import PasswordAuth
+from src.auth.session_auth import SessionAuth
 
 """Initial stub for login operations. Subject to change"""
 class LoginController:
@@ -23,15 +21,21 @@ class LoginController:
         self.session_auth = SessionAuth()
 
     """Attempt to login as user"""
-    def try_login(self, username : str, password : str) -> bool:
+    def try_login(self, username : str, password : str) -> Token:
+        #validate the user's credentials
         user = self._authenticate_user(username, password)
+
         if not user:
-            return False
+            raise httpexceptions.USER_DETAILS
+        
+        token = self.session_auth.create_access_token(user.id)
+
+        return Token(access_token=token, token_type="bearer")
+
 
     """Attempt to perform registration"""
-    def try_register(self, username : str, password : str) -> bool:
+    def try_register(self, username : str, password : str) -> Token:
         pass
-
 
     def _authenticate_user(self, username : str, password : str) -> 'User|None':
         #make sure we're using the correct overload
@@ -45,14 +49,3 @@ class LoginController:
             return None
         return user
 
-    def _create_access_token(self, data : dict, expires_delta : 'timedelta|None' = None):
-        to_encode = data.copy()
-
-        if expires_delta:
-            expire = datetime.now(timezone.utc) + expires_delta
-        else:
-            expire = datetime.now(timezone.utc) + timedelta(minutes=15)
-
-        to_encode.update({"exp": expire})
-        encoded_jwt = jwt.encode(to_encode, self.SECRET_KEY, algorithm=self.ALGORITHM)
-        return encoded_jwt

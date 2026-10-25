@@ -3,11 +3,11 @@ import sys
 
 import uvicorn
 from fastapi import FastAPI, Depends
+from fastapi.security import OAuth2PasswordRequestForm
 from typing import Annotated
-from src.dao.user_dao import UserDao
-from src.models.user import UserPD
+from src.models.user import UserPD, User
+from src.models.token import Token
 from src.controller.login_controller import LoginController
-import src.dao.daos as daos
 import src.controller.controllers as controllers
 import src.auth.session_auth as session_auth
 
@@ -25,28 +25,25 @@ def read_root(): # pragma: no cover
 
 @app.post("/api/auth/register")
 def register(
-    controller : Annotated[LoginController, Depends(controllers.get_login_controller)]
+    controller : Annotated[LoginController, Depends(controllers.get_login_controller)],
+    form_data : Annotated[OAuth2PasswordRequestForm, Depends()]
 ):
-    #TODO: form retrieval
-    username = ""
-    password = ""
-    controller.try_register(username, password)
+    return controller.try_register(form_data.username, form_data.password)
 
 
+"""Return a JWT token, to be used by the browser"""
 @app.post("/api/auth/login")
 def login(
-    controller : Annotated[LoginController, Depends(controllers.get_login_controller)]
-): 
-    #TODO: form retrieval
-    username = ""
-    password = ""
-    controller.try_login(username, password)
+    controller : Annotated[LoginController, Depends(controllers.get_login_controller)],
+    form_data : Annotated[OAuth2PasswordRequestForm, Depends()]
+) -> Token: 
+    return controller.try_login(form_data.username, form_data.password)
 
 #https://fastapi.tiangolo.com/tutorial/response-model/#add-an-output-model
 # We don't want to put the password in the response, so use UserPD
 @app.get("/api/users/me", response_model=UserPD)
 def get_me(
-    user: Annotated[int, Depends(session_auth.get_current_user)]
+    user: Annotated[User, Depends(session_auth.get_current_user)]
 ):
     return user
 
