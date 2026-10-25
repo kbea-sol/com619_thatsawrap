@@ -26,14 +26,6 @@ class LoginController:
     def is_password_strong(self, password : str) -> tuple[bool, str]:
         pass
 
-    """Go to login page"""
-    def go_to_login(self):
-        pass
-
-    """Go to registration page"""
-    def go_to_register(self):
-        pass
-
     """Store user credentials in the database"""
     def store_user(self, username : str, pass_encrypted : str, salt : str):
         pass

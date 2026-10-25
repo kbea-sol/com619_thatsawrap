@@ -1,5 +1,5 @@
 from src.dao.user_dao import UserDao
-from src.models.User import User
+from src.models.user import User
 from tests.fakes.fake_database import FakeDatabase
 
 """Ensure that we handle returning results from the database correctly"""

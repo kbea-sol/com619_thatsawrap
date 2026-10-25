@@ -5,8 +5,10 @@ import uvicorn
 from fastapi import FastAPI, Depends
 from typing import Annotated
 from src.dao.user_dao import UserDao
-from src.models.User import UserPD
+from src.models.user import UserPD
+from src.controller.login_controller import LoginController
 import src.dao.daos as daos
+import src.controller.controllers as controllers
 import src.auth.session as session
 
 DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
@@ -22,25 +24,31 @@ def read_root(): # pragma: no cover
 
 
 @app.post("/api/auth/register")
-def register(): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # implementation yet to be done
-    pass
+def register(
+    controller : Annotated[LoginController, Depends(controllers.get_login_controller)]
+):
+    #TODO: form retrieval
+    username = ""
+    password = ""
+    controller.try_register(username, password)
 
 
 @app.post("/api/auth/login")
-def login(): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # implementation yet to be done
-    pass
+def login(
+    controller : Annotated[LoginController, Depends(controllers.get_login_controller)]
+): 
+    #TODO: form retrieval
+    username = ""
+    password = ""
+    controller.try_login(username, password)
 
 #https://fastapi.tiangolo.com/tutorial/response-model/#add-an-output-model
 # We don't want to put the password in the response, so use UserPD
 @app.get("/api/users/me", response_model=UserPD)
 def get_me(
-            user_id: Annotated[int, Depends(session.get_current_user_id)],
-            dao : Annotated[UserDao, Depends(daos.get_user_dao)]
-        ):
+    user_id: Annotated[int, Depends(session.get_current_user_id)],
+    dao : Annotated[UserDao, Depends(daos.get_user_dao)]
+):
     return dao.get_user(user_id)
 
 

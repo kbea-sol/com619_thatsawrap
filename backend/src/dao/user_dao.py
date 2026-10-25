@@ -1,7 +1,7 @@
 import os
 import psycopg
 from psycopg import Connection
-from src.models.User import User
+from src.models.user import User
 
 #returns a basic user model from the database
 #relies on a connection, which isn't handed directly back from psycopg. 
