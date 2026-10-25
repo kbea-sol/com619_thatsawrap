@@ -5,6 +5,7 @@ import uvicorn
 from fastapi import FastAPI, Depends
 from typing import Annotated
 from src.dao.user_dao import UserDao
+from src.models.User import UserPD
 import src.dao.daos as daos
 import src.auth.session as session
 
@@ -33,8 +34,9 @@ def login(): # pragma: no cover
     # implementation yet to be done
     pass
 
-
-@app.get("/api/users/me")
+#https://fastapi.tiangolo.com/tutorial/response-model/#add-an-output-model
+# We don't want to put the password in the response, so use UserPD
+@app.get("/api/users/me", response_model=UserPD)
 def get_me(
             user_id: Annotated[int, Depends(session.get_current_user_id)],
             dao : Annotated[UserDao, Depends(daos.get_user_dao)]

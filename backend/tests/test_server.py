@@ -34,12 +34,15 @@ def test_get_me():
         client = TestClient(server.app)
         response = client.get("/api/users/me")
 
+        print(response.json())        
+
         #ensure successful response
         assert response.status_code == HTTPStatus.OK
+        #serialises the returned object automatically
+        #response uses UserPD model, so the password hash will not be included
         assert response.json() == {
             "id" : user_id,
-            "username" : username,
-            "password_hash" : pass_hash
+            "username" : username
         }
 
     finally:

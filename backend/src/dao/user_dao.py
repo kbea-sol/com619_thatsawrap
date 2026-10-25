@@ -10,8 +10,9 @@ class UserDao:
         self._conn = conn
 
     def get_user(self, user_id : int) -> 'User|None':
+        #TODO: ensure correct column names are used
         row = self._conn.execute(
-            "SELECT id FROM users WHERE id = %s",
+            "SELECT id, username, password_hash FROM users WHERE id = %s",
             (user_id,),
         ).fetchone()
 
