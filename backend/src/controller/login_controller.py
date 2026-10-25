@@ -5,7 +5,7 @@ from fastapi.security import OAuth2PasswordBearer
 from src.dao.user_dao import UserDao
 from src.models.user import User
 from datetime import timedelta, datetime, timezone
-from backend.src.auth.session_auth import oauth2_scheme as oauth2_scheme
+from src.auth.session_auth import oauth2_scheme as oauth2_scheme
 
 import jwt
 from jwt.exceptions import InvalidTokenError

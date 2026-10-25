@@ -3,11 +3,11 @@ from fastapi.testclient import TestClient
 import src.server as server
 from tests.fakes.fake_database import FakeDatabase
 from src.dao.user_dao import UserDao
-import backend.src.auth.session_auth as session_auth
+import src.auth.session_auth as session_auth
 import src.dao.daos as daos
 from src.models.user import User 
 from http import HTTPStatus
-from backend.src.auth.session_auth import oauth2_scheme as oauth2_scheme
+from src.auth.session_auth import oauth2_scheme as oauth2_scheme
 
 # Simple test to ensure the file exists - provides coverage for the scaffolding
 def test_app_exists():

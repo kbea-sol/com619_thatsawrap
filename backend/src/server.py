@@ -9,7 +9,7 @@ from src.models.user import UserPD
 from src.controller.login_controller import LoginController
 import src.dao.daos as daos
 import src.controller.controllers as controllers
-import backend.src.auth.session_auth as session_auth
+import src.auth.session_auth as session_auth
 
 DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
 
