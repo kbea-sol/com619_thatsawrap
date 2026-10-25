@@ -1,7 +1,7 @@
 from unittest.mock import MagicMock
 import psycopg
 
-#Uses a mocked connection, to be patched 
+#Uses a mocked connection and cursor, to simulate database behaviour
 class FakeDatabase:
     def __init__(self):
         self.connection = MagicMock(spec=psycopg.Connection)
