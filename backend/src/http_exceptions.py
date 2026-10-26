@@ -13,8 +13,22 @@ CREDENTIALS_EXCEPTION = HTTPException(
     headers={"WWW-Authenticate" : "Bearer"}
 )
 
-USER_DETAILS = HTTPException(
+USER_DETAILS_EXCEPTION = HTTPException(
     status_code=status.HTTP_401_UNAUTHORIZED,
     detail="Incorrect username or password",
     headers={"WWW-Authenticate" : "Bearer"}
+)
+
+#Registration
+
+USERNAME_EXISTS_EXCEPTION = HTTPException(
+    status_code=status.HTTP_409_CONFLICT,
+    detail="Username already exists"
+)
+
+#general access (not logged in as user, etc.)
+
+FORBIDDEN_EXCEPTION = HTTPException(
+    status_code=status.HTTP_403_FORBIDDEN,
+    detail="Insufficient permissions to access content"
 )

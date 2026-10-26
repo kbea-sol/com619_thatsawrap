@@ -80,9 +80,9 @@ def test_try_login_bad_pass():
 
     info = excpt.value
 
-    assert info.status_code == cexcpt.USER_DETAILS.status_code
-    assert info.detail == cexcpt.USER_DETAILS.detail
-    assert info.headers == cexcpt.USER_DETAILS.headers
+    assert info.status_code == cexcpt.USER_DETAILS_EXCEPTION.status_code
+    assert info.detail == cexcpt.USER_DETAILS_EXCEPTION.detail
+    assert info.headers == cexcpt.USER_DETAILS_EXCEPTION.headers
 
     mock_pauth.verify_password.assert_called_once_with(
         password,
@@ -118,9 +118,9 @@ def test_try_login_bad_user():
 
     info = excpt.value
 
-    assert info.status_code == cexcpt.USER_DETAILS.status_code
-    assert info.detail == cexcpt.USER_DETAILS.detail
-    assert info.headers == cexcpt.USER_DETAILS.headers
+    assert info.status_code == cexcpt.USER_DETAILS_EXCEPTION.status_code
+    assert info.detail == cexcpt.USER_DETAILS_EXCEPTION.detail
+    assert info.headers == cexcpt.USER_DETAILS_EXCEPTION.headers
 
     mock_pauth.verify_unknown_user.assert_called_once_with(
         password
@@ -129,3 +129,8 @@ def test_try_login_bad_user():
 
 def test_try_register():
     pass
+
+
+def test_try_register_existing_username():
+    pass
+

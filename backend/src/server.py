@@ -27,7 +27,7 @@ def read_root(): # pragma: no cover
 def register(
     controller : Annotated[LoginController, Depends(controllers.get_login_controller)],
     form_data : Annotated[OAuth2PasswordRequestForm, Depends()]
-):
+) -> Token:
     return controller.try_register(form_data.username, form_data.password)
 
 
