@@ -1,6 +1,6 @@
 {
     "python.analysis.extraPaths": [
-        "${workspaceFolder}/backend/src"
+        "${workspaceFolder}/backend"
     ],
     "python.testing.pytestArgs": [
         "backend/tests"

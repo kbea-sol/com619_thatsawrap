@@ -1,5 +1,10 @@
 from fastapi import HTTPException, status
 
+# Appropriate HTTP exceptions should be raised when something fails in the backend
+# See: https://fastapi.tiangolo.com/tutorial/handling-errors/#raise-an-httpexception-in-your-code
+
+# This is a really lazy implementation of a central location for defining exceptions. Could definitely be improved.
+
 # Login exceptions
 
 CREDENTIALS_EXCEPTION = HTTPException(

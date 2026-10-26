@@ -17,5 +17,5 @@ class PasswordAuth:
         return self.password_hash.verify(raw_password, hashed_password)
 
     """Call this when we don't find a valid user to make return time consistent"""
-    def verify_unknown_user(self, password : str):
+    def verify_unknown_user(self, password : str) -> None:
         self.verify_password(password, self.dummy_hash)

@@ -2,7 +2,7 @@ from typing import Annotated
 
 from src.dao.user_dao import UserDao
 from src.models.user import User
-import src.httpexceptions as httpexceptions
+import src.http_exceptions as http_exceptions
 
 from src.models.token import Token
 
@@ -13,12 +13,17 @@ from src.auth.session_auth import SessionAuth
 """Initial stub for login operations. Subject to change"""
 class LoginController:
 
-    def __init__(self, db_if : UserDao):
+    def __init__(
+            self, 
+            db_if : UserDao,
+            password_auth : 'PasswordAuth|None' = None,
+            session_auth : 'SessionAuth|None' = None
+        ):
         # Acts as an interface to the database
         self.db_if = db_if
-        #just construct each time for now
-        self.password_auth = PasswordAuth()
-        self.session_auth = SessionAuth()
+        # Make injectable
+        self.password_auth = password_auth if password_auth is not None else PasswordAuth()
+        self.session_auth = session_auth if session_auth is not None else SessionAuth()
 
     """Attempt to login as user"""
     def try_login(self, username : str, password : str) -> Token:
@@ -26,7 +31,7 @@ class LoginController:
         user = self._authenticate_user(username, password)
 
         if not user:
-            raise httpexceptions.USER_DETAILS
+            raise http_exceptions.USER_DETAILS
         
         token = self.session_auth.create_access_token(user.id)
 
@@ -38,9 +43,9 @@ class LoginController:
         pass
 
     def _authenticate_user(self, username : str, password : str) -> 'User|None':
-        #make sure we're using the correct overload
+        #convert for safety
         username = str(username)
-        user : User = self.db_if.get_user(username)
+        user : User = self.db_if.get_user_by_username(username)
 
         if not user:
             self.password_auth.verify_unknown_user(password)

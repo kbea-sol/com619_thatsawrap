@@ -1,7 +1,6 @@
 from src.models.user import User
-from src.models.token import TokenData
 from fastapi import Depends
-import src.httpexceptions as httpexceptions
+import src.http_exceptions as http_exceptions
 from fastapi.security import OAuth2PasswordBearer
 from typing import Annotated
 from src.dao.user_dao import UserDao
@@ -12,31 +11,6 @@ import jwt
 
 #passes a token back to dependent callers
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
-
-#retrieve a user based on their session token.
-#if retrieval fails, raise a 401
-def get_current_user(
-        token : Annotated[str, Depends(oauth2_scheme)],
-        dao : Annotated[UserDao, Depends(daos.get_user_dao)]
-) -> User:
-    #for now, construct in-place
-    session = SessionAuth()
-
-    #decode the retrieved token
-    user_id = session.decode_token(token)
-
-    #if None, decoding failed. Return an exception
-    if user_id is None:
-        raise httpexceptions.CREDENTIALS_EXCEPTION
-
-    #Now, retrieve the associated user from the database
-    user = dao.get_user(user_id)
-    #If retrieval failed, user will be None. Return an exception
-    if user is None:
-        raise httpexceptions.CREDENTIALS_EXCEPTION
-    #Finally, return the user's information
-    return user
-
 
 class SessionAuth:
     #jwt variables
@@ -72,3 +46,28 @@ class SessionAuth:
         #and return it as an int
         return int(user_id)
 
+def get_session() -> SessionAuth:
+    return SessionAuth()
+
+#retrieve a user based on their session token.
+#if retrieval fails, raise a 401
+def get_current_user(
+        token : Annotated[str, Depends(oauth2_scheme)],
+        dao : Annotated[UserDao, Depends(daos.get_user_dao)],
+        session: Annotated[SessionAuth, Depends(get_session)]
+) -> User:
+
+    #decode the retrieved token
+    user_id = session.decode_token(token)
+
+    #if None, decoding failed. Return an exception
+    if user_id is None:
+        raise http_exceptions.CREDENTIALS_EXCEPTION
+
+    #Now, retrieve the associated user from the database
+    user = dao.get_user_by_id(user_id)
+    #If retrieval failed, user will be None. Return an exception
+    if user is None:
+        raise http_exceptions.CREDENTIALS_EXCEPTION
+    #Finally, return the user's information
+    return user
