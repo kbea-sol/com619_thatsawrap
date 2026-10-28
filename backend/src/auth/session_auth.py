@@ -34,17 +34,22 @@ class SessionAuth:
 
     """Decode a given token, returning the user's id in the database if valid"""
     def decode_token(self, token : str) -> int|None:
-        #Decode the token using given secret key and algorithm
-        payload = jwt.decode(token, self.SECRET_KEY, algorithms=[self.ALGORITHM])
+        #decode raises an exception.
+        #lazy implementation. catch all exceptions and return None.
+        try:
+            #Decode the token using given secret key and algorithm
+            payload = jwt.decode(token, self.SECRET_KEY, algorithms=[self.ALGORITHM])
 
-        #retrieve the user's id
-        user_id = payload.get("sub")
+            #retrieve the user's id
+            user_id = payload.get("sub")
 
-        if user_id is None:
+            if user_id is None:
+                return None
+
+            #and return it as an int
+            return int(user_id)
+        except:
             return None
-
-        #and return it as an int
-        return int(user_id)
 
 def get_session() -> SessionAuth:
     return SessionAuth()
