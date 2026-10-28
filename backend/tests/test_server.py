@@ -48,6 +48,8 @@ def test_get_me():
     finally:
         server.app.dependency_overrides.clear()
 
+#TODO: Bad login, bad register
+
 def test_login():
     #initialise user details
     form_username = "Simon"
@@ -82,6 +84,55 @@ def test_login():
     try:
         client = TestClient(server.app)
         response = client.post("/api/auth/login",
+            data={
+                "username" : form_username,
+                "password" : form_password
+            }
+        )
+
+        #ensure successful response
+        assert response.status_code == HTTPStatus.OK
+        #and that it contains expected information
+        assert response.json() == {
+            "access_token" : test_token,
+            "token_type" : "bearer"
+        }
+    finally:
+        server.app.dependency_overrides.clear()
+
+def test_register():
+    #initialise user details
+    form_username = "Simon"
+    form_password= "TestPass"
+
+    #and additional required information
+    pass_hash = "fake_hashed_password"
+    uid = 1
+    test_token = "test-token"
+
+    #mock a db return containing user id, the entered username, and the hashed password
+    db = FakeDatabase()
+    db.mock_fetchone((uid, form_username, pass_hash))
+    dao = UserDao(db.get_connection())
+
+    #mock the auth types, setting required values
+    mock_pauth = MagicMock(spec=PasswordAuth)
+
+    mock_sauth = MagicMock(spec=SessionAuth)
+    mock_sauth.create_access_token.return_value = test_token
+
+    #fake the login controller
+    #Note: we don't need to fake the form as it can be passed in as data to POST
+    server.app.dependency_overrides[controllers.get_login_controller] = lambda: LoginController(
+        dao,
+        mock_pauth,
+        mock_sauth
+    )
+
+    #simulate a login request
+    try:
+        client = TestClient(server.app)
+        response = client.post("/api/auth/register",
             data={
                 "username" : form_username,
                 "password" : form_password

@@ -1,4 +1,4 @@
-# COPY INTO '.env' AND REPLACE INITIAL VALUES FOR LOCAL DEVELOPMENT
+# COPY INTO 'backend/.env' AND REPLACE INITIAL VALUES FOR LOCAL DEVELOPMENT
 
 #to generate a replacement, use:
 #openssl rand -hex 32

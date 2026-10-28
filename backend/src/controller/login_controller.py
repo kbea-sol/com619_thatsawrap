@@ -78,7 +78,6 @@ class LoginController:
         #create the user
         user = self.db_if.create_user(username, hashed_password)
 
-        #return user or none
         return user
 
     def _authenticate_user(self, username : str, password : str) -> 'User|None':
@@ -86,10 +85,13 @@ class LoginController:
         username = str(username)
         user : User = self.db_if.get_user_by_username(username)
 
+        #if we didn't get a valid user, perform the verification operation with a dummied key for security
         if not user:
             self.password_auth.verify_unknown_user(password)
             return None
+        #else, verify as normal
         if not self.password_auth.verify_password(password, user.hashed_password):
             return None
+        
         return user
 
