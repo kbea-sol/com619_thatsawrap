@@ -6,3 +6,4 @@ psycopg[binary]==3.3.6
 httpx2~=2.16.0
 pydantic_settings~=2.16.1
 PyJWT~=2.15.1
+pwdlib~=0.3.1
