@@ -28,6 +28,7 @@ services:
   backend:
     image: thatsawrap/backend
     build: ./backend
+    working_dir: /usr/src/app
     volumes:
       - ./backend/:/usr/src/app
     expose:
@@ -37,6 +38,7 @@ services:
     command: "python src/server.py"
     environment:
       - DEBUG=true
+      - PYTHONPATH=/usr/src/app
     env_file:
       - path: ./.env
         required: true
