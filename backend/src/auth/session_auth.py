@@ -8,6 +8,7 @@ import src.dao.daos as daos
 from src.config import Config
 from datetime import timedelta, datetime, timezone
 import jwt
+from jwt import InvalidTokenError
 
 #passes a token back to dependent callers
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
@@ -34,8 +35,7 @@ class SessionAuth:
 
     """Decode a given token, returning the user's id in the database if valid"""
     def decode_token(self, token : str) -> int|None:
-        #decode raises an exception.
-        #lazy implementation. catch all exceptions and return None.
+        #decode raises an exception. as does an invalid int conversion.
         try:
             #Decode the token using given secret key and algorithm
             payload = jwt.decode(token, self.SECRET_KEY, algorithms=[self.ALGORITHM])
@@ -48,7 +48,7 @@ class SessionAuth:
 
             #and return it as an int
             return int(user_id)
-        except:
+        except (ValueError, InvalidTokenError):
             return None
 
 def get_session() -> SessionAuth:
