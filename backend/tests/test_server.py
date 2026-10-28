@@ -16,17 +16,15 @@ import src.controller.controllers as controllers
 def test_app_exists():
     assert server.app is not None
 
-def test_get_me():
+def test_get_me(user_dict):
     #initialise user details
-    user_id = 1
-    username = "Simon"
-    pass_hash = "fake_hashed_password"
+    user_id = user_dict["account_id"]
+    username = user_dict["username"]
+    pass_hash = user_dict["password_hash"]
 
     #fake authenticated user
     server.app.dependency_overrides[session_auth.get_current_user] = lambda: User(
-        id=user_id,
-        username=username,
-        hashed_password=pass_hash,
+        **user_dict
     )
 
     #simulate a GET response with the overridden dependencies in place
@@ -41,7 +39,7 @@ def test_get_me():
         #serialises the returned object automatically
         #response uses UserPD model, so the password hash will not be included
         assert response.json() == {
-            "id" : user_id,
+            "account_id" : user_id,
             "username" : username
         }
 
@@ -50,19 +48,19 @@ def test_get_me():
 
 #TODO: Bad login, bad register
 
-def test_login():
+def test_login(user_dict):
     #initialise user details
-    form_username = "Simon"
+    form_username = user_dict["username"]
     form_password= "TestPass"
 
     #and additional required information
-    pass_hash = "fake_hashed_password"
-    uid = 1
+    pass_hash = user_dict["password_hash"]
+    uid = user_dict["account_id"]
     test_token = "test-token"
 
     #mock a db return containing user id, the entered username, and the hashed password
     db = FakeDatabase()
-    db.mock_fetchone((uid, form_username, pass_hash))
+    db.mock_fetchone(tuple(user_dict.values()))
     dao = UserDao(db.get_connection())
 
     #mock the auth types, setting required values
@@ -100,19 +98,19 @@ def test_login():
     finally:
         server.app.dependency_overrides.clear()
 
-def test_register():
+def test_register(user_dict):
     #initialise user details
-    form_username = "Simon"
+    form_username = user_dict["username"]
     form_password= "TestPass"
 
     #and additional required information
-    pass_hash = "fake_hashed_password"
-    uid = 1
+    pass_hash = user_dict["password_hash"]
+    uid = user_dict["account_id"]
     test_token = "test-token"
 
     #mock a db return containing user id, the entered username, and the hashed password
     db = FakeDatabase()
-    db.mock_fetchone((uid, form_username, pass_hash))
+    db.mock_fetchone(tuple(user_dict.values()))
     dao = UserDao(db.get_connection())
 
     #mock the auth types, setting required values

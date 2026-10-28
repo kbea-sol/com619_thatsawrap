@@ -1,13 +1,18 @@
 from pydantic import BaseModel
 from dataclasses import dataclass
+from datetime import datetime
 
 # Dumb model
 @dataclass
 class User:
-    id : int
+    account_id : int
     username : str
-    hashed_password : str
+    password_hash : str
+    pfp_blob : bytes | None
+    created_at : datetime
+    dark_mode : bool
+    units : str
 
 class UserPD(BaseModel):
-    id : int
+    account_id : int
     username : str

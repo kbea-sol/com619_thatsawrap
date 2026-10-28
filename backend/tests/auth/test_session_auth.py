@@ -19,13 +19,13 @@ def setup_config(monkeypatch : MonkeyPatch, key):
         FakeConfig
     )
 
-def test_get_current_user():
+def test_get_current_user(user_dict):
     #setup mock token
     token = "test-token"
 
     #setup mock db result
     db = FakeDatabase()
-    db.mock_fetchone((1, "TestUser", "test-hash"))
+    db.mock_fetchone(tuple(user_dict.values()))
     dao = UserDao(db.get_connection())
 
     #simulate returning the correct user
@@ -34,15 +34,15 @@ def test_get_current_user():
 
     user = session.get_current_user(token, dao, mock_session)
 
-    assert(user == User(1, "TestUser", "test-hash"))
+    assert(user == User(**user_dict))
 
-def test_get_current_user_invalid_token():
+def test_get_current_user_invalid_token(user_dict):
     #setup mock token
     token = "test-token"
 
     #setup mock db result
     db = FakeDatabase()
-    db.mock_fetchone((1, "TestUser", "test-hash"))
+    db.mock_fetchone(tuple(user_dict.values()))
     dao = UserDao(db.get_connection())
 
     #simulate returning the correct user

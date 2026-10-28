@@ -2,6 +2,7 @@ import os
 import psycopg
 from psycopg import Connection
 from src.models.user import User
+from datetime import datetime, timezone
 
 #returns a basic user model from the database
 #relies on a connection, which isn't handed directly back from psycopg. 
@@ -12,40 +13,59 @@ class UserDao:
     def get_user_by_id(self, user_id : int) -> 'User|None':
         #TODO: ensure correct column names are used
         row = self._conn.execute(
-            "SELECT id, username, hashed_password FROM users WHERE id = %s",
+            """
+            SELECT 
+            account_id, username, password_hash, pfp_blob, created_at, dark_mode, units 
+            FROM users 
+            WHERE account_id = %s
+            """,
             (user_id,),
         ).fetchone()
 
         if row is None:
             return None
 
-        return User(id=row[0], username=row[1], hashed_password=row[2])
+        return User(*row)
 
     def get_user_by_username(self, username : str) -> 'User|None':
         row = self._conn.execute(
-            "SELECT id, username, hashed_password FROM users WHERE username = %s",
+            """
+            SELECT 
+            account_id, username, password_hash, pfp_blob, created_at, dark_mode, units 
+            FROM users 
+            WHERE username = %s
+            """,
             (username,),
         ).fetchone()
 
         if row is None:
             return None
 
-        return User(id=row[0], username=row[1], hashed_password=row[2])
+        return User(*row)
 
     # assumes we are handling transactions at the dao level (commit, etc.)
     # May be better to centralise transaction handling somewhere else...
-    def create_user(self, username : str, hashed_password : str) -> 'User|None':
+    def create_user(self, username : str, password_hash : str) -> 'User|None':
+
+        
+        #we set defaults here assuming there's no handling for it at the database yet.
+        #TODO: set defaults for these values at the database level
+        created_at = datetime.now(timezone.utc)
+        dark_mode = False
+        units = "metric"
+        pfp_blob = None
+
         # 'on conflict' checks whether username already exists in the database
         # 'returning' returns the selected values
         # https://www.postgresql.org/docs/current/sql-insert.html
         row = self._conn.execute(
             """
-            INSERT INTO users (username, hashed_password)
-            VALUES (%s, %s)
+            INSERT INTO users (username, password_hash, pfp_blob, created_at, dark_mode, units)
+            VALUES (%s, %s, %s, %s, %s, %s)
             ON CONFLICT (username) DO NOTHING
-            RETURNING id, username, hashed_password
+            RETURNING id, username, password_hash, pfp_blob, created_at, dark_mode, units
             """,
-            (username, hashed_password)
+            (username, password_hash, pfp_blob, created_at, dark_mode, units)
         ).fetchone()
 
         #safety, return before commit if invalid
@@ -55,9 +75,8 @@ class UserDao:
         #commit to the database
         self._conn.commit()
 
+        #TODO should probably verify the commit was successful somehow. 
+        #Transaction manager would be beneficial above the dao
+
         #and return the retrieved values to the caller
-        return User(
-            id=row[0],
-            username=row[1],
-            hashed_password=row[2]
-        )
+        return User(*row)

@@ -10,19 +10,19 @@ import pytest
 from fastapi import HTTPException
 
 #test a successful login
-def test_try_login():
+def test_try_login(user_dict):
     #test values
-    uid = 1
-    username = "TestUser"
+    uid = user_dict["account_id"]
+    username = user_dict["username"]
     password = "test-password"
 
-    hashed_password = "test-hash"
+    password_hash = user_dict["password_hash"]
 
     test_token = "test-token"
 
     #setup mock db result
     db = FakeDatabase()
-    db.mock_fetchone((uid, username, hashed_password))
+    db.mock_fetchone(tuple(user_dict.values()))
     dao = UserDao(db.get_connection())
 
     #mock auth components
@@ -45,24 +45,24 @@ def test_try_login():
     #and ensure that auth handlers are correctly called with the intended parameters
     mock_pauth.verify_password.assert_called_once_with(
         password,
-        hashed_password
+        password_hash
     )
     mock_sauth.create_access_token.assert_called_once_with(uid)
 
 #test a successful login
-def test_try_login_bad_pass():
+def test_try_login_bad_pass(user_dict):
     #test values
-    uid = 1
-    username = "TestUser"
+    uid = user_dict["account_id"]
+    username = user_dict["username"]
     password = "test-password"
 
-    hashed_password = "test-hash"
+    password_hash = user_dict["password_hash"]
 
     test_token = "test-token"
 
     #setup mock db result
     db = FakeDatabase()
-    db.mock_fetchone((uid, username, hashed_password))
+    db.mock_fetchone(tuple(user_dict.values()))
     dao = UserDao(db.get_connection())
 
     #mock auth components
@@ -86,17 +86,17 @@ def test_try_login_bad_pass():
 
     mock_pauth.verify_password.assert_called_once_with(
         password,
-        hashed_password
+        password_hash
     )
 
 #test a successful login
-def test_try_login_bad_user():
+def test_try_login_bad_user(user_dict):
     #test values
-    uid = 1
-    username = "TestUser"
+    uid = user_dict["account_id"]
+    username = user_dict["username"]
     password = "test-password"
 
-    hashed_password = "test-hash"
+    password_hash = user_dict["password_hash"]
 
     test_token = "test-token"
 
@@ -127,19 +127,19 @@ def test_try_login_bad_user():
     )
 
 
-def test_try_register():
-    uid = 1
-    username = "TestUser"
+def test_try_register(user_dict):
+    uid = user_dict["account_id"]
+    username = user_dict["username"]
     password = "test-password"
 
-    hashed_password = "test-hash"
+    password_hash = user_dict["password_hash"]
 
     test_token = "test-token"
 
     #setup mock db result
     # mock returning a valid user from INSERT operation
     db = FakeDatabase()
-    db.mock_fetchone((uid, username, hashed_password))
+    db.mock_fetchone(tuple(user_dict.values()))
     dao = UserDao(db.get_connection())
 
     #mock auth components

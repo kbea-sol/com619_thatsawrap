@@ -1,5 +1,3 @@
-from typing import Annotated
-
 from src.dao.user_dao import UserDao
 from src.models.user import User
 import src.http_exceptions as http_exceptions
@@ -38,7 +36,7 @@ class LoginController:
         if not user:
             raise http_exceptions.USER_DETAILS_EXCEPTION
         
-        token = self.session_auth.create_access_token(user.id)
+        token = self.session_auth.create_access_token(user.account_id)
 
         return Token(access_token=token, token_type="bearer")
 
@@ -66,17 +64,17 @@ class LoginController:
             raise http_exceptions.USERNAME_EXISTS_EXCEPTION
 
         #create an access token using the generated user id
-        token = self.session_auth.create_access_token(user.id)
+        token = self.session_auth.create_access_token(user.account_id)
 
         #and return token to frontend
         return Token(access_token=token, token_type="bearer")
 
     def _create_user(self, username : str, password : str) -> 'User|None':
         #hash the password
-        hashed_password = self.password_auth.hash_password(password)
+        password_hash = self.password_auth.hash_password(password)
 
         #create the user
-        user = self.db_if.create_user(username, hashed_password)
+        user = self.db_if.create_user(username, password_hash)
 
         return user
 
@@ -90,7 +88,7 @@ class LoginController:
             self.password_auth.verify_unknown_user(password)
             return None
         #else, verify as normal
-        if not self.password_auth.verify_password(password, user.hashed_password):
+        if not self.password_auth.verify_password(password, user.password_hash):
             return None
         
         return user

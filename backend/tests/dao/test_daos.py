@@ -5,7 +5,6 @@ from fastapi import Depends, FastAPI
 
 """Test user dao factory"""
 def test_get_user_dao():
-    app = FastAPI()
     db = FakeDatabase()
     conn = db.get_connection()
 
