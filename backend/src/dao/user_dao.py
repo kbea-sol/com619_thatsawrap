@@ -16,7 +16,7 @@ class UserDao:
             """
             SELECT 
             account_id, username, password_hash, pfp_blob, created_at, dark_mode, units 
-            FROM users 
+            FROM account
             WHERE account_id = %s
             """,
             (user_id,),
@@ -32,7 +32,7 @@ class UserDao:
             """
             SELECT 
             account_id, username, password_hash, pfp_blob, created_at, dark_mode, units 
-            FROM users 
+            FROM account
             WHERE username = %s
             """,
             (username,),
@@ -60,10 +60,10 @@ class UserDao:
         # https://www.postgresql.org/docs/current/sql-insert.html
         row = self._conn.execute(
             """
-            INSERT INTO users (username, password_hash, pfp_blob, created_at, dark_mode, units)
+            INSERT INTO account (username, password_hash, pfp_blob, created_at, dark_mode, units)
             VALUES (%s, %s, %s, %s, %s, %s)
             ON CONFLICT (username) DO NOTHING
-            RETURNING id, username, password_hash, pfp_blob, created_at, dark_mode, units
+            RETURNING account_id, username, password_hash, pfp_blob, created_at, dark_mode, units
             """,
             (username, password_hash, pfp_blob, created_at, dark_mode, units)
         ).fetchone()
