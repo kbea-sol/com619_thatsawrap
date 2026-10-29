@@ -5,6 +5,7 @@ from src.dao.user_dao import UserDao
 from http import HTTPStatus
 from src.auth.session_auth import SessionAuth, oauth2_scheme as oauth2_scheme
 from src.auth.password_auth import PasswordAuth
+from src.server import app, dal
 from tests.fakes.fake_database import FakeDatabase
 from unittest.mock import MagicMock
 import src.server as server
@@ -144,3 +145,33 @@ def test_register(user_dict):
         }
     finally:
         server.app.dependency_overrides.clear()
+
+
+def test_get_recipe_successful():
+
+    # Define the recipe json to be used in the stub
+    expected_recipe = {
+        "recipe_id": 3,
+        "created_by_account": 1,
+        "title": "wrap-around-coat"
+    }
+
+    # create the fake database stub and override get_db
+    fake_db = FakeDatabase()
+    fake_db.mock_fetchone(expected_recipe)
+
+    def override_get_db():
+        yield fake_db.get_connection()
+
+    app.dependency_overrides[dal.get_db] = override_get_db
+
+    try:
+        # Create a client and access the fastApi endpoint
+        client = TestClient(app)
+        response = client.get(f"/api/recipes/{expected_recipe['recipe_id']}")
+
+        # Check the response
+        assert response.status_code == 200
+        assert response.json() == expected_recipe
+    finally:
+        app.dependency_overrides.clear()
