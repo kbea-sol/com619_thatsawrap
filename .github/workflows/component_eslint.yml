@@ -7,14 +7,12 @@ jobs:
     name: ESLint - Javascript Linter
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0  # Shallow clones should be disabled for a better relevancy of analysis
+      - uses: actions/checkout@v7 
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: npm ci # Install all project dependencies - eslint must be listed in packages
-      - uses: sibiraj-s/action-eslint@v4
+      - run: npm ci # Installs all project dependencies - eslint must be listed in packages
+      - uses: sibiraj-s/action-eslint@v4.0.2
         with:
           token: ${{secrets.ESLINT_TOKEN}}
           eslint-args: '--ignore-path=.gitignore --quiet'

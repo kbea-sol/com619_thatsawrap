@@ -39,5 +39,10 @@
   },
   "allowScripts": {
     "@swc/core@1.16.20": true
+  },
+  "devDependencies": {
+    "eslint": "^10.13.0",
+    "stylelint": "^17.16.0",
+    "stylelint-config-standard": "^40.0.0"
   }
 }
