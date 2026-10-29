@@ -26,7 +26,7 @@
   --md-on-secondary-container: #723523;
 
   /* Tertiary */
-  --md-tertiary: #865219;
+  --md-tertiary: #86521A;
   --md-on-tertiary: #FFFFFF;
   --md-tertiary-container: #FFDCBF;
   --md-on-tertiary-container: #6A3B01;
@@ -172,9 +172,8 @@
 
 :root {
   /* Font families */
-  --font-family-base: Arial, Helvetica, sans-serif;
-  --font-family-heading: var(--font-family-base);
-  --font-family-monospace: "Courier New", monospace;
+  --font-family-base: Itim, cursive;
+  --font-family-heading: Irish Grover, cursive;
 
   /* Font sizes */
   --font-size-xs: 0.75rem;    /* 12px */
