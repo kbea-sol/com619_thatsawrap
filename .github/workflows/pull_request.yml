@@ -12,6 +12,7 @@ jobs:
     component_test:
         uses: ./.github/workflows/component_test.yml
         needs: build
+        secrets: inherit
     #run parallel to other jobs. May be preferrable to pass artifacts at a later date from build.
     lint:
         uses: ./.github/workflows/component_lint.yml

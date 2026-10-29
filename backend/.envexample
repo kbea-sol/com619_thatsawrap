@@ -1,0 +1,7 @@
+# COPY INTO 'backend/.env' AND REPLACE INITIAL VALUES FOR LOCAL DEVELOPMENT
+
+#to generate a replacement, use:
+#openssl rand -hex 32
+
+LOGIN_DUMMY_HASH="REPLACE_ME"
+LOGIN_SECRET_KEY="REPLACE_ME"
