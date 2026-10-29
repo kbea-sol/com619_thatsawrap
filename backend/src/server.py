@@ -2,7 +2,7 @@ import os
 import sys
 
 import uvicorn
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, HTTPException
 from fastapi.security import OAuth2PasswordRequestForm
 from typing import Annotated
 from src.models.user import UserPD, User
@@ -10,6 +10,9 @@ from src.models.token import Token
 from src.controller.login_controller import LoginController
 import src.controller.controllers as controllers
 import src.auth.session_auth as session_auth
+
+import dal
+
 
 DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
 
@@ -86,10 +89,12 @@ def create_recipe(): # pragma: no cover
 
 
 @app.get("/api/recipes/{recipe_id}")
-def get_recipe(recipe_id: int): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # implementation yet to be done
-    pass
+def get_recipe(recipe_id: int, conn: psycopg.Connection = Depends(dal.get_db)):
+    recipe = dal.get_recipe_json(conn, recipe_id)
+    if recipe is None:
+        raise HTTPException(status_code=404, detail="Recipe not found")
+
+    return recipe
 
 
 @app.put("/api/recipes/{recipe_id}")
