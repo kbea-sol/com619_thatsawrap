@@ -31,7 +31,10 @@ VALUES (
 
 -- INGREDIENT
 INSERT INTO ingredient (name, measurement_id)
-VALUES ('Chicken', 1);
+VALUES (
+    'Chicken', 
+    (SELECT measurement_id FROM measurement_unit WHERE measurement_name = 'Weight')
+);
 
 -- RECIPE
 INSERT INTO recipe (
