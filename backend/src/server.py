@@ -10,8 +10,9 @@ from src.models.token import Token
 from src.controller.login_controller import LoginController
 import src.controller.controllers as controllers
 import src.auth.session_auth as session_auth
+import psycopg
 
-import dal
+import src.dal as dal
 
 
 DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
