@@ -1,0 +1,32 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Generate Dev Secrets",
+            "type": "shell",
+            "command": "./scripts/generate-dev-secrets.sh",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Launch Compose",
+            "type": "shell",
+            "command": "docker compose -f compose.dev.yaml up -d --build",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Stop Compose",
+            "type": "shell",
+            "command": "docker compose -f compose.dev.yaml down",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": []
+        }
+    ]
+}
