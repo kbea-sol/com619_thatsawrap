@@ -3,11 +3,17 @@
     "tasks": [
         {
             "label": "Generate Dev Secrets",
-            "type": "shell",
-            "command": "./scripts/generate-dev-secrets.sh",
-            "options": {
-                "cwd": "${workspaceFolder}"
-            },
+            "type": "process",
+            "command": "docker",
+            "args": [
+                "compose",
+                "-f",
+                "compose.env-init.yaml",
+                "run",
+                "--build",
+                "--rm",
+                "dev-secrets"
+            ],
             "problemMatcher": []
         },
         {
