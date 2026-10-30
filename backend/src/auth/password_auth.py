@@ -1,6 +1,7 @@
 from pwdlib import PasswordHash
 from src.config import config
 
+"""Implements the hashing component of authentication"""
 class PasswordAuth:
     def __init__(self):
         #use recommended hash (argon2 currently)

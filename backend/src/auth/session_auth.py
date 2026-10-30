@@ -13,6 +13,7 @@ from jwt import InvalidTokenError
 #passes a token back to dependent callers
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
 
+"""Implements the token component of authentication"""
 class SessionAuth:
     #jwt variables
     SECRET_KEY = config.jwt_secret_key
