@@ -10,9 +10,14 @@ The development environment can be setup by running the 'Generate Dev Secrets' t
 
 This will populate all required env variables in the project.
 
+Additionally, the database can be populated with the following task:
+`ctrl+shift+p -> Run Task -> Reload Database`
+
 ### Manual Configuration
 
 Optionally, example env files have been preserved for manual configuration.
+
+Additionally, the database can be repopulated by running `db/scripts/reloadSchema.sh` directly.
 
 ## Launching the application
 
