@@ -5,7 +5,7 @@ from fastapi.security import OAuth2PasswordBearer
 from typing import Annotated
 from src.dao.user_dao import UserDao
 import src.dao.daos as daos
-from src.config import Config
+from src.config import config
 from datetime import timedelta, datetime, timezone
 import jwt
 from jwt import InvalidTokenError
@@ -15,7 +15,7 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
 
 class SessionAuth:
     #jwt variables
-    SECRET_KEY = Config().jwt_secret_key
+    SECRET_KEY = config.jwt_secret_key
     ALGORITHM = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES = 60
 

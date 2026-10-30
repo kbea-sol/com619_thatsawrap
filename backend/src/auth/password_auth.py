@@ -1,12 +1,12 @@
 from pwdlib import PasswordHash
-from src.config import Config
+from src.config import config
 
 class PasswordAuth:
     def __init__(self):
         #use recommended hash (argon2 currently)
         self.password_hash = PasswordHash.recommended()
         #avoid threat actor from measuring time for failure
-        self.dummy_hash = self.password_hash.hash(Config().login_dummy_hash)
+        self.dummy_hash = self.password_hash.hash(config.login_dummy_hash)
 
     """Return a password hash based on the used algorithm"""
     def hash_password(self, password : str) -> str:
