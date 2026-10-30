@@ -201,14 +201,13 @@
   --letter-spacing-tight: -0.025em;
   --letter-spacing-normal: 0;
   --letter-spacing-wide: 0.05em;
-}
+
 
 
 /* ----------------------------------------
    Spacing
    ---------------------------------------- */
 
-:root {
   --spacing-0: 0;
   --spacing-1: 0.25rem;  /* 4px */
   --spacing-2: 0.5rem;   /* 8px */
@@ -220,14 +219,12 @@
   --spacing-10: 2.5rem;  /* 40px */
   --spacing-12: 3rem;    /* 48px */
   --spacing-16: 4rem;    /* 64px */
-}
 
 
 /* ----------------------------------------
    Borders and shapes
    ---------------------------------------- */
 
-:root {
   --border-width: 1px;
   --border-width-thick: 2px;
 
@@ -237,25 +234,21 @@
   --radius-lg: 0.75rem;
   --radius-xl: 1rem;
   --radius-full: 9999px;
-}
 
 
 /* ----------------------------------------
    Shadows
    ---------------------------------------- */
 
-:root {
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.08);
   --shadow-md: 0 2px 6px rgb(0 0 0 / 0.12);
   --shadow-lg: 0 4px 12px rgb(0 0 0 / 0.16);
-}
 
 
 /* ----------------------------------------
    Layout and interaction
    ---------------------------------------- */
 
-:root {
   --content-max-width: 1200px;
   --header-height: 64px;
 
