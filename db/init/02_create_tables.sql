@@ -1,43 +1,37 @@
---  DROP TABLES --
--- Example: DROP TABLE IF EXISTS table_name
---2FK
-DROP TABLE IF EXISTS recipe_ingredient;
-DROP TABLE IF EXISTS recipe_step;
-DROP TABLE IF EXISTS recipe_like;
-DROP TABLE IF EXISTS favourite;
-DROP TABLE IF EXISTS comment;
---1FK
-DROP TABLE IF EXISTS recipe;
---0FK
-DROP TABLE IF EXISTS ingredient;
-DROP TABLE IF EXISTS account;
-
 -- CREATE TABLES --
 
 -- 0FK
 
--- ingredient
-CREATE TABLE ingredient (
-    ingredient_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    name VARCHAR(120) NOT NULL UNIQUE
-);
-
 CREATE TABLE account (
     account_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    username VARCHAR(120) NOT NULL UNIQUE,
-    password_hash VARCHAR(120) NOT NULL,
+    username TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
     pfp_blob BYTEA,
     created_at TIMESTAMP NOT NULL,
     dark_mode BOOLEAN NOT NULL,
-    units VARCHAR(20) NOT NULL
+    units units_type NOT NULL DEFAULT('metric')
+);
+
+CREATE TABLE measurement_unit (
+    measurement_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    measurement_name TEXT NOT NULL UNIQUE,
+    metric_unit TEXT NOT NULL,
+    imperial_unit TEXT NOT NULL
 );
 
 -- 1FK
 
+-- ingredient
+CREATE TABLE ingredient (
+    ingredient_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name TEXT NOT NULL UNIQUE,
+    measurement_id INTEGER NOT NULL REFERENCES measurement_unit(measurement_id)
+);
+
 CREATE TABLE recipe (
     recipe_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     created_by_account INTEGER NOT NULL REFERENCES account(account_id),
-    title VARCHAR(200) NOT NULL UNIQUE,
+    title TEXT NOT NULL,
     image BYTEA,
     is_private BOOLEAN NOT NULL
 );
@@ -47,14 +41,14 @@ CREATE TABLE recipe (
 CREATE TABLE recipe_ingredient(
     recipe_id INTEGER NOT NULL REFERENCES recipe(recipe_id),
     ingredient_id INTEGER NOT NULL REFERENCES ingredient(ingredient_id),
-    quantity INTEGER NOT NULL,
-    sort_order INTEGER NOT NULL,
+    quantity INTEGER NOT NULL CHECK(quantity>0),
+    sort_order INTEGER NOT NULL CHECK(sort_order>0),
     PRIMARY KEY(recipe_id, ingredient_id)
 );
 
 CREATE TABLE recipe_step(
     recipe_id INTEGER NOT NULL REFERENCES recipe(recipe_id),
-    step_number INTEGER NOT NULL,
+    step_number INTEGER NOT NULL CHECK(step_number>0),
     instruction TEXT,
     PRIMARY KEY(recipe_id, step_number)
 );

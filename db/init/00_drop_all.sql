@@ -1,0 +1,16 @@
+--  DROP TABLES --
+--2FK
+DROP TABLE IF EXISTS recipe_ingredient;
+DROP TABLE IF EXISTS recipe_step;
+DROP TABLE IF EXISTS recipe_like;
+DROP TABLE IF EXISTS favourite;
+DROP TABLE IF EXISTS comment;
+--1FK
+DROP TABLE IF EXISTS recipe;
+DROP TABLE IF EXISTS ingredient;
+--0FK
+DROP TABLE IF EXISTS account;
+DROP TABLE IF EXISTS measurement_unit;
+
+-- DROP TYPES
+DROP TYPE IF EXISTS units_type;
