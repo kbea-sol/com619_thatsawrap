@@ -1,23 +1,38 @@
 # com619_thatsawrap
 
-## Configuration Local
+## Environment Setup
 
-### Docker
+### VSCode
 
-Needs Docker Desktop.
+The development environment can be setup by running the 'Generate Dev Secrets' task.
 
-Copy .env.example to .env and set POSTGRES_PASSWORD. The password in DATABASE_URL has to match it (the default option A url already points at the compose db, so you only need to change the password).
+`ctrl+shift+p -> Run Task -> Generate Dev Secrets`
 
-Run the command:
+This will populate all required env variables in the project.
+
+Additionally, the database can be populated with the following task:
+`ctrl+shift+p -> Run Task -> Reload Database`
+
+### Manual Configuration
+
+Optionally, example env files have been preserved for manual configuration.
+
+Additionally, the database can be repopulated by running `db/scripts/reloadSchema.sh` directly.
+
+## Launching the application
+
+### VSCode
+
+Docker compose can be used to launch the project. Tasks have been setup to start and stop containers easily.
+
+`ctrl+shift+p -> Run Task -> Launch Compose/Stop Compose`
+
+### Manual
+
+**Start Containers**
+
 ```docker compose -f compose.dev.yaml up -d --build```
 
-The app is at http://localhost:8000 (nginx in front). The frontend is on 3000 and the backend api on 8001 if you want them directly. The db is on 127.0.0.1:5432 for psql/pgAdmin.
+**Stop Containers**
 
-To stop, run the command:  
 ```docker compose -f compose.dev.yaml down ```  
-(add -v to wipe the database as well)
-
-### Backend
-
-- Copy `backend/.envexample` to `backend/.env`.
-- Configure `LOGIN_SECRET_KEY` and `LOGIN_DUMMY_HASH` using `openssl rand -hex 32` to generate secrets.

@@ -3,17 +3,42 @@
     "tasks": [
         {
             "label": "Generate Dev Secrets",
-            "type": "shell",
-            "command": "./scripts/generate-dev-secrets.sh",
-            "options": {
-                "cwd": "${workspaceFolder}"
-            },
+            "type": "process",
+            "command": "docker",
+            "args": [
+                "compose",
+                "-f", 
+                "compose.dev.yaml",
+                "-f",
+                "compose.env-init.yaml",
+                "run",
+                "--build",
+                "--rm",
+                "dev-secrets"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "Reload Database",
+            "type": "process",
+            "command": "docker",
+            "args": [
+                    "compose",
+                    "-f", "compose.dev.yaml",
+                    "-f", "compose.env-init.yaml",
+                    "up",
+                    "--build",
+                    "--abort-on-container-exit",
+                    "--exit-code-from",
+                    "db",
+                    "db-reload"
+                ],
             "problemMatcher": []
         },
         {
             "label": "Launch Compose",
             "type": "shell",
-            "command": "docker compose -f compose.dev.yaml up -d --build",
+            "command": "docker compose -f compose.dev.yaml up -d --build --remove-orphans",
             "options": {
                 "cwd": "${workspaceFolder}"
             },
@@ -23,6 +48,15 @@
             "label": "Stop Compose",
             "type": "shell",
             "command": "docker compose -f compose.dev.yaml down",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Delete Environment",
+            "type": "shell",
+            "command": "docker compose -f compose.dev.yaml down -v",
             "options": {
                 "cwd": "${workspaceFolder}"
             },
