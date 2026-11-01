@@ -22,10 +22,16 @@ else
     INIT_PATH="db/init"
 fi
 
+# Cleanup
+"${DB_COMMAND[@]}" < "${INIT_PATH}/00_drop_all.sql"
+
+# Define the database types
+"${DB_COMMAND[@]}" < "${INIT_PATH}/01_create_types.sql"
+
 # Recreate the database schema
-"${DB_COMMAND[@]}" < "${INIT_PATH}/01_create_tables.sql"
+"${DB_COMMAND[@]}" < "${INIT_PATH}/02_create_tables.sql"
 
 # Populate the database
-"${DB_COMMAND[@]}" < "${INIT_PATH}/02_populate_tables.sql"
+"${DB_COMMAND[@]}" < "${INIT_PATH}/03_populate_tables.sql"
 
 echo "Database reset complete."
