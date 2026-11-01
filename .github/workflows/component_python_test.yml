@@ -6,6 +6,10 @@ on:
 jobs:
     python_test:
         runs-on: ubuntu-latest
+        #setup the environment to use the stored CI variables
+        env:
+          LOGIN_SECRET_KEY: ${{ secrets.LOGIN_SECRET_KEY }}
+          LOGIN_DUMMY_HASH: ${{ secrets.LOGIN_DUMMY_HASH }}
         defaults:
           run:
             working-directory: backend
