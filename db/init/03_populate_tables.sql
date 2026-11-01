@@ -1,9 +1,17 @@
--- Seed data for ThatsAWrap
 -- Assumes 01_schema.sql has already created the tables.
 
--- INGREDIENT
-INSERT INTO ingredient (name)
-VALUES ('Chicken');
+-- MEASUREMENT_UNIT
+INSERT INTO measurement_unit (
+    measurement_name,
+    metric_unit,
+    imperial_unit
+)
+VALUES
+    ('Weight', 'g', 'oz'),
+    ('Volume', 'ml', 'fl oz'),
+    ('Length', 'cm', 'in'),
+    ('Temperature', '°C', '°F'),
+    ('Count', 'whole', 'whole');
 
 -- ACCOUNT
 INSERT INTO account (
@@ -19,6 +27,13 @@ VALUES (
     TIMESTAMP '2026-01-15 10:00:00',
     FALSE,
     'metric'
+);
+
+-- INGREDIENT
+INSERT INTO ingredient (name, measurement_id)
+VALUES (
+    'Chicken', 
+    (SELECT measurement_id FROM measurement_unit WHERE measurement_name = 'Weight')
 );
 
 -- RECIPE
