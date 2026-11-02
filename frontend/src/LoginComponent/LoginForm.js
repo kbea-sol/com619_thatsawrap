@@ -1,5 +1,6 @@
 import { callApi } from '../api/api';
-import AuthService from '../api/auth/AuthService';
+import { useAuthContext } from '../api/auth/AuthContext';
+import AuthService from '../api/auth/AuthService'
 import Validator from '../validation/Validator'
 import { useState } from 'react'
 
@@ -8,6 +9,8 @@ function LoginForm({onLogin}) {
     // https://react.dev/learn/managing-state
     const [error, setError] = useState(null)
     const [loading, setLoading] = useState(false)
+
+    const { login } = useAuthContext()
 
     async function handleSubmit(event){
         //stop the browser taking control. Handle the form from here.
@@ -31,25 +34,16 @@ function LoginForm({onLogin}) {
                 console.log(err)
                 return
             }
+            
+            //allow useAuth to handle it. This will propagate errors back to us
+            await login(username, password)
 
-            //else, perform backend work
-            const loginErr = await postLogin(username, password)
-            if(loginErr !== null){
-                    setError(loginErr)
-                    console.log(loginErr)
-                    return
-            }
-
-            const user = await AuthService.getCurrentUser()
-
-            if (user === null){
-                setError("Unable to retrieve authenticated user")
-                return
-            }
-
-            onLogin(user)
-            //need to store returned token on success, and have a service which checks it against the backend
+            //log success
             console.log("Login accepted")
+        }
+        catch(err){
+            console.log(err.message)
+            setError(err.message)
         }
         finally{
             setLoading(false)
@@ -70,28 +64,6 @@ function LoginForm({onLogin}) {
             return retPass
         }
         return null
-    }
-
-    //handle a POST request to the backend
-    async function postLogin(username, password){
-        try{
-            await callApi('/api/auth/login', {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/x-www-form-urlencoded"
-                },
-                body: new URLSearchParams({
-                    username: username,
-                    password: password
-                })
-            })
-
-            return null
-        }
-        catch(err){
-            console.error(err)
-            return err.message
-        }
     }
 
     //what we display when invoked

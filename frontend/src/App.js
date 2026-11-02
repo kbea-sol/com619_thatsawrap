@@ -1,10 +1,12 @@
 import logo from './logo.svg';
 import './App.css';
 import LoginForm from './LoginComponent/LoginForm'
-import useAuth from './api/auth/useAuth'
+// import useAuth from './api/auth/useAuth'
+import {useAuthContext} from './api/auth/AuthContext'
 
 function App() {
-  const {user, setUser, loading, logout} = useAuth()
+  //retrieve authorisation context. This is initalised on app startup.
+  const {user, loading, logout} = useAuthContext()
 
   if(loading) return <p>Loading...</p>
 
@@ -17,7 +19,7 @@ function App() {
               <button onClick={logout}>Logout</button>
             </>) 
           : 
-            (<LoginForm onLogin={setUser} />)
+            (<LoginForm />)
         }
     </div>
   );
