@@ -1,38 +1,58 @@
 # com619_thatsawrap
 
 ## Environment Setup
+## Development Environment Setup
 
 ### VSCode
 
-The development environment can be setup by running the 'Generate Dev Secrets' task.
+Run the following tasks in order:
 
-`ctrl+shift+p -> Run Task -> Generate Dev Secrets`
+1. **Generate Dev Secrets**
 
-This will populate all required env variables in the project.
+   `Ctrl+Shift+P → Run Task → Generate Dev Secrets`
 
-Additionally, the database can be populated with the following task:
-`ctrl+shift+p -> Run Task -> Reload Database`
+   Populates the project with the required environment variables.
+
+2. **Reload Database**
+
+   `Ctrl+Shift+P → Run Task → Reload Database`
+
+   Repopulates the development database.
+
+   **If this task fails**, the existing environment may need to be removed before retrying. Run:
+
+   `Ctrl+Shift+P → Run Task → Delete Environment`
+
+   **Warning:** This performs a full Docker environment wipe, including deletion of the existing database and all its data.
+
+   After cleanup, run **Generate Dev Secrets** and **Reload Database** again.
 
 ### Manual Configuration
 
-Optionally, example env files have been preserved for manual configuration.
+Alternatively, example environment files are provided for manual configuration.
 
-Additionally, the database can be repopulated by running `db/scripts/reloadSchema.sh` directly.
+The database can be repopulated directly by running:
 
-## Launching the application
+`db/scripts/reloadSchema.sh`
+
+## Launching the Application
 
 ### VSCode
 
-Docker compose can be used to launch the project. Tasks have been setup to start and stop containers easily.
+Once the development environment is configured, use the following tasks to manage the Docker containers:
 
-`ctrl+shift+p -> Run Task -> Launch Compose/Stop Compose`
+- **Start:** `Ctrl+Shift+P → Run Task → Launch Compose`
+- **Stop:** `Ctrl+Shift+P → Run Task → Stop Compose`
 
 ### Manual
 
 **Start Containers**
 
-```docker compose -f compose.dev.yaml up -d --build```
+```bash
+docker compose -f compose.dev.yaml up -d --build
+```
 
 **Stop Containers**
-
-```docker compose -f compose.dev.yaml down ```  
+```bash
+docker compose -f compose.dev.yaml down
+```
