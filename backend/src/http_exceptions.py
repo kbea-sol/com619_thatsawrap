@@ -1,0 +1,34 @@
+from fastapi import HTTPException, status
+
+# Appropriate HTTP exceptions should be raised when something fails in the backend
+# See: https://fastapi.tiangolo.com/tutorial/handling-errors/#raise-an-httpexception-in-your-code
+
+# This is a really lazy implementation of a central location for defining exceptions. Could definitely be improved.
+
+# Login exceptions
+
+CREDENTIALS_EXCEPTION = HTTPException(
+    status_code=status.HTTP_401_UNAUTHORIZED,
+    detail="Could not validate credentials",
+    headers={"WWW-Authenticate" : "Bearer"}
+)
+
+USER_DETAILS_EXCEPTION = HTTPException(
+    status_code=status.HTTP_401_UNAUTHORIZED,
+    detail="Incorrect username or password",
+    headers={"WWW-Authenticate" : "Bearer"}
+)
+
+#Registration
+
+USERNAME_EXISTS_EXCEPTION = HTTPException(
+    status_code=status.HTTP_409_CONFLICT,
+    detail="Username already exists"
+)
+
+#general access (not logged in as user, etc.)
+
+FORBIDDEN_EXCEPTION = HTTPException(
+    status_code=status.HTTP_403_FORBIDDEN,
+    detail="Insufficient permissions to access content"
+)

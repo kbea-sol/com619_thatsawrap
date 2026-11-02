@@ -2,7 +2,14 @@ import os
 import sys
 
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends, Response
+from fastapi.security import OAuth2PasswordRequestForm
+from typing import Annotated
+from src.models.user import UserPD, User
+from src.models.login import LoginResponse
+from src.controller.login_controller import LoginController
+import src.controller.controllers as controllers
+import src.auth.session_auth as session_auth
 
 DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
 
@@ -17,24 +24,73 @@ def read_root(): # pragma: no cover
 
 
 @app.post("/api/auth/register")
-def register(): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # implementation yet to be done
-    pass
+def register(
+    response : Response,
+    controller : Annotated[LoginController, Depends(controllers.get_login_controller)],
+    form_data : Annotated[OAuth2PasswordRequestForm, Depends()]
+) -> LoginResponse:
+    token = controller.try_register(form_data.username, form_data.password)
+
+    response.set_cookie(
+        key="access_token",
+        value=token.access_token,
+        httponly=True,
+        secure=False,
+        samesite="lax",
+        max_age=3600,
+        path="/"
+    )
+    return {"message" : "Login successful"}
 
 
+"""Return a JWT token, to be used by the browser"""
 @app.post("/api/auth/login")
-def login(): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # implementation yet to be done
-    pass
+def login(
+    response : Response,
+    controller : Annotated[LoginController, Depends(controllers.get_login_controller)],
+    form_data : Annotated[OAuth2PasswordRequestForm, Depends()]
+) -> LoginResponse: 
+    token = controller.try_login(form_data.username, form_data.password)
+
+    response.set_cookie(
+        key="access_token",
+        value=token.access_token,
+        httponly=True,
+        secure=False,
+        samesite="lax",
+        max_age=3600,
+        path="/"
+    )
+    return {"message" : "Login successful"}
+
+@app.post("/api/auth/logout")
+def logout(
+    response : Response
+) -> LoginResponse:
+    response.delete_cookie(
+        key="access_token",
+        httponly=True,
+        secure=False,
+        samesite="lax",
+        path="/"
+    )
+    return {"message" : "Logged out successfully"}
 
 
-@app.get("/api/users/me")
-def get_me(): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # implementation yet to be done
-    pass
+@app.get("/api/auth/validate")
+def validate(
+    session : Annotated[session_auth.SessionAuth, Depends(session_auth.get_session)],
+    token: Annotated[str, Depends(session_auth.oauth2_scheme)]
+) -> int:
+    return session.decode_token(token)
+
+#https://fastapi.tiangolo.com/tutorial/response-model/#add-an-output-model
+# We don't want to put the password in the response, so use UserPD
+@app.get("/api/users/me", response_model=UserPD)
+def get_me(
+    user: Annotated[User, Depends(session_auth.get_current_user)]
+):
+    return user
 
 
 @app.patch("/api/users/me")

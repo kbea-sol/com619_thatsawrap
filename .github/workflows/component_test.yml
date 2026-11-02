@@ -12,6 +12,7 @@ jobs:
               run: 'echo "Stub test called"'
     python_test:
         uses: ./.github/workflows/component_python_test.yml
+        secrets: inherit
     react_test:
         uses: ./.github/workflows/component_react_test.yml
 
