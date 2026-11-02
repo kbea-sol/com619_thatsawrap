@@ -1,0 +1,2 @@
+# Our codebase runs inside of linux containers, so default to lf returns
+text=auto eol=lf
