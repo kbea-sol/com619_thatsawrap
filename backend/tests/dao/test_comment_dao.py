@@ -30,5 +30,7 @@ def test_get_comments_for_recipe_successful():
 
     actual_comments = dao.get_comments_for_recipe(recipe_id)
 
+    index = 0
     for comment in actual_comments:
-        assert comment == Comment(**actual_comments)
+        assert comment == Comment(**expected_comments[index])
+        index += 1

@@ -7,4 +7,4 @@ class Comment:
     recipe_id : int
     account_id : int
     comment_text : str
-    commented_at : datetime
+    created_at : datetime

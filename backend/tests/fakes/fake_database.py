@@ -1,5 +1,7 @@
 from unittest.mock import MagicMock
 import psycopg
+from typing import overload
+
 
 #Uses a mocked connection and cursor, to simulate database behaviour
 class FakeDatabase:
@@ -15,15 +17,27 @@ class FakeDatabase:
     def get_connection(self):
         return self.connection
 
-    """Mock a row of data being returned from the database"""
-    def mock_fetchone(self, row : tuple | dict | None):
-        #replace the value of fetchone in cursor
-        self._cursor.fetchone.return_value = row
+    """Mock fetchone returning either a single row or successive rows."""
+    def mock_fetchone(
+            self,
+            rows: tuple | dict | None | list[tuple | dict | None],
+            is_multiple_stubs: bool = False
+    ):
+        if is_multiple_stubs:
+            self._cursor.fetchone.side_effect = rows
+        else:
+            self._cursor.fetchone.return_value = rows
 
-    """Mock many rows of data being returned from the database"""
-    def mock_fetchall(self, rows : list[tuple]):
-        #replace the value of fetchall in cursor
-        self._cursor.fetchall.return_value = rows
+    """Mock fetchmany returning either a single row or successive rows."""
+    def mock_fetchall(
+            self,
+            rows : list[tuple | dict | None] | list[list[tuple | dict | None]],
+            is_multiple_stubs: bool = False
+    ):
+        if is_multiple_stubs:
+            self._cursor.fetchall.side_effect = rows
+        else:
+            self._cursor.fetchall.return_value = rows
 
     """Mock the count of rows retrieved/modified by an action"""
     def mock_rowcount(self, count: int):
