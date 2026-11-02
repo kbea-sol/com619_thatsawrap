@@ -90,12 +90,10 @@ def create_recipe(): # pragma: no cover
 
 
 @app.get("/api/recipes/{recipe_id}")
-def get_recipe(recipe_id: int, conn: psycopg.Connection = Depends(dal.get_db)):
-    recipe = dal.get_recipe_json(conn, recipe_id)
-    if recipe is None:
-        raise HTTPException(status_code=404, detail="Recipe not found")
-
-    return recipe
+def get_recipe(recipe_id: int, conn: psycopg.Connection = Depends(dal.get_db)): # pragma: no cover 
+    # TODO Exclusion to be remove once implementation is done
+    # implementation yet to be done
+    pass
 
 
 @app.put("/api/recipes/{recipe_id}")

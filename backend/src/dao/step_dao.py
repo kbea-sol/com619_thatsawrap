@@ -1,0 +1,25 @@
+import psycopg
+from psycopg import Connection
+from datetime import datetime, timezone
+from src.models.step import Step
+
+#returns a basic user model from the database
+#relies on a connection, which isn't handed directly back from psycopg. 
+class StepDao:
+    def __init__(self, conn : Connection):
+        self._conn = conn
+
+    def get_steps_for_recipe(self, recipe_id: int) -> list[Step]:
+        # Query the database
+        rows = self._conn.execute(
+            """
+            "SELECT step_number, instruction
+            FROM recipe_step 
+            WHERE recipe_id = %s;
+            """,
+            (recipe_id,),
+        ).fetchall()
+
+        # Transform the rows into Comment objects and return the list
+        steps = [Step(*row) for row in rows]
+        return steps
