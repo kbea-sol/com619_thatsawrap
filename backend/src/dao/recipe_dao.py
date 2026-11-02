@@ -4,12 +4,12 @@ from psycopg import Connection
 from src.models.user import User
 from datetime import datetime, timezone
 from src.models.recipe import Recipe
-import src.dao.daos as daos
 
 #returns a basic user model from the database
 #relies on a connection, which isn't handed directly back from psycopg. 
 class RecipeDao:
     def __init__(self, conn : Connection):
+        import src.dao.daos as daos
         self._conn = conn
         self.commentDao = daos.get_comment_dao(conn)
         self.ingredientDao = daos.get_ingredient_dao(conn)

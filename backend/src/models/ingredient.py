@@ -2,4 +2,6 @@ from dataclasses import dataclass
 
 @dataclass
 class Ingredient:
-    pass
+    ingredient_id : int
+    name: str
+    measurement_id : int

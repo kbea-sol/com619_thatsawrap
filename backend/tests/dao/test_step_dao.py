@@ -1,0 +1,31 @@
+from src.dao.step_dao import Step, StepDao
+from tests.fakes.fake_database import FakeDatabase
+
+def test_get_steps_for_recipe():
+    # Define the expected values
+    recipe_id = 3
+    expected_steps = [
+        {
+            "step_number" : 2,
+            "instruction" : "Wrap that thang"
+        },
+        {
+            "step_number" : 1,
+            "instruction" : "Fill your tortilla"
+        },
+    ]
+    step_tuples = [tuple(step.values()) for step in expected_steps]
+
+    # Create the DB stub
+    db = FakeDatabase()
+    db.mock_fetchall(step_tuples)
+
+    # Execute the method under test
+    dao = StepDao(db.get_connection())
+
+    # Check the results
+    actual_steps = dao.get_steps_for_recipe(recipe_id)
+    index = 0
+    for step in actual_steps:
+        assert step == Step(**expected_steps[index])
+        index+=1
