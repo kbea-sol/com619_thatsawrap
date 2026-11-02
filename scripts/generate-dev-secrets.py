@@ -50,7 +50,7 @@ LOGIN_SECRET_KEY={login_secret_key}
 write_env(ROOT_DIR/"frontend"/".env",
     f"""# Generated development environment
 
-REACT_APP_USE_STUB=false
+VITE_USE_STUB_BACKEND=false
 """
 
 )

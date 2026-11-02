@@ -1,33 +1,19 @@
+import { callApi } from "../api"
+
 class AuthService{
-    //used to avalidate the session
-    static async validateSession(){
-        try {
-            const response = await fetch("/api/auth/validate")
-
-            if(!response.ok){
-                return null
-            }
-
-            return await response.json()
-        }
-        catch(err){
-            console.error(err)
-            return null
-        }
+    //get the current user
+    static async getCurrentUser() {
+        return callApi('/api/users/me');
     }
-
+    //used to validate the session
+    static async validateSession() {
+        return callApi('/api/auth/validate');
+    }
+    //logout
     static async logout(){
-        try{
-            const response = await fetch("/api/auth/logout", {
-                method: "POST"
-            })
-
-            return response.ok
-        }
-        catch(err){
-            console.error(err)
-            return false
-        }
+        return callApi("/api/auth/logout", {
+            method: "POST"
+        })
     }
 }
 

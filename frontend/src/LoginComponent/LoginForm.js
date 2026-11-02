@@ -1,8 +1,10 @@
+import { callApi } from '../api/api';
+import AuthService from '../api/auth/AuthService';
 import Validator from '../validation/Validator'
 import { useState } from 'react'
 
 // Placeholder login form component
-function LoginForm() {
+function LoginForm({onLogin}) {
     // https://react.dev/learn/managing-state
     const [error, setError] = useState(null)
     const [loading, setLoading] = useState(false)
@@ -37,6 +39,15 @@ function LoginForm() {
                     console.log(loginErr)
                     return
             }
+
+            const user = await AuthService.getCurrentUser()
+
+            if (user === null){
+                setError("Unable to retrieve authenticated user")
+                return
+            }
+
+            onLogin(user)
             //need to store returned token on success, and have a service which checks it against the backend
             console.log("Login accepted")
         }
@@ -64,7 +75,7 @@ function LoginForm() {
     //handle a POST request to the backend
     async function postLogin(username, password){
         try{
-            const response = await fetch("/api/auth/login", {
+            await callApi('/api/auth/login', {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/x-www-form-urlencoded"
@@ -75,17 +86,11 @@ function LoginForm() {
                 })
             })
 
-            const data = await response.json()
-
-            if(!response.ok){
-                return data.detail || "Login failed"
-            }
-            
             return null
         }
         catch(err){
             console.error(err)
-            return "There was an issue with the server"
+            return err.message
         }
     }
 
