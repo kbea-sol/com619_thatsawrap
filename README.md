@@ -1,6 +1,5 @@
 # com619_thatsawrap
 
-## Environment Setup
 ## Development Environment Setup
 
 ### VSCode
@@ -56,3 +55,10 @@ docker compose -f compose.dev.yaml up -d --build
 ```bash
 docker compose -f compose.dev.yaml down
 ```
+
+## Troubleshooting
+
+**'\r' not found**
+
+Shell scripts may fail to execute if windows-style (CRLF) line endings are used.
+This can be fixed by changing 'CRLF' in the bottom-right of VSCode to 'LF'.
