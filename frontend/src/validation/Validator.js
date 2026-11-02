@@ -4,8 +4,8 @@ class Validator{
 
     //return nothing on success. Else, return an error message
     static validateUsername(username){
-        //username must only contain alphanumeric characters, '-', or '_'
-        const usernameRegex = new RegExp("^[a-zA-Z0-9_-]+$")
+        //username must only contain alphanumeric characters, ' ', '-', or '_'
+        const usernameRegex = new RegExp("^[a-zA-Z0-9 _-]+$")
 
         if(!username || username.trim() === ""){
             return "Username cannot be blank"

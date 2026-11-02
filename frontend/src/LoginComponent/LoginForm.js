@@ -1,33 +1,59 @@
 import Validator from '../validation/Validator'
-
+import { useState } from 'react'
 
 // Placeholder login form component
 function LoginForm() {
+    // https://react.dev/learn/managing-state
+    const [error, setError] = useState(null)
+    const [loading, setLoading] = useState(false)
 
-    function handleSubmit(event){
+    async function handleSubmit(event){
+        //stop the browser taking control. Handle the form from here.
         event.preventDefault();
+        //cleanup any previous error messages
+        setError(null)
+        //and disable the login button
+        setLoading(true)
+        try{
+            //retrieve our form
+            const formData = new FormData(event.target)
 
-        const formData = new FormData(event.target)
+            //and its fields
+            const username = formData.get("username")
+            const password = formData.get("password")
 
-        const username = formData.get("username")
-        const password = formData.get("password")
+            //perform validation, if there are errors return these to the caller.
+            const err = validate(username, password)
+            if(err !== null){
+                setError(err)
+                console.log(err)
+                return
+            }
 
-        //perform validation, if there are errors return these to the caller.
-        const err = validate(username, password)
-        if(err != null){
-            console.log(err)
-            return
+            //else, perform backend work
+            const loginErr = await postLogin(username, password)
+            if(loginErr !== null){
+                    setError(loginErr)
+                    console.log(loginErr)
+                    return
+            }
+
+            console.log("Login accepted")
         }
-       //else, perform backend work
-        console.log("Login accepted")
+        finally{
+            setLoading(false)
+        }
+
     }
 
     function validate(username, password){
+        //validate the username, returning an error message if applicable
         const retUser = Validator.validateUsername(username)
         if(retUser != null){
             return retUser
         }
 
+        //validate the password, returning an error message if applicable
         const retPass = Validator.validatePassword(password)
         if(retPass != null){
             return retPass
@@ -35,9 +61,38 @@ function LoginForm() {
         return null
     }
 
+    //handle a POST request to the backend
+    async function postLogin(username, password){
+        try{
+            const response = await fetch("/api/auth/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: new URLSearchParams({
+                    username: username,
+                    password: password
+                })
+            })
+
+            const data = await response.json()
+
+            if(!response.ok){
+                return data.detail || "Login failed"
+            }
+
+            return null
+        }
+        catch(err){
+            console.error(err)
+        }
+    }
+
+    //what we display when invoked
     return (
         <div className="login-form">
             <h1>Test</h1>
+
 
             <form onSubmit={handleSubmit}>
                 <div>
@@ -50,7 +105,11 @@ function LoginForm() {
                     <input type="password" name="password" placeholder="Enter your password"/>                
                 </div>
 
-                <button type="submit">Login</button>
+                {/*Disable while a login request is being processed*/}
+                <button type="submit" disabled={loading}>Login</button>
+
+                {/* Conditionally displayed.*/}
+                {error && <p className="error-message">{error}</p>}
             </form>
         </div>
     );

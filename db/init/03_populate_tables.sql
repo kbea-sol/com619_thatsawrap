@@ -27,6 +27,16 @@ VALUES (
     TIMESTAMP '2026-01-15 10:00:00',
     FALSE,
     'metric'
+),
+--legitimate test account, not for production.
+--username: testuser
+--password: testpass123
+(
+    'testuser',
+    '$argon2id$v=19$m=65536,t=3,p=4$Cz91B6+uRp5p+yUMSKyTxQ$YOaKtxf8Kkux/E7o81a7zedoCUjVX7PW/+XCYcImy50',
+    TIMESTAMP '2026-01-16 14:30:00',
+    TRUE,
+    'imperial'
 );
 
 -- INGREDIENT
