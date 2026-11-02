@@ -16,12 +16,4 @@ def get_db():
         yield conn
     finally:
         conn.close()
-
-def get_recipe_json(conn: psycopg.Connection, recipe_id: int):
-    with conn.cursor(row_factory=dict_row) as cur:
-        cur.execute(
-            "SELECT * FROM recipe WHERE recipe_id = %d;",
-            recipe_id
-        )
-        return cur.fetchone()
     
