@@ -12,5 +12,10 @@ export default function useAuth(){
             .finally(() => setLoading(false));
     }, []);
 
-    return { user, setUser, loading };
+    async function logout(){
+        await AuthService.logout()
+        setUser(null)
+    }
+
+    return { user, setUser, loading, logout };
 }
