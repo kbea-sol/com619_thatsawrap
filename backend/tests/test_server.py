@@ -98,6 +98,31 @@ def test_login(user_dict):
     finally:
         server.app.dependency_overrides.clear()
 
+def test_logout():
+    client = TestClient(server.app)
+    #set cookie
+    client.cookies.set("access_token", "test-token")
+    
+    #simulate a logout request
+    response = client.post("/api/auth/logout")
+
+    #check successful response
+    assert response.status_code == HTTPStatus.OK
+
+    #check response
+    assert response.json() == {
+        "message": "Logged out successfully"
+    }
+
+    #check the cookie was deleted
+    cookie = response.headers["set-cookie"]
+
+    assert "access_token=" in cookie
+    assert "max-age=0" in cookie.lower() or "expires=" in cookie.lower()
+    assert "httponly" in cookie.lower()
+    assert "samesite=lax" in cookie.lower()
+    assert "path=/" in cookie.lower()
+
 def test_register(user_dict):
     #initialise user details
     form_username = user_dict["username"]

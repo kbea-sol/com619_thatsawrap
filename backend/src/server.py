@@ -40,7 +40,7 @@ def register(
         max_age=3600,
         path="/"
     )
-    return {"message" : "Login successful"}
+    return {"message" : "Registration successful"}
 
 
 """Return a JWT token, to be used by the browser"""
@@ -75,14 +75,6 @@ def logout(
         path="/"
     )
     return {"message" : "Logged out successfully"}
-
-
-@app.get("/api/auth/validate")
-def validate(
-    session : Annotated[session_auth.SessionAuth, Depends(session_auth.get_session)],
-    token: Annotated[str, Depends(session_auth.oauth2_scheme)]
-) -> int:
-    return session.decode_token(token)
 
 #https://fastapi.tiangolo.com/tutorial/response-model/#add-an-output-model
 # We don't want to put the password in the response, so use UserPD
