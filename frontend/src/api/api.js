@@ -1,7 +1,7 @@
 import { stubApi } from "./stubApi";
 
 export function callApi(path, options = {}) {
-    if (process.env.REACT_APP_USE_STUB_BACKEND === "true") {
+    if (import.meta.env.VITE_USE_STUB_BACKEND === "true") {
         return stubApi(path, options);
     }
 
@@ -13,7 +13,8 @@ async function realApi(path, options = {}) {
     const response = await fetch(path, options);
 
     if (!response.ok) {
-        throw new Error(`API request failed: ${response.status}`);
+        const data = await response.json()
+        throw new Error(data.detail || `API request failed: ${response.status}`);
     }
 
     if (response.status === 204) {
