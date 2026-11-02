@@ -36,6 +36,21 @@ def test_get_current_user(user_dict):
 
     assert(user == User(**user_dict))
 
+def test_get_current_user_no_token():
+    db = FakeDatabase()
+    dao = UserDao(db.get_connection())
+
+    mock_session = MagicMock(spec=session.SessionAuth)
+
+    with pytest.raises(HTTPException) as excpt:
+        session.get_current_user(None, dao, mock_session)
+
+    inf = excpt.value
+
+    assert inf.status_code == cexcpt.CREDENTIALS_EXCEPTION.status_code
+    assert inf.detail == cexcpt.CREDENTIALS_EXCEPTION.detail
+    assert inf.headers == cexcpt.CREDENTIALS_EXCEPTION.headers
+
 def test_get_current_user_invalid_token(user_dict):
     #setup mock token
     token = "test-token"
