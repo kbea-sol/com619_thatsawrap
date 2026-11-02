@@ -88,11 +88,13 @@ def test_login(user_dict):
 
         #ensure successful response
         assert response.status_code == HTTPStatus.OK
-        #and that it contains expected information
-        assert response.json() == {
-            "access_token" : test_token,
-            "token_type" : "bearer"
-        }
+        #and that its contents are as expected
+        assert "access_token" in response.cookies
+        assert response.cookies["access_token"] == test_token
+        cookie = response.headers["set-cookie"]
+        assert "httponly" in cookie.lower()
+        assert "samesite=lax" in cookie.lower()
+
     finally:
         server.app.dependency_overrides.clear()
 
@@ -137,10 +139,11 @@ def test_register(user_dict):
 
         #ensure successful response
         assert response.status_code == HTTPStatus.OK
-        #and that it contains expected information
-        assert response.json() == {
-            "access_token" : test_token,
-            "token_type" : "bearer"
-        }
+        #and that its contents are as expected
+        assert "access_token" in response.cookies
+        assert response.cookies["access_token"] == test_token
+        cookie = response.headers["set-cookie"]
+        assert "httponly" in cookie.lower()
+        assert "samesite=lax" in cookie.lower()
     finally:
         server.app.dependency_overrides.clear()

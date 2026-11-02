@@ -37,7 +37,7 @@ function LoginForm() {
                     console.log(loginErr)
                     return
             }
-
+            //need to store returned token on success, and have a service which checks it against the backend
             console.log("Login accepted")
         }
         finally{
@@ -80,11 +80,12 @@ function LoginForm() {
             if(!response.ok){
                 return data.detail || "Login failed"
             }
-
+            
             return null
         }
         catch(err){
             console.error(err)
+            return "There was an issue with the server"
         }
     }
 
