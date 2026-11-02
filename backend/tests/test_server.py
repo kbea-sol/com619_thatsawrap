@@ -1,5 +1,15 @@
+import base64
+from datetime import datetime
+from dataclasses import asdict
 from fastapi.testclient import TestClient
+
+from src.dao import daos
 from src.controller.login_controller import LoginController
+from src.dao.recipe_dao import RecipeDao
+from src.models.recipe import Recipe
+from src.models.comment import Comment
+from src.models.ingredient import Ingredient
+from src.models.step import Step
 from src.models.user import User 
 from src.dao.user_dao import UserDao
 from http import HTTPStatus
@@ -7,7 +17,7 @@ from src.auth.session_auth import SessionAuth, oauth2_scheme as oauth2_scheme
 from src.auth.password_auth import PasswordAuth
 from src.server import app, dal
 from tests.fakes.fake_database import FakeDatabase
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 import src.server as server
 import src.auth.session_auth as session_auth
 import src.controller.controllers as controllers
@@ -147,3 +157,61 @@ def test_register(user_dict):
         }
     finally:
         server.app.dependency_overrides.clear()
+
+def test_get_recipe_successful():
+    # Define the test recipe
+    recipe_id = 0
+    test_recipe = Recipe(
+        recipe_id=recipe_id,
+        created_by_account=3,
+        title="miniWraps",
+        image_blob=None,
+        is_private = False,
+        comments=[Comment(
+            comment_id=2,
+            recipe_id=recipe_id,
+            account_id=6,
+            comment_text="VeryMiniIndeed",
+            created_at=datetime.now()
+        )],
+        ingredients=[Ingredient(
+            ingredient_id=10,
+            name="Ketchup",
+            measurement_id=1
+        )],
+        steps=[Step(
+            step_number=1,
+            instruction="Put Ketchup On It"
+        ),
+            Step(
+                step_number=2,
+                instruction="Eat It"
+            )
+        ],
+        nb_likes=9999999
+    )
+
+    # Create the expected json
+    expected_json = asdict(test_recipe)
+    expected_json["comments"] = [
+        {
+            **comment,
+            "created_at" : comment["created_at"].isoformat()
+        }
+        for comment in expected_json["comments"]
+    ]
+
+    # Create the client
+    client = TestClient(server.app)
+
+    # Mock the method get_recipe_by_id (it is already tested in test_get_recipe_by_id)
+    mock_recipe_dao = MagicMock()
+    mock_recipe_dao.get_recipe_by_id.return_value = test_recipe
+    server.app.dependency_overrides[daos.get_recipe_dao] = lambda: mock_recipe_dao
+
+
+    # Check the response is OK
+    response = client.get("/api/recipes/1")
+
+    assert response.status_code == 200
+    assert response.json() == expected_json
