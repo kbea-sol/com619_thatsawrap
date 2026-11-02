@@ -5,9 +5,13 @@ import uvicorn
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.security import OAuth2PasswordRequestForm
 from typing import Annotated
+
+from src.dao.recipe_dao import RecipeDao
+from src.models.recipe import Recipe
 from src.models.user import UserPD, User
 from src.models.token import Token
 from src.controller.login_controller import LoginController
+from src.dao import daos
 import src.controller.controllers as controllers
 import src.auth.session_auth as session_auth
 import psycopg
@@ -90,10 +94,8 @@ def create_recipe(): # pragma: no cover
 
 
 @app.get("/api/recipes/{recipe_id}")
-def get_recipe(recipe_id: int, conn: psycopg.Connection = Depends(dal.get_db)): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # implementation yet to be done
-    pass
+def get_recipe(recipe_id: int, dao: RecipeDao = Depends(daos.get_recipe_dao)) -> Recipe:
+    return dao.get_recipe_by_id(recipe_id)
 
 
 @app.put("/api/recipes/{recipe_id}")
