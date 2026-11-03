@@ -1,10 +1,9 @@
 import Validator from '../validation/Validator'
 import { useState } from 'react'
 import { useAuthContext } from '../api/auth/AuthContext';
-import AuthService from '../api/auth/AuthService'
 
 // Placeholder login form component
-function RegisterForm() {
+function RegisterForm({onSuccess}) {
     // https://react.dev/learn/managing-state
     const [error, setError] = useState(null)
     const [loading, setLoading] = useState(false)
@@ -39,6 +38,7 @@ function RegisterForm() {
 
             //log success
             console.log("Login accepted")
+            onSuccess()
         }
         catch(err){
             console.log(err.message)
@@ -82,7 +82,7 @@ function RegisterForm() {
                 </div>
 
                 {/*Disable while a registration request is being processed*/}
-                <button type="submit" disabled={loading}>Sign Up</button>
+                <button type="submit" disabled={loading}>Register</button>
 
                 {/* Conditionally displayed.*/}
                 {error && <p className="error-message">{error}</p>}

@@ -1,6 +1,4 @@
-import { callApi } from '../api/api';
 import { useAuthContext } from '../api/auth/AuthContext';
-import AuthService from '../api/auth/AuthService'
 import Validator from '../validation/Validator'
 import { useState } from 'react'
 

@@ -9,11 +9,11 @@ function Login(){
     }
 
     return(
-    <div className="Login-page">
-        <h1>Welcome back</h1>
+        <div className="Login-page">
+            <h1>Welcome back</h1>
 
-        <LoginForm onSuccess={handleLoginSuccess}/>
-    </div>
+            <LoginForm onSuccess={handleLoginSuccess}/>
+        </div>
     )
 }
 
