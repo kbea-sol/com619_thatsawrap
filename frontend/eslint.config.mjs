@@ -5,17 +5,38 @@ import importX from "eslint-plugin-import-x"
 import unicorn from "eslint-plugin-unicorn"
 
 export default [
+  // ignored files
+  {
+    ignores: ["**/*.config.js"],
+  },
+
+  // general rules
+  {
+    ...js.configs.recommended,
+    files: ["**/*.js"],
+  },
+
+  // general security rules
+  {
+    ...security.configs.recommended,
+    files: ["**/*.js"],
+  },
+
+  // unicorn rules
   {
     files: ["**/*.js"],
-    ignores: ["**/*.config.js"],
-    ...js.configs.recommended,
-    ...security.configs.recommended.rules,
-    ...unicorn.configs.recommended,
+    plugins: {
+      unicorn
+    },
+    extends: ["unicorn/recommended"]
+  },
+
+  // additional security and import rules
+  {
+    files: ["**/*.js"],
     plugins : {
-      security,
       "security-rules": securityRules,
       "import-x": importX,
-      unicorn
     },
     rules: {
       "security-rules/browser/no-xss": "error",
@@ -25,7 +46,6 @@ export default [
       "security-rules/pg/no-hardcoded-credentials": "error",
       "import-x/no-unresolved": "error",
       "import-x/no-duplicates": "warn",
-
     },
   }
 ]
