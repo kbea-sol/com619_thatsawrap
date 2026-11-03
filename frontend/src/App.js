@@ -1,13 +1,15 @@
 import './App.css';
+import Header from "./Components/Header/Header";
+import DisplayRecipe from "./Pages/DisplayRecipe/DisplayRecipe";
+import recipe from "./data/mock_recipe.json";
 
 function App() {
+
   return (
-    <div className="app">
-      <header className="app-header">
-        <h1>Hello, world!</h1>
-        <p>Welcome to That's a Wrap!</p>
-      </header>
-    </div>
+      <>
+          <Header />
+          <DisplayRecipe recipe={recipe} />
+      </>
   );
 }
 

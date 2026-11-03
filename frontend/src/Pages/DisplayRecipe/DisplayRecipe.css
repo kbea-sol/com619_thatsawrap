@@ -1,0 +1,14 @@
+.RecipePage {
+    padding: 20px;
+}
+
+.RecipeContent {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    min-height: 500px;
+}
+
+.Comments {
+    min-height: 200px;
+}

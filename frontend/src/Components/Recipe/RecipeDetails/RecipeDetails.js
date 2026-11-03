@@ -1,0 +1,48 @@
+import './RecipeDetails'
+
+function RecipeDetails({ recipe }) {
+    return (
+        <div className="RecipeDetails">
+
+            {/* Recipe title and buttons */}
+            <div className="RecipeHeader">
+                <h1>{recipe.title}</h1>
+
+                <div className="RecipeActions">
+                    <button>Edit</button>
+                    <button>Save</button>
+                    <button>Like ({recipe.nb_likes})</button>
+                </div>
+            </div>
+
+            {/* Ingredients */}
+            <section className="Ingredients">
+                <h2>Ingredients</h2>
+
+                <ul>
+                    {recipe.ingredients.map((ingredient) => (
+                        <li key={ingredient.ingredient_id}>
+                            {ingredient.name}
+                        </li>
+                    ))}
+                </ul>
+            </section>
+
+            {/* Method */}
+            <section className="Method">
+                <h2>Method</h2>
+
+                <ol>
+                    {recipe.steps.map((step) => (
+                        <li key={step.step_number}>
+                            {step.instruction}
+                        </li>
+                    ))}
+                </ol>
+            </section>
+
+        </div>
+    );
+}
+
+export default RecipeDetails;
