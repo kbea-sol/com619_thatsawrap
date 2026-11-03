@@ -71,13 +71,11 @@ function LoginForm({onLogin}) {
         <div className="login-form">
             <form onSubmit={handleSubmit}>
                 <div>
-                    <label>Username</label>
-                    <input type="text" name="username" placeholder="Enter your username"/>
+                    <input type="text" name="username" autoComplete="username" placeholder="Username"/>
                 </div>
 
                 <div>
-                    <label>Password</label>
-                    <input type="password" name="password" placeholder="Enter your password"/>                
+                    <input type="password" name="password" autoComplete="current-password" placeholder="Password"/>                
                 </div>
 
                 {/*Disable while a login request is being processed*/}

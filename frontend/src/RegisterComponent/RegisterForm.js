@@ -1,13 +1,15 @@
-import { callApi } from '../api/api';
-import AuthService from '../api/auth/AuthService';
 import Validator from '../validation/Validator'
 import { useState } from 'react'
+import { useAuthContext } from '../api/auth/AuthContext';
+import AuthService from '../api/auth/AuthService'
 
 // Placeholder login form component
-function LoginForm({onLogin}) {
+function RegisterForm() {
     // https://react.dev/learn/managing-state
     const [error, setError] = useState(null)
     const [loading, setLoading] = useState(false)
+
+    const { login } = useAuthContext()
 
     async function handleSubmit(event){
         //stop the browser taking control. Handle the form from here.
@@ -31,25 +33,16 @@ function LoginForm({onLogin}) {
                 console.log(err)
                 return
             }
+            
+            //allow useAuth to handle it. This will propagate errors back to us
+            await login(username, password)
 
-            //else, perform backend work
-            const loginErr = await postLogin(username, password)
-            if(loginErr !== null){
-                    setError(loginErr)
-                    console.log(loginErr)
-                    return
-            }
-
-            const user = await AuthService.getCurrentUser()
-
-            if (user === null){
-                setError("Unable to retrieve authenticated user")
-                return
-            }
-
-            onLogin(user)
-            //need to store returned token on success, and have a service which checks it against the backend
+            //log success
             console.log("Login accepted")
+        }
+        catch(err){
+            console.log(err.message)
+            setError(err.message)
         }
         finally{
             setLoading(false)
@@ -72,47 +65,24 @@ function LoginForm({onLogin}) {
         return null
     }
 
-    //handle a POST request to the backend
-    async function postLogin(username, password){
-        try{
-            await callApi('/api/auth/login', {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/x-www-form-urlencoded"
-                },
-                body: new URLSearchParams({
-                    username: username,
-                    password: password
-                })
-            })
-
-            return null
-        }
-        catch(err){
-            console.error(err)
-            return err.message
-        }
-    }
-
     //what we display when invoked
     return (
-        <div className="login-form">
-            <h1>Test</h1>
-
-
+        <div className="register-form">
             <form onSubmit={handleSubmit}>
                 <div>
-                    <label>Username</label>
                     <input type="text" name="username" placeholder="Enter your username"/>
                 </div>
 
                 <div>
-                    <label>Password</label>
                     <input type="password" name="password" placeholder="Enter your password"/>                
                 </div>
 
-                {/*Disable while a login request is being processed*/}
-                <button type="submit" disabled={loading}>Login</button>
+                <div>
+                    <input type="password" name="confirm_password" placeholder="Confirm Password"/>
+                </div>
+
+                {/*Disable while a registration request is being processed*/}
+                <button type="submit" disabled={loading}>Sign Up</button>
 
                 {/* Conditionally displayed.*/}
                 {error && <p className="error-message">{error}</p>}
@@ -121,4 +91,4 @@ function LoginForm({onLogin}) {
     );
 }
 
-export default LoginForm
+export default RegisterForm

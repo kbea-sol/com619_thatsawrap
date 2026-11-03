@@ -1,38 +1,35 @@
 import './App.css';
-import LoginForm from './LoginComponent/LoginForm'
-// import useAuth from './api/auth/useAuth'
+import { BrowserRouter, Routes, Route} from 'react-router-dom'
+import Home from './pages/Home'
+import Login from './pages/Login'
+import Register from './pages/Register'
+import Homebar from './HomebarComponent/Homebar'
 import {useAuthContext} from './api/auth/AuthContext'
 
 function App() {
   //retrieve authorisation context. This is initalised on app startup.
-  const {user, loading, logout} = useAuthContext()
+  const {loading} = useAuthContext()
 
   if(loading) return <p>Loading...</p>
 
   return (
-    <div className="App">
+    <BrowserRouter>
+      <div className="App">
+        <header className="App-header">
+          <Homebar></Homebar>
+        </header>
+        <main className="App-main">
+          <Routes>
+            <Route path="/" element={<Home />}/>
 
-      <header className="App-header">
-        <div className="App-spacer"/>
-        <div className="App-login">
-          {user 
-            ? 
-              (<>
-                <h1>{user.username}</h1>
-                <button onClick={logout}>Logout</button>
-              </>) 
-            : 
-              (<LoginForm />)
-          }
-        </div>
-      </header>
-      <main className="App-main">
-        <h1>Hello, world!</h1>
-        <p>Welcome to That's a Wrap!</p>
-      </main>
+            <Route path="/login" element={<Login />} />
 
+            <Route path="/register" element={<Register />} />
+          </Routes>
+        </main>
+      </div>
+    </BrowserRouter>
 
-    </div>
   );
 }
 
