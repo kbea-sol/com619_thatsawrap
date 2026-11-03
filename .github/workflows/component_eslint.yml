@@ -21,4 +21,4 @@ jobs:
         run: npm audit --audit-level=high
       - name: Lint Javascript
         working-directory: frontend
-        run: npx eslint
+        run: npx eslint .

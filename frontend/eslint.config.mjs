@@ -8,21 +8,33 @@ export default [
     ignores: ["**/*.config.js", "**/*.test.js"],
   },
 
+  // language options (parse jsx)
+  {
+    files: ["**/*.{js,jsx}"],
+    languageOptions: {
+      ecmaVersion: "latest",
+      sourceType: "module",
+      parserOptions: {
+        ecmaFeatures: {jsx: true}
+      }
+    }
+  },
+
   // general rules
   {
     ...js.configs.recommended,
-    files: ["**/*.js"],
+    files: ["**/*.{js,jsx}"],
   },
 
   // general security rules
   {
     ...security.configs.recommended,
-    files: ["**/*.js"],
+    files: ["**/*.{js,jsx}"],
   },
 
   // additional security and import rules
   {
-    files: ["**/*.js"],
+    files: ["**/*.{js,jsx}"],
     plugins : {
       "import-x": importX,
     },
