@@ -16,6 +16,9 @@ jobs:
       - name: Install dependencies
         working-directory: frontend
         run: npm ci # Installs all project dependencies - eslint must be listed in packages
+      - name: Check dependency vulnerabilities
+        working-directory: frontend
+        run: npm audit --audit-level=high
       - name: Lint Javascript
         working-directory: frontend
         run: npx eslint
