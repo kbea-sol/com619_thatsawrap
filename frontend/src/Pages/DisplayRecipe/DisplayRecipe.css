@@ -19,7 +19,7 @@
 
 .RecipeContent {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 450px) 1fr;
     gap: 24px;
     min-height: 500px;
 
