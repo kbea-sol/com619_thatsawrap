@@ -1,11 +1,18 @@
 import LoginForm from '../LoginComponent/LoginForm'
+import {useNavigate} from 'react-router-dom'
 
 function Login(){
+    const navigate = useNavigate()
+
+    function handleLoginSuccess(){
+        navigate('/')
+    }
+
     return(
     <div className="Login-page">
-        <h1>Welcome back!</h1>
+        <h1>Welcome back</h1>
 
-        <LoginForm />
+        <LoginForm onSuccess={handleLoginSuccess}/>
     </div>
     )
 }

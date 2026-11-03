@@ -5,7 +5,7 @@ import Validator from '../validation/Validator'
 import { useState } from 'react'
 
 // Placeholder login form component
-function LoginForm({onLogin}) {
+function LoginForm({onSuccess}) {
     // https://react.dev/learn/managing-state
     const [error, setError] = useState(null)
     const [loading, setLoading] = useState(false)
@@ -40,6 +40,7 @@ function LoginForm({onLogin}) {
 
             //log success
             console.log("Login accepted")
+            onSuccess()
         }
         catch(err){
             console.log(err.message)
