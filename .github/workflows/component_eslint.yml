@@ -16,9 +16,6 @@ jobs:
       - name: Install dependencies
         working-directory: frontend
         run: npm ci # Installs all project dependencies - eslint must be listed in packages
-      - uses: sibiraj-s/action-eslint@v4.0.2
-        with:
-          token: ${{secrets.ESLINT_TOKEN}}
-          eslint-args: '--ignore-path=.gitignore --quiet'
-          extensions: 'js, jsx'
-          annotations: true
+      - name: Lint Javascript
+        working-directory: frontend
+        run: npx eslint
