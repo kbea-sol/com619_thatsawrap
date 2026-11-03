@@ -16,7 +16,7 @@ jobs:
     stylelint:
         uses: ./.github/workflows/component_stylelint.yml
     sqlfluff:
-        uses: ./.github/workflows/componenet_sqlfluff.yml
+        uses: ./.github/workflows/component_sqlfluff.yml
 
     # If we require a build first, should establish this in parent and pull artifact.
     # See test.yml for an example.
