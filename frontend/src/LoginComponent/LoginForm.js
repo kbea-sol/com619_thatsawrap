@@ -69,9 +69,6 @@ function LoginForm({onLogin}) {
     //what we display when invoked
     return (
         <div className="login-form">
-            <h1>Test</h1>
-
-
             <form onSubmit={handleSubmit}>
                 <div>
                     <label>Username</label>
