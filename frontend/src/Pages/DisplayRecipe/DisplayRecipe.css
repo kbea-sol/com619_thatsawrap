@@ -1,5 +1,20 @@
 .RecipePage {
     padding: 20px;
+    color: var(--md-tertiary);
+}
+
+.RecipePage h1 {
+    color: var(--md-on-secondary-fixed-variant);
+    font-size: var(--font-size-main-heading);
+}
+
+.RecipePage h2 {
+    font-size: var(--font-size-4xl);
+}
+
+.RecipePage p,
+.RecipePage li {
+    font-size: var(--font-size-base);
 }
 
 .RecipeContent {
@@ -7,6 +22,9 @@
     grid-template-columns: 1fr 1fr;
     gap: 24px;
     min-height: 500px;
+
+    justify-items: center;
+    align-items: center;
 }
 
 .Comments {
