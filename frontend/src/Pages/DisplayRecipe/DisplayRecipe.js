@@ -2,8 +2,26 @@ import "./DisplayRecipe.css";
 import RecipeDetails from "../../Components/Recipe/RecipeDetails/RecipeDetails";
 import RecipeImage from "../../Components/Recipe/RecipeImage/RecipeImage";
 import Comments from "../../Components/Recipe/Comments/Comments";
+import { getRecipe } from "./DisplayRecipeService";
+import { useEffect } from "react";
+import { useParams } from "react-router-dom";
+import { useState } from "react";
 
-function DisplayRecipe({ recipe }) {
+function DisplayRecipe() {
+
+    const { recipe_id } = useParams()
+    const [recipe, setRecipe] = useState(null)
+
+    useEffect(() => {
+        getRecipe(recipe_id)
+        .then(data => setRecipe(data))
+        .catch(error => console.error(error))
+    }, [recipe_id]);
+
+    if (recipe == null) {
+        return <p>Loading recipe...</p>
+    }
+
     return (
         <main className="RecipePage">
             <section className="RecipeContent">
