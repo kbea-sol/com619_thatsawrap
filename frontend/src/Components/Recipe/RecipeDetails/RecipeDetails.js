@@ -1,4 +1,4 @@
-import './RecipeDetails'
+import './RecipeDetails.css'
 
 function RecipeDetails({ recipe }) {
     return (
@@ -7,12 +7,12 @@ function RecipeDetails({ recipe }) {
             {/* Recipe title and buttons */}
             <div className="RecipeHeader">
                 <h1>{recipe.title}</h1>
+            </div>
 
-                <div className="RecipeActions">
-                    <button>Edit</button>
-                    <button>Save</button>
-                    <button>Like ({recipe.nb_likes})</button>
-                </div>
+            <div className="RecipeActions">
+                <button>Edit</button>
+                <button>Save</button>
+                <button>Like ({recipe.nb_likes})</button>
             </div>
 
             {/* Ingredients */}
@@ -22,6 +22,7 @@ function RecipeDetails({ recipe }) {
                 <ul>
                     {recipe.ingredients.map((ingredient) => (
                         <li key={ingredient.ingredient_id}>
+                            <input type="checkbox" />
                             {ingredient.name}
                         </li>
                     ))}
