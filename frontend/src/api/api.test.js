@@ -4,17 +4,17 @@ import {
     resetStubHandler
 } from "./stubApi";
 
-const originalStubSetting = process.env.REACT_APP_USE_STUB_BACKEND;
+const originalStubSetting = import.meta.env.REACT_APP_USE_STUB_BACKEND;
 
 // Set the environment variable to use the stub to true before each test
 beforeEach(() => {
-    process.env.REACT_APP_USE_STUB_BACKEND = "true";
+    import.meta.env.VITE_USE_STUB_BACKEND = "true";
 });
 
 // Reset the environment variable to not use the stub after each test
 afterEach(() => {
     resetStubHandler();
-    process.env.REACT_APP_USE_STUB_BACKEND = originalStubSetting;
+    import.meta.env.VITE_USE_STUB_BACKEND = originalStubSetting;
 });
 
 // Test of the callApi method using a backend stub

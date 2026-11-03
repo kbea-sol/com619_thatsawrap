@@ -1,6 +1,7 @@
 import js from "@eslint/js"
 import security from "eslint-plugin-security"
 import importX from "eslint-plugin-import-x"
+import globals from "globals";
 
 export default [
   // ignored files
@@ -16,6 +17,9 @@ export default [
       sourceType: "module",
       parserOptions: {
         ecmaFeatures: {jsx: true}
+      },
+      globals: {
+          ...globals.browser,
       }
     }
   },
