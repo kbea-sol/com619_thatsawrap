@@ -1,0 +1,13 @@
+@font-face {
+  font-family: "Itim";
+  src: url("../assets/fonts/Itim-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "Irish Grover";
+  src: url("../assets/fonts/IrishGrover-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+}
