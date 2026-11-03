@@ -209,7 +209,29 @@ def test_get_recipe_successful():
 
 
     # Check the response is OK
-    response = client.get("/api/recipes/1")
+    response = client.get(f"/api/recipes/{recipe_id}")
 
     assert response.status_code == 200
     assert response.json() == expected_json
+    mock_recipe_dao.get_recipe_by_id.assert_called_once()
+    server.app.dependency_overrides.pop(daos.get_recipe_dao, None)
+
+
+def test_get_recipe_none_found():
+    recipe_id = 99
+
+    # Create the mock to return None
+    db = FakeDatabase()
+    db.mock_fetchone([None, (0,)], True)
+    db.mock_fetchall(None, False)
+    mock_recipe_dao = RecipeDao(db.get_connection())
+    server.app.dependency_overrides[daos.get_recipe_dao] = lambda: mock_recipe_dao
+
+    # Create the client
+    client = TestClient(server.app)
+
+    # Check the response is as expected
+    response = client.get(f"/api/recipes/{recipe_id}")
+
+    assert response.status_code == 404
+

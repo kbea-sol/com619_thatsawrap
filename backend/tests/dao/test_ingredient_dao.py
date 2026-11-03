@@ -24,10 +24,29 @@ def test_get_ingredients_for_recipe_successful():
 
     # Execute the method under test
     dao = IngredientDao(db.get_connection())
+    actual_ingredients = dao.get_ingredients_for_recipe(recipe_id)
 
     # Check the results
-    actual_ingredients = dao.get_ingredients_for_recipe(recipe_id)
+    db._cursor.fetchall.assert_called_once()
     index = 0
     for ingredient in actual_ingredients:
         assert ingredient == Ingredient(**expected_ingredients[index])
         index+=1
+
+
+def test_get_ingredients_for_recipe_none():
+    # Define the expected values
+    recipe_id = 5
+    expected_ingredients = []
+
+    # Create the DB stub
+    db = FakeDatabase()
+    db.mock_fetchall(None)
+
+    # Execute the method under test
+    dao = IngredientDao(db.get_connection())
+    actual_ingredients = dao.get_ingredients_for_recipe(recipe_id)
+
+    # Check the results
+    db._cursor.fetchall.assert_called_once()
+    assert actual_ingredients == expected_ingredients

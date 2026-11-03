@@ -31,7 +31,7 @@ class FakeDatabase:
     """Mock fetchmany returning either a single row or successive rows."""
     def mock_fetchall(
             self,
-            rows : list[tuple | dict | None] | list[list[tuple | dict | None]],
+            rows : list[tuple | dict | None] | list[list[tuple | dict | None]] | None,
             is_multiple_stubs: bool = False
     ):
         if is_multiple_stubs:
