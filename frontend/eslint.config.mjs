@@ -24,11 +24,8 @@ export default [
 
   // unicorn rules
   {
+    ...unicorn.configs.recommended,
     files: ["**/*.js"],
-    plugins: {
-      unicorn
-    },
-    extends: ["unicorn/recommended"]
   },
 
   // additional security and import rules
