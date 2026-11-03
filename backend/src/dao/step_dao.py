@@ -21,5 +21,8 @@ class StepDao:
         ).fetchall()
 
         # Transform the rows into Comment objects and return the list
-        steps = [Step(*row) for row in rows]
-        return steps
+        if rows is not None:
+            steps = [Step(*row) for row in rows]
+            return steps
+        else:
+            return []  # Return an empty list if there are no comments

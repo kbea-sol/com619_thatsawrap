@@ -27,5 +27,8 @@ class IngredientDao:
         ).fetchall()
 
         # Transform the rows into Ingredient objects and return the list
-        ingredients = [Ingredient(*row) for row in rows]
-        return ingredients
+        if rows is not None:
+            ingredients = [Ingredient(*row) for row in rows]
+            return ingredients
+        else:
+            return []  # Return an empty list if there are no comments

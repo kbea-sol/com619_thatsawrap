@@ -1,6 +1,8 @@
 import os
 import psycopg
 from psycopg import Connection
+
+import src.http_exceptions as http_exceptions
 from src.models.user import User
 from datetime import datetime, timezone
 from src.models.recipe import Recipe
@@ -27,6 +29,10 @@ class RecipeDao:
             """,
             (recipe_id,),
         ).fetchone()
+
+        # throw an error if the recipe isn't found
+        if row is None:
+            raise http_exceptions.RECIPE_NOT_FOUND_EXCEPTION
 
         # Get the list of comments
         comments = self.commentDao.get_comments_for_recipe(recipe_id)

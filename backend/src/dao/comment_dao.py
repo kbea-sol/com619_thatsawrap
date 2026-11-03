@@ -20,5 +20,8 @@ class CommentDao:
         ).fetchall()
 
         # Transform the rows into Comment objects and return the list
-        comments = [Comment(*row) for row in rows]
-        return comments
+        if rows is not None:
+            comments = [Comment(*row) for row in rows]
+            return comments
+        else:
+            return []  # Return an empty list if there are no comments
