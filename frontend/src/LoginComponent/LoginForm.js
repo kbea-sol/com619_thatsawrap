@@ -1,6 +1,7 @@
 import { useAuthContext } from '../api/auth/AuthContext';
 import Validator from '../validation/Validator'
 import { useState } from 'react'
+import './LoginForm.css'
 
 // Placeholder login form component
 function LoginForm({onSuccess}) {
@@ -70,15 +71,15 @@ function LoginForm({onSuccess}) {
         <div className="login-form">
             <form onSubmit={handleSubmit}>
                 <div>
-                    <input type="text" name="username" autoComplete="username" placeholder="Username"/>
+                    <input className="entry-field" type="text" name="username" autoComplete="username" placeholder="Username"/>
                 </div>
 
                 <div>
-                    <input type="password" name="password" autoComplete="current-password" placeholder="Password"/>                
+                    <input className="entry-field" type="password" name="password" autoComplete="current-password" placeholder="Password"/>                
                 </div>
 
                 {/*Disable while a login request is being processed*/}
-                <button type="submit" disabled={loading}>Login</button>
+                <button className="submit" type="submit" disabled={loading}>Login</button>
 
                 {/* Conditionally displayed.*/}
                 {error && <p className="error-message">{error}</p>}

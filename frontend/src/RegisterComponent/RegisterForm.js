@@ -1,6 +1,7 @@
 import Validator from '../validation/Validator'
 import { useState } from 'react'
 import { useAuthContext } from '../api/auth/AuthContext';
+import "./RegisterForm.css"
 
 // Placeholder login form component
 function RegisterForm({onSuccess}) {
@@ -70,19 +71,19 @@ function RegisterForm({onSuccess}) {
         <div className="register-form">
             <form onSubmit={handleSubmit}>
                 <div>
-                    <input type="text" name="username" placeholder="Enter your username"/>
+                    <input className="entry-field" type="text" name="username" placeholder="Enter your username"/>
                 </div>
 
                 <div>
-                    <input type="password" name="password" placeholder="Enter your password"/>                
+                    <input className="entry-field" type="password" name="password" placeholder="Enter your password"/>                
                 </div>
 
                 <div>
-                    <input type="password" name="confirm_password" placeholder="Confirm Password"/>
+                    <input className="entry-field" type="password" name="confirm_password" placeholder="Confirm Password"/>
                 </div>
 
                 {/*Disable while a registration request is being processed*/}
-                <button type="submit" disabled={loading}>Register</button>
+                <button className="submit" type="submit" disabled={loading}>Sign Up</button>
 
                 {/* Conditionally displayed.*/}
                 {error && <p className="error-message">{error}</p>}

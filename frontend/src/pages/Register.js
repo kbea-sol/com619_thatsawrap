@@ -1,5 +1,6 @@
 import RegisterForm from '../RegisterComponent/RegisterForm'
 import {useNavigate} from 'react-router-dom'
+import "./Register.css"
 
 function Register(){
     const navigate = useNavigate()
@@ -10,7 +11,7 @@ function Register(){
 
     return(
         <div className="Register-page">
-            <h1>Create Account</h1>
+            <h1 className="message">Create Account</h1>
 
             <RegisterForm onSuccess={handleRegistrationSuccess}/>
         </div>
