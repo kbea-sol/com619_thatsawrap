@@ -1,6 +1,4 @@
 # com619_thatsawrap
-=======
-# com619_thatsawrap
 
 ## Development Environment Setup
 
