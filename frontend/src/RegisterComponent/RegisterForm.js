@@ -40,7 +40,7 @@ function RegisterForm({onSuccess = () => {}}) {
 
             //log success
             console.log("Login accepted")
-            {onSuccess()}
+            onSuccess()
         }
         catch(err){
             console.log(err.message)
