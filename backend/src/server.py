@@ -82,6 +82,7 @@ def list_recipes(privacy: str = "public", is_favourite: bool = False): # pragma:
 def create_recipe(): # pragma: no cover 
     # TODO Exclusion to be remove once implementation is done
     # implementation yet to be done
+
     pass
 
 
