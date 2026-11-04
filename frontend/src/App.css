@@ -13,14 +13,14 @@
   }
 }
 
-.App-header {
+.app-header {
   min-height: 10vh;
   display: flex;
   flex-direction: row;
   background-color: #504700;
 }
 
-.App-main {
+.app-main {
   background-color: #F9F3E5;
   min-height: 90vh;
   display: flex;

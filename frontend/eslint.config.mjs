@@ -45,10 +45,10 @@ export default [
       react: react,
     },
     rules: {
+      "no-unused-vars": "error",
+      "react/jsx-uses-vars": "error",
       "import-x/no-unresolved": "error",
       "import-x/no-duplicates": "warn",
-      "no-unused-vars": "off",
-      "react/jsx-uses-vars": "error",
     },
     settings: {
       react: {

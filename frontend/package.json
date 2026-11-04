@@ -25,7 +25,9 @@
     "test": "vitest",
     "test:ci": "vitest run --coverage",
     "preview": "vite preview",
-    "lint": "eslint ."
+    "lint:js": "eslint .",
+    "lint:css": "stylelint \"src/**/*.css\"",
+    "lint:css:fix": "stylelint \"src/**/*.css\" --fix"
   },
   "browserslist": {
     "production": [

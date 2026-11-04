@@ -10,7 +10,7 @@ function Login(){
     }
 
     return(
-        <div className="Login-page">
+        <div className="login-page">
             <h1 className="message" >Welcome back</h1>
 
             <LoginForm onSuccess={handleLoginSuccess}/>

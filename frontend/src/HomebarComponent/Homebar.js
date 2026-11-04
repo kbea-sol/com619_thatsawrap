@@ -6,7 +6,7 @@ function Homebar(){
     //retrieve authorisation context. This is initalised on app startup.
     const {user, logout} = useAuthContext()
     return(
-          <nav className='Homebar'>
+          <nav className='homebar'>
             <ul>
                 <li>
                     <Link to="/">

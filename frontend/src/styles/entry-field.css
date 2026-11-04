@@ -7,7 +7,7 @@
   border-radius: 15px;
   color: #6a3b02;
   font-size: 40px;
-  font-family: 'Itim', sans-serif;
+  font-family: Itim, sans-serif;
   line-height: normal;
   outline: none;
   box-sizing: border-box;
@@ -26,7 +26,7 @@
   display: block;
   margin-bottom: 4px;
   color: #6a3b02;
-  font-family: 'Itim', sans-serif;
+  font-family: Itim, sans-serif;
 }
 
 .entry-field-wrapper {

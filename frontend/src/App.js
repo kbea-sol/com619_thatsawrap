@@ -14,11 +14,11 @@ function App() {
 
   return (
     <BrowserRouter>
-      <div className="App">
-        <header className="App-header">
+      <div className="app">
+        <header className="app-header">
           <Homebar></Homebar>
         </header>
-        <main className="App-main">
+        <main className="app-main">
           <Routes>
             <Route path="/" element={<Home />}/>
 

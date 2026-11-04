@@ -10,7 +10,7 @@ function Register(){
     }
 
     return(
-        <div className="Register-page">
+        <div className="register-page">
             <h1 className="message">Create Account</h1>
 
             <RegisterForm onSuccess={handleRegistrationSuccess}/>
