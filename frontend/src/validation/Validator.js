@@ -33,6 +33,15 @@ class Validator{
 
         return null
     }
+
+    //Nothing on success, else return an error message
+    static validateMatch(entry1, entry2){
+        if(entry1 !== entry2){
+            return "Please ensure required fields match"
+        }
+
+        return null
+    }
 }
 
 export default Validator

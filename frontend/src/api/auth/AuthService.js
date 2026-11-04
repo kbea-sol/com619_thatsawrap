@@ -28,6 +28,20 @@ class AuthService{
             method: "POST"
         })
     }
+
+    //register
+    static async register(username, password){
+        return callApi("/api/auth/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: new URLSearchParams({
+                username,
+                password
+            })
+        })
+    }
 }
 
 export default AuthService

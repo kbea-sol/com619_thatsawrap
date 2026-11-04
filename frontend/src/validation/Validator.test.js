@@ -60,3 +60,14 @@ test('rejects passwords containing invalid characters', () => {
     expect(Validator.validatePassword('password123/'))
         .toBe('Accepted characters are a-z A-Z 0-9 ! @ # $ % ^ & * ( ) + = . , ? _ -');
 });
+
+//validateMatch
+test('matching returns null', () => {
+    expect(Validator.validateMatch("test", "test"))
+        .toBe(null)
+});
+
+test('non-matching rejected', () => {
+    expect(Validator.validateMatch("test", "nottest"))
+        .toBe("Please ensure required fields match")
+});

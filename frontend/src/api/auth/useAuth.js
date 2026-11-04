@@ -32,5 +32,17 @@ export default function useAuth(){
         setUser(null)
     }
 
-    return { user, loading, login, logout };
+    async function register(username, password){
+        await AuthService.register(username, password)
+
+        const currentUser = await AuthService.getCurrentUser()
+
+        if(!currentUser){
+            throw new Error("Unable to retrieve authenticated user")
+        }
+
+        setUser(currentUser)
+    }
+
+    return { user, loading, login, logout, register };
 }

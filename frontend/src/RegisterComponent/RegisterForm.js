@@ -3,20 +3,20 @@ import { useState } from 'react'
 import { useAuthContext } from '../api/auth/AuthContext';
 import "./RegisterForm.css"
 
-// Placeholder login form component
+//registration form
 function RegisterForm({onSuccess}) {
     // https://react.dev/learn/managing-state
     const [error, setError] = useState(null)
     const [loading, setLoading] = useState(false)
 
-    const { login } = useAuthContext()
+    const { register } = useAuthContext()
 
     async function handleSubmit(event){
         //stop the browser taking control. Handle the form from here.
         event.preventDefault();
         //cleanup any previous error messages
         setError(null)
-        //and disable the login button
+        //and disable the register button
         setLoading(true)
         try{
             //retrieve our form
@@ -25,9 +25,10 @@ function RegisterForm({onSuccess}) {
             //and its fields
             const username = formData.get("username")
             const password = formData.get("password")
+            const confirm_pass = formData.get("confirm_password")
 
             //perform validation, if there are errors return these to the caller.
-            const err = validate(username, password)
+            const err = validate(username, password, confirm_pass)
             if(err !== null){
                 setError(err)
                 console.log(err)
@@ -35,7 +36,7 @@ function RegisterForm({onSuccess}) {
             }
             
             //allow useAuth to handle it. This will propagate errors back to us
-            await login(username, password)
+            await register(username, password)
 
             //log success
             console.log("Login accepted")
@@ -51,7 +52,7 @@ function RegisterForm({onSuccess}) {
 
     }
 
-    function validate(username, password){
+    function validate(username, password, confirm_password){
         //validate the username, returning an error message if applicable
         const retUser = Validator.validateUsername(username)
         if(retUser != null){
@@ -63,6 +64,13 @@ function RegisterForm({onSuccess}) {
         if(retPass != null){
             return retPass
         }
+
+        //validate password matches confirm
+        const retMatch = Validator.validateMatch(password, confirm_password)
+        if(retMatch != null){
+            return retMatch
+        }
+
         return null
     }
 
