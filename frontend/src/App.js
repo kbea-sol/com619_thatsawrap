@@ -2,8 +2,8 @@ import './App.css';
 
 function App() {
   return (
-    <div className="App">
-      <header className="App-header">
+    <div className="app">
+      <header className="app-header">
         <h1>Hello, world!</h1>
         <p>Welcome to That's a Wrap!</p>
       </header>
