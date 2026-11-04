@@ -1,12 +1,13 @@
 import js from "@eslint/js"
 import security from "eslint-plugin-security"
 import importX from "eslint-plugin-import-x"
+import react from "eslint-plugin-react"
 import globals from "globals";
 
 export default [
   // ignored files
   {
-    ignores: ["**/*.config.js", "**/*.test.js"],
+    ignores: ["**/*.config.js", "**/*.test.js", "dist/**", "coverage/**"],
   },
 
   // language options (parse jsx)
@@ -39,12 +40,20 @@ export default [
   // additional security and import rules
   {
     files: ["**/*.{js,jsx}"],
-    plugins : {
+    plugins: {
       "import-x": importX,
+      react: react,
     },
     rules: {
       "import-x/no-unresolved": "error",
       "import-x/no-duplicates": "warn",
+      "no-unused-vars": "off",
+      "react/jsx-uses-vars": "error",
+    },
+    settings: {
+      react: {
+        version: "detect",
+      },
     },
   }
 ]
