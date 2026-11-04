@@ -1,4 +1,3 @@
-<<<<<<< Updated upstream
 # com619_thatsawrap
 =======
 # com619_thatsawrap
