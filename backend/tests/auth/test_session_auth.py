@@ -15,7 +15,7 @@ def setup_config(monkeypatch : MonkeyPatch, key):
         secret_key = key
 
     monkeypatch.setattr(
-        "src.auth.password_auth.Config",
+        "src.auth.password_auth.config",
         FakeConfig
     )
 

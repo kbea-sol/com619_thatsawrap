@@ -46,8 +46,6 @@ def test_get_me(user_dict):
     finally:
         server.app.dependency_overrides.clear()
 
-#TODO: Bad login, bad register
-
 def test_login(user_dict):
     #initialise user details
     form_username = user_dict["username"]
