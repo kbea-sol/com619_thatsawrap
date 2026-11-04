@@ -9,7 +9,7 @@ CREATE TABLE account (
     pfp_blob BYTEA,
     created_at TIMESTAMP NOT NULL,
     dark_mode BOOLEAN NOT NULL,
-    units units_type NOT NULL DEFAULT('metric')
+    units UNITS_TYPE NOT NULL DEFAULT ('metric')
 );
 
 CREATE TABLE measurement_unit (
@@ -24,53 +24,53 @@ CREATE TABLE measurement_unit (
 -- ingredient
 CREATE TABLE ingredient (
     ingredient_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    name TEXT NOT NULL UNIQUE,
-    measurement_id INTEGER NOT NULL REFERENCES measurement_unit(measurement_id)
+    ingredient_name TEXT NOT NULL UNIQUE,
+    measurement_id INTEGER NOT NULL REFERENCES measurement_unit (measurement_id)
 );
 
 CREATE TABLE recipe (
     recipe_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    created_by_account INTEGER NOT NULL REFERENCES account(account_id),
+    created_by_account INTEGER NOT NULL REFERENCES account (account_id),
     title TEXT NOT NULL,
-    image BYTEA,
+    recipe_image BYTEA,
     is_private BOOLEAN NOT NULL
 );
 
 -- 2FK
 
-CREATE TABLE recipe_ingredient(
-    recipe_id INTEGER NOT NULL REFERENCES recipe(recipe_id),
-    ingredient_id INTEGER NOT NULL REFERENCES ingredient(ingredient_id),
-    quantity INTEGER NOT NULL CHECK(quantity>0),
-    sort_order INTEGER NOT NULL CHECK(sort_order>0),
-    PRIMARY KEY(recipe_id, ingredient_id)
+CREATE TABLE recipe_ingredient (
+    recipe_id INTEGER NOT NULL REFERENCES recipe (recipe_id),
+    ingredient_id INTEGER NOT NULL REFERENCES ingredient (ingredient_id),
+    quantity INTEGER NOT NULL CHECK (quantity > 0),
+    sort_order INTEGER NOT NULL CHECK (sort_order > 0),
+    PRIMARY KEY (recipe_id, ingredient_id)
 );
 
-CREATE TABLE recipe_step(
-    recipe_id INTEGER NOT NULL REFERENCES recipe(recipe_id),
-    step_number INTEGER NOT NULL CHECK(step_number>0),
+CREATE TABLE recipe_step (
+    recipe_id INTEGER NOT NULL REFERENCES recipe (recipe_id),
+    step_number INTEGER NOT NULL CHECK (step_number > 0),
     instruction TEXT,
-    PRIMARY KEY(recipe_id, step_number)
+    PRIMARY KEY (recipe_id, step_number)
 );
 
-CREATE TABLE favourite(
-    recipe_id INTEGER NOT NULL REFERENCES recipe(recipe_id),
-    account_id INTEGER NOT NULL REFERENCES account(account_id),
+CREATE TABLE favourite (
+    recipe_id INTEGER NOT NULL REFERENCES recipe (recipe_id),
+    account_id INTEGER NOT NULL REFERENCES account (account_id),
     favourited_at TIMESTAMP NOT NULL,
-    PRIMARY KEY(recipe_id, account_id)
+    PRIMARY KEY (recipe_id, account_id)
 );
 
-CREATE TABLE recipe_like(
-    recipe_id INTEGER NOT NULL REFERENCES recipe(recipe_id),
-    account_id INTEGER NOT NULL REFERENCES account(account_id),
+CREATE TABLE recipe_like (
+    recipe_id INTEGER NOT NULL REFERENCES recipe (recipe_id),
+    account_id INTEGER NOT NULL REFERENCES account (account_id),
     liked_at TIMESTAMP NOT NULL,
-    PRIMARY KEY(recipe_id, account_id)
+    PRIMARY KEY (recipe_id, account_id)
 );
 
-CREATE TABLE comment(
+CREATE TABLE comment (
     comment_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    recipe_id INTEGER NOT NULL REFERENCES recipe(recipe_id),
-    account_id INTEGER NOT NULL REFERENCES account(account_id),
+    recipe_id INTEGER NOT NULL REFERENCES recipe (recipe_id),
+    account_id INTEGER NOT NULL REFERENCES account (account_id),
     comment_text TEXT NOT NULL,
     created_at TIMESTAMP NOT NULL
 );

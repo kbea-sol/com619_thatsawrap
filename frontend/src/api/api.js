@@ -12,18 +12,17 @@ export function callApi(path, options = {}) {
 async function realApi(path, options = {}) {
     const response = await fetch(path, options);
 
-    const responseBody = await response.text();
+    const responseBody = await response.json();
 
-    console.log("API status:", response.status);
     console.log("API response:", responseBody);
 
     if (!response.ok) {
-        throw new Error(`API request failed: ${response.status} - ${responseBody}`);
+        throw new Error(`API request failed: ${response.status} - ${JSON.stringify(responseBody)}`);
     }
 
     if (response.status === 204) {
         return null;
     }
 
-    return response.json();
+    return responseBody;
 }

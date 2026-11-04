@@ -7,11 +7,11 @@ INSERT INTO measurement_unit (
     imperial_unit
 )
 VALUES
-    ('Weight', 'g', 'oz'),
-    ('Volume', 'ml', 'fl oz'),
-    ('Length', 'cm', 'in'),
-    ('Temperature', '°C', '°F'),
-    ('Count', 'whole', 'whole');
+('Weight', 'g', 'oz'),
+('Volume', 'ml', 'fl oz'),
+('Length', 'cm', 'in'),
+('Temperature', '°C', '°F'),
+('Count', 'whole', 'whole');
 
 -- ACCOUNT
 INSERT INTO account (
@@ -30,10 +30,13 @@ VALUES (
 );
 
 -- INGREDIENT
-INSERT INTO ingredient (name, measurement_id)
+INSERT INTO ingredient (ingredient_name, measurement_id)
 VALUES (
-    'Chicken', 
-    (SELECT measurement_id FROM measurement_unit WHERE measurement_name = 'Weight')
+    'Chicken',
+    (
+        SELECT measurement_id FROM measurement_unit
+        WHERE measurement_name = 'Weight'
+    )
 );
 
 -- RECIPE
@@ -43,7 +46,10 @@ INSERT INTO recipe (
     is_private
 )
 VALUES (
-    (SELECT account_id FROM account WHERE username = 'Aidan Williams'),
+    (
+        SELECT account_id FROM account
+        WHERE username = 'Aidan Williams'
+    ),
     'The Ultimate Chicken Caesar Wrap',
     FALSE
 );
@@ -56,10 +62,14 @@ INSERT INTO recipe_ingredient (
     sort_order
 )
 VALUES (
-    (SELECT recipe_id FROM recipe
-     WHERE title = 'The Ultimate Chicken Caesar Wrap'),
-    (SELECT account_id FROM account
-     WHERE username = 'Aidan Williams'),
+    (
+        SELECT recipe_id FROM recipe
+        WHERE title = 'The Ultimate Chicken Caesar Wrap'
+    ),
+    (
+        SELECT account_id FROM account
+        WHERE username = 'Aidan Williams'
+    ),
     200,
     1
 );
@@ -71,10 +81,14 @@ INSERT INTO recipe_step (
     instruction
 )
 VALUES (
-    (SELECT recipe_id FROM recipe
-     WHERE title = 'The Ultimate Chicken Caesar Wrap'),
+    (
+        SELECT recipe_id FROM recipe
+        WHERE title = 'The Ultimate Chicken Caesar Wrap'
+    ),
     1,
-    'Cook the chicken until golden and fully cooked. Toss with Caesar dressing, shredded lettuce and grated Parmesan, then wrap everything in a large tortilla.'
+    'Cook the chicken until golden and fully cooked. 
+    Toss with Caesar dressing, shredded lettuce and grated Parmesan, 
+    then wrap everything in a large tortilla.'
 );
 INSERT INTO recipe_step (
     recipe_id,
@@ -82,8 +96,10 @@ INSERT INTO recipe_step (
     instruction
 )
 VALUES (
-    (SELECT recipe_id FROM recipe
-     WHERE title = 'The Ultimate Chicken Caesar Wrap'),
+    (
+        SELECT recipe_id FROM recipe
+        WHERE title = 'The Ultimate Chicken Caesar Wrap'
+    ),
     2,
     'Wrap it up!'
 );
@@ -95,10 +111,14 @@ INSERT INTO favourite (
     favourited_at
 )
 VALUES (
-    (SELECT recipe_id FROM recipe
-     WHERE title = 'The Ultimate Chicken Caesar Wrap'),
-    (SELECT account_id FROM account
-     WHERE username = 'Aidan Williams'),
+    (
+        SELECT recipe_id FROM recipe
+        WHERE title = 'The Ultimate Chicken Caesar Wrap'
+    ),
+    (
+        SELECT account_id FROM account
+        WHERE username = 'Aidan Williams'
+    ),
     TIMESTAMP '2026-01-15 10:30:00'
 );
 
@@ -109,10 +129,14 @@ INSERT INTO recipe_like (
     liked_at
 )
 VALUES (
-    (SELECT recipe_id FROM recipe
-     WHERE title = 'The Ultimate Chicken Caesar Wrap'),
-    (SELECT account_id FROM account
-     WHERE username = 'Aidan Williams'),
+    (
+        SELECT recipe_id FROM recipe
+        WHERE title = 'The Ultimate Chicken Caesar Wrap'
+    ),
+    (
+        SELECT account_id FROM account
+        WHERE username = 'Aidan Williams'
+    ),
     TIMESTAMP '2026-01-15 10:35:00'
 );
 
@@ -124,10 +148,14 @@ INSERT INTO comment (
     created_at
 )
 VALUES (
-    (SELECT recipe_id FROM recipe
-     WHERE title = 'The Ultimate Chicken Caesar Wrap'),
-    (SELECT account_id FROM account
-     WHERE username = 'Aidan Williams'),
+    (
+        SELECT recipe_id FROM recipe
+        WHERE title = 'The Ultimate Chicken Caesar Wrap'
+    ),
+    (
+        SELECT account_id FROM account
+        WHERE username = 'Aidan Williams'
+    ),
     'Yum Yum Yum!',
     TIMESTAMP '2026-01-15 10:40:00'
 );

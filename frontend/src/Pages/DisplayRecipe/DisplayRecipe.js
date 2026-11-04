@@ -1,6 +1,7 @@
 import "./DisplayRecipe.css";
 import RecipeDetails from "../../Components/Recipe/RecipeDetails/RecipeDetails";
 import RecipeImage from "../../Components/Recipe/RecipeImage/RecipeImage";
+import CommentsSection from "../../Components/Recipe/CommentsSection/CommentsSection";
 import Comments from "../../Components/Recipe/Comments/Comments";
 import { getRecipe } from "./DisplayRecipeService";
 import { useEffect } from "react";
@@ -32,8 +33,8 @@ function DisplayRecipe() {
                 <RecipeDetails recipe={recipe} />
             </section>
 
-            <section className="Comments">
-                <Comments comments={recipe.comments} />
+            <section className="CommentsSection">
+                <CommentsSection comments={recipe.comments} />
             </section>
         </main>
     );

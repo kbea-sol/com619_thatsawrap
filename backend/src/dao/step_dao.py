@@ -13,7 +13,7 @@ class StepDao:
         # Query the database
         rows = self._conn.execute(
             """
-            "SELECT step_number, instruction
+            SELECT step_number, instruction
             FROM recipe_step 
             WHERE recipe_id = %s;
             """,
