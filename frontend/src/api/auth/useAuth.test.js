@@ -228,3 +228,93 @@ test('propagates logout errors without clearing user', async () => {
 
     expect(result.current.user).toEqual(expected);
 });
+
+// REGISTRATION
+
+test('successfully registers and updates user', async () => {
+    const expected = {
+        id: 2,
+        username: 'newuser'
+    };
+
+    setStubHandler(async (path) => {
+        if (path === '/api/users/me') {
+            return expected;
+        }
+
+        if (path === '/api/auth/register') {
+            return { access_token: 'test-token' };
+        }
+
+        throw new Error(`Unexpected path: ${path}`);
+    });
+
+    const { result } = renderHook(() => useAuth());
+
+    await waitFor(() => {
+        expect(result.current.loading).toBe(false);
+    });
+
+    await act(async () => {
+        await result.current.register('newuser', 'password123');
+    });
+
+    expect(result.current.user).toEqual(expected);
+});
+
+test('propagates registration errors', async () => {
+    setStubHandler(async (path) => {
+        if (path === '/api/users/me') {
+            return null;
+        }
+
+        if (path === '/api/auth/register') {
+            throw new Error('Username already exists');
+        }
+
+        throw new Error(`Unexpected path: ${path}`);
+    });
+
+    const { result } = renderHook(() => useAuth());
+
+    await waitFor(() => {
+        expect(result.current.loading).toBe(false);
+    });
+
+    await expect(
+        act(async () => {
+            await result.current.register('newuser', 'password123');
+        })
+    ).rejects.toThrow('Username already exists');
+});
+
+test('throws if user cannot be retrieved after registration', async () => {
+    let userRequestCount = 0;
+
+    setStubHandler(async (path) => {
+        if (path === '/api/users/me') {
+            userRequestCount++;
+            return null;
+        }
+
+        if (path === '/api/auth/register') {
+            return { access_token: 'test-token' };
+        }
+
+        throw new Error(`Unexpected path: ${path}`);
+    });
+
+    const { result } = renderHook(() => useAuth());
+
+    await waitFor(() => {
+        expect(result.current.loading).toBe(false);
+    });
+
+    await expect(
+        act(async () => {
+            await result.current.register('newuser', 'password123');
+        })
+    ).rejects.toThrow('Unable to retrieve authenticated user');
+
+    expect(userRequestCount).toBe(2);
+});

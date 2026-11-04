@@ -86,3 +86,46 @@ test("successfully logs out", async () => {
     await expect(AuthService.logout())
         .resolves.toEqual(expected);
 });
+
+// REGISTER
+
+test('register sends correct request and returns response', async () => {
+    const expected = {
+        id: 1,
+        username: 'testuser'
+    };
+
+    setStubHandler(async (path, options) => {
+        if (path === '/api/auth/register') {
+            expect(options.method).toBe('POST');
+
+            expect(options.headers['Content-Type'])
+                .toBe('application/x-www-form-urlencoded');
+
+            expect(options.body.get('username')).toBe('testuser');
+            expect(options.body.get('password')).toBe('password123');
+
+            return expected;
+        }
+
+        throw new Error(`Unexpected path: ${path}`);
+    });
+
+    await expect(
+        AuthService.register('testuser', 'password123')
+    ).resolves.toEqual(expected);
+});
+
+test('register propagates API errors', async () => {
+    setStubHandler(async (path) => {
+        if (path === '/api/auth/register') {
+            throw new Error('Username already exists');
+        }
+
+        throw new Error(`Unexpected path: ${path}`);
+    });
+
+    await expect(
+        AuthService.register('testuser', 'password123')
+    ).rejects.toThrow('Username already exists');
+});
