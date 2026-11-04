@@ -2,11 +2,6 @@ import Validator from '../validation/Validator'
 import { useState } from 'react'
 import { useAuthContext } from '../api/auth/AuthContext';
 import "./RegisterForm.css"
-import PropTypes from 'prop-types';
-
-RegisterForm.PropTypes={
-    onSuccess: PropTypes.func.isRequired
-}
 
 //registration form
 function RegisterForm({onSuccess = () => {}}) {
@@ -45,7 +40,7 @@ function RegisterForm({onSuccess = () => {}}) {
 
             //log success
             console.log("Login accepted")
-            onSuccess()
+            {onSuccess()}
         }
         catch(err){
             console.log(err.message)

@@ -2,11 +2,7 @@ import { useAuthContext } from '../api/auth/AuthContext';
 import Validator from '../validation/Validator'
 import { useState } from 'react'
 import './LoginForm.css'
-import PropTypes from 'prop-types';
 
-LoginForm.PropTypes={
-    onSuccess: PropTypes.func.isRequired
-}
 
 // Placeholder login form component
 function LoginForm({onSuccess = () => {}}) {

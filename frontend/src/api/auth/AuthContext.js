@@ -1,6 +1,5 @@
 import {createContext, useContext} from 'react'
 import useAuth from './useAuth'
-import PropTypes from 'prop-types';
 
 //https://react.dev/reference/react/useContext
 
@@ -25,10 +24,6 @@ export function AuthProvider({children}){
             {children}
         </AuthContext.Provider>
     )
-}
-
-AuthProvider.PropTypes={
-    children: PropTypes.node.isRequired
 }
 
 //use this for providing authorisation context.
