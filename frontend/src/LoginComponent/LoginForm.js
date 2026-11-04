@@ -2,9 +2,14 @@ import { useAuthContext } from '../api/auth/AuthContext';
 import Validator from '../validation/Validator'
 import { useState } from 'react'
 import './LoginForm.css'
+import PropTypes from 'prop-types';
+
+LoginForm.PropTypes={
+    onSuccess: PropTypes.func.isRequired
+}
 
 // Placeholder login form component
-function LoginForm({onSuccess}) {
+function LoginForm({onSuccess = () => {}}) {
     // https://react.dev/learn/managing-state
     const [error, setError] = useState(null)
     const [loading, setLoading] = useState(false)
@@ -51,21 +56,6 @@ function LoginForm({onSuccess}) {
 
     }
 
-    function validate(username, password){
-        //validate the username, returning an error message if applicable
-        const retUser = Validator.validateUsername(username)
-        if(retUser != null){
-            return retUser
-        }
-
-        //validate the password, returning an error message if applicable
-        const retPass = Validator.validatePassword(password)
-        if(retPass != null){
-            return retPass
-        }
-        return null
-    }
-
     //what we display when invoked
     return (
         <div className="login-form">
@@ -86,6 +76,21 @@ function LoginForm({onSuccess}) {
             </form>
         </div>
     );
+}
+
+function validate(username, password){
+    //validate the username, returning an error message if applicable
+    const retUser = Validator.validateUsername(username)
+    if(retUser != null){
+        return retUser
+    }
+
+    //validate the password, returning an error message if applicable
+    const retPass = Validator.validatePassword(password)
+    if(retPass != null){
+        return retPass
+    }
+    return null
 }
 
 export default LoginForm

@@ -35,7 +35,7 @@ def register(
         key="access_token",
         value=token.access_token,
         httponly=True,
-        secure=False,
+        secure=True,
         samesite="lax",
         max_age=3600,
         path="/"
@@ -56,7 +56,7 @@ def login(
         key="access_token",
         value=token.access_token,
         httponly=True,
-        secure=False,
+        secure=True,
         samesite="lax",
         max_age=3600,
         path="/"
@@ -70,7 +70,7 @@ def logout(
     response.delete_cookie(
         key="access_token",
         httponly=True,
-        secure=False,
+        secure=True,
         samesite="lax",
         path="/"
     )

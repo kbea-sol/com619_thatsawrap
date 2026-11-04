@@ -2,9 +2,14 @@ import Validator from '../validation/Validator'
 import { useState } from 'react'
 import { useAuthContext } from '../api/auth/AuthContext';
 import "./RegisterForm.css"
+import PropTypes from 'prop-types';
+
+RegisterForm.PropTypes={
+    onSuccess: PropTypes.func.isRequired
+}
 
 //registration form
-function RegisterForm({onSuccess}) {
+function RegisterForm({onSuccess = () => {}}) {
     // https://react.dev/learn/managing-state
     const [error, setError] = useState(null)
     const [loading, setLoading] = useState(false)
@@ -52,28 +57,6 @@ function RegisterForm({onSuccess}) {
 
     }
 
-    function validate(username, password, confirm_password){
-        //validate the username, returning an error message if applicable
-        const retUser = Validator.validateUsername(username)
-        if(retUser != null){
-            return retUser
-        }
-
-        //validate the password, returning an error message if applicable
-        const retPass = Validator.validatePassword(password)
-        if(retPass != null){
-            return retPass
-        }
-
-        //validate password matches confirm
-        const retMatch = Validator.validateMatch(password, confirm_password)
-        if(retMatch != null){
-            return retMatch
-        }
-
-        return null
-    }
-
     //what we display when invoked
     return (
         <div className="register-form">
@@ -98,6 +81,28 @@ function RegisterForm({onSuccess}) {
             </form>
         </div>
     );
+}
+
+function validate(username, password, confirm_password){
+    //validate the username, returning an error message if applicable
+    const retUser = Validator.validateUsername(username)
+    if(retUser != null){
+        return retUser
+    }
+
+    //validate the password, returning an error message if applicable
+    const retPass = Validator.validatePassword(password)
+    if(retPass != null){
+        return retPass
+    }
+
+    //validate password matches confirm
+    const retMatch = Validator.validateMatch(password, confirm_password)
+    if(retMatch != null){
+        return retMatch
+    }
+
+    return null
 }
 
 export default RegisterForm
