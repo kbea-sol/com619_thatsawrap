@@ -1,5 +1,4 @@
 import './RecipeDetails.css'
-import { Pencil, Star, Heart } from 'lucide-react';
 
 function RecipeDetails({ recipe }) {
     return (
