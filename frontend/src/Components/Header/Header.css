@@ -1,8 +1,8 @@
 .AppHeader {
-    height: 70px;
-    width: 100%;
-    background-color: var(--md-surface-tint);
-    display: flex;
-    flex-direction: row;
-    align-items: center;
+  height: 70px;
+  width: 100%;
+  background-color: var(--md-surface-tint);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
 }

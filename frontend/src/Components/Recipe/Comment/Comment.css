@@ -1,17 +1,17 @@
 .Comment p {
-    margin: 0px;
+  margin: 0px;
 }
 
 .CommentRow {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
 }
 
 .CommentButtons {
-    display: flex;
-    gap: 8px;
-    gap: 16px;
+  display: flex;
+  gap: 8px;
+  gap: 16px;
 }
