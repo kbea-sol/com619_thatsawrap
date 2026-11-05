@@ -21,7 +21,7 @@
 }
 
 .app-main {
-  background-color: #F9F3E5;
+  background-color: #f9f3e5;
   min-height: 90vh;
   display: flex;
   flex-direction: column;
@@ -39,7 +39,7 @@
   from {
     transform: rotate(0deg);
   }
-  
+
   to {
     transform: rotate(360deg);
   }

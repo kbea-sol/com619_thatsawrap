@@ -1,4 +1,4 @@
-#ensure that the main branch is linted on push 
+#ensure that the main branch is linted on push
 name: Main
 on:
   push:

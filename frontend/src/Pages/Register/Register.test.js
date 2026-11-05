@@ -1,4 +1,3 @@
-
 import { render, screen, fireEvent } from '@testing-library/react';
 import { test, expect, vi, beforeEach } from 'vitest';
 
@@ -9,50 +8,52 @@ import { useNavigate } from 'react-router-dom';
 const mockNavigate = vi.fn();
 
 vi.mock('react-router-dom', () => ({
-    useNavigate: vi.fn()
+  useNavigate: vi.fn(),
 }));
 
 // Mock RegisterForm
 vi.mock('../../Components/RegisterForm/RegisterForm', () => ({
-    default: ({ onSuccess }) => (
-        <button onClick={onSuccess}>Test Registration Success</button>
-    )
+  default: ({ onSuccess }) => <button onClick={onSuccess}>Test Registration Success</button>,
 }));
 
 beforeEach(() => {
-    vi.clearAllMocks();
-    useNavigate.mockReturnValue(mockNavigate);
+  vi.clearAllMocks();
+  useNavigate.mockReturnValue(mockNavigate);
 });
-
 
 // RENDERING
 
 test('renders registration page heading', () => {
-    render(<Register />);
+  render(<Register />);
 
-    expect(screen.getByRole('heading', {
-        name: 'Create Account'
-    })).toBeInTheDocument();
+  expect(
+    screen.getByRole('heading', {
+      name: 'Create Account',
+    }),
+  ).toBeInTheDocument();
 });
 
 test('renders registration form', () => {
-    render(<Register />);
+  render(<Register />);
 
-    expect(screen.getByRole('button', {
-        name: 'Test Registration Success'
-    })).toBeInTheDocument();
+  expect(
+    screen.getByRole('button', {
+      name: 'Test Registration Success',
+    }),
+  ).toBeInTheDocument();
 });
-
 
 // NAVIGATION
 
 test('navigates home after successful registration', () => {
-    render(<Register />);
+  render(<Register />);
 
-    fireEvent.click(screen.getByRole('button', {
-        name: 'Test Registration Success'
-    }));
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: 'Test Registration Success',
+    }),
+  );
 
-    expect(mockNavigate).toHaveBeenCalledWith('/');
-    expect(mockNavigate).toHaveBeenCalledOnce();
+  expect(mockNavigate).toHaveBeenCalledWith('/');
+  expect(mockNavigate).toHaveBeenCalledOnce();
 });

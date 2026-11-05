@@ -1,4 +1,3 @@
-
 import { render, screen, fireEvent } from '@testing-library/react';
 import { test, expect, vi, beforeEach } from 'vitest';
 
@@ -9,50 +8,52 @@ import { useNavigate } from 'react-router-dom';
 const mockNavigate = vi.fn();
 
 vi.mock('react-router-dom', () => ({
-    useNavigate: vi.fn()
+  useNavigate: vi.fn(),
 }));
 
 // Mock LoginForm
 vi.mock('../../Components/LoginForm/LoginForm', () => ({
-    default: ({ onSuccess }) => (
-        <button onClick={onSuccess}>Test Login Success</button>
-    )
+  default: ({ onSuccess }) => <button onClick={onSuccess}>Test Login Success</button>,
 }));
 
 beforeEach(() => {
-    vi.clearAllMocks();
-    useNavigate.mockReturnValue(mockNavigate);
+  vi.clearAllMocks();
+  useNavigate.mockReturnValue(mockNavigate);
 });
-
 
 // RENDERING
 
 test('renders login page heading', () => {
-    render(<Login />);
+  render(<Login />);
 
-    expect(screen.getByRole('heading', {
-        name: 'Welcome back'
-    })).toBeInTheDocument();
+  expect(
+    screen.getByRole('heading', {
+      name: 'Welcome back',
+    }),
+  ).toBeInTheDocument();
 });
 
 test('renders login form', () => {
-    render(<Login />);
+  render(<Login />);
 
-    expect(screen.getByRole('button', {
-        name: 'Test Login Success'
-    })).toBeInTheDocument();
+  expect(
+    screen.getByRole('button', {
+      name: 'Test Login Success',
+    }),
+  ).toBeInTheDocument();
 });
-
 
 // NAVIGATION
 
 test('navigates home after successful login', () => {
-    render(<Login />);
+  render(<Login />);
 
-    fireEvent.click(screen.getByRole('button', {
-        name: 'Test Login Success'
-    }));
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: 'Test Login Success',
+    }),
+  );
 
-    expect(mockNavigate).toHaveBeenCalledWith('/');
-    expect(mockNavigate).toHaveBeenCalledOnce();
+  expect(mockNavigate).toHaveBeenCalledWith('/');
+  expect(mockNavigate).toHaveBeenCalledOnce();
 });

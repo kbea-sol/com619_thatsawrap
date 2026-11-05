@@ -2,31 +2,31 @@
 
 name: Python Test
 on:
-    workflow_call:
+  workflow_call:
 jobs:
-    python_test:
-        runs-on: ubuntu-latest
-        #setup the environment to use the stored CI variables
-        env:
-          LOGIN_SECRET_KEY: ${{ secrets.LOGIN_SECRET_KEY }}
-          LOGIN_DUMMY_HASH: ${{ secrets.LOGIN_DUMMY_HASH }}
-        defaults:
-          run:
-            working-directory: backend
-        steps: 
-            - name: Checkout repository
-              uses: actions/checkout@v7
+  python_test:
+    runs-on: ubuntu-latest
+    #setup the environment to use the stored CI variables
+    env:
+      LOGIN_SECRET_KEY: ${{ secrets.LOGIN_SECRET_KEY }}
+      LOGIN_DUMMY_HASH: ${{ secrets.LOGIN_DUMMY_HASH }}
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
 
-            - name: Setup Python
-              uses: actions/setup-python@v7
-              with:
-                python-version: '3.13'
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
 
-            - name: Install dependencies
-              run: |
-                python -m pip install --upgrade pip
-                python -m pip install -r requirements.txt
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
 
-            - name: Run tests
-              run: |
-                python -m pytest -v
+      - name: Run tests
+        run: |
+          python -m pytest -v

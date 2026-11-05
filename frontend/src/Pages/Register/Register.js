@@ -1,21 +1,21 @@
-import RegisterForm from '../../Components/RegisterForm/RegisterForm'
-import {useNavigate} from 'react-router-dom'
-import "./Register.css"
+import RegisterForm from '../../Components/RegisterForm/RegisterForm';
+import { useNavigate } from 'react-router-dom';
+import './Register.css';
 
-function Register(){
-    const navigate = useNavigate()
+function Register() {
+  const navigate = useNavigate();
 
-    function handleRegistrationSuccess(){
-        navigate('/')
-    }
+  function handleRegistrationSuccess() {
+    navigate('/');
+  }
 
-    return(
-        <div className="register-page">
-            <h1 className="message">Create Account</h1>
+  return (
+    <div className="register-page">
+      <h1 className="message">Create Account</h1>
 
-            <RegisterForm onSuccess={handleRegistrationSuccess}/>
-        </div>
-    )
+      <RegisterForm onSuccess={handleRegistrationSuccess} />
+    </div>
+  );
 }
 
-export default Register
+export default Register;

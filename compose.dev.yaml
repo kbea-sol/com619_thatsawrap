@@ -12,8 +12,8 @@ services:
       - backend
       - frontend
   frontend:
-    image: "node:22"
-    user: "node"
+    image: 'node:22'
+    user: 'node'
     working_dir: /home/node/app
     environment:
       - NODE_ENV=development
@@ -21,9 +21,9 @@ services:
     volumes:
       - ./frontend/:/home/node/app
     expose:
-      - "3000"
+      - '3000'
     ports:
-      - "3000:3000"
+      - '3000:3000'
     command: sh -c "npm install && npm start"
   backend:
     image: thatsawrap/backend
@@ -32,10 +32,10 @@ services:
     volumes:
       - ./backend/:/usr/src/app
     expose:
-      - "3001"
+      - '3001'
     ports:
-      - "8001:3001"
-    command: "python src/server.py"
+      - '8001:3001'
+    command: 'python src/server.py'
     environment:
       - DEBUG=true
       - PYTHONPATH=/usr/src/app
@@ -58,9 +58,9 @@ services:
       - ./db/images:/images:ro
     ports:
       # bound to localhost only, for tools like psql or pgAdmin
-      - "127.0.0.1:5432:5432"
+      - '127.0.0.1:5432:5432'
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d thatsawrap"]
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d thatsawrap']
       interval: 5s
       timeout: 5s
       retries: 10

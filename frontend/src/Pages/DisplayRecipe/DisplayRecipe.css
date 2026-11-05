@@ -1,39 +1,39 @@
 .RecipePage h1 {
-    color: var(--md-on-secondary-fixed-variant);
-    font-size: var(--font-size-main-heading);
+  color: var(--md-on-secondary-fixed-variant);
+  font-size: var(--font-size-main-heading);
 }
 
 .RecipePage h2 {
-    font-size: var(--font-size-4xl);
+  font-size: var(--font-size-4xl);
 }
 
 .RecipePage ol,
 .RecipePage ul {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .RecipePage {
-    padding: 20px;
-    color: var(--md-tertiary);
+  padding: 20px;
+  color: var(--md-tertiary);
 }
 
 .RecipePage p,
 .RecipePage li {
-    font-size: var(--font-size-base);
+  font-size: var(--font-size-base);
 }
 
 .RecipeContent {
-    display: grid;
-    grid-template-columns: minmax(0, 450px) 1fr;
-    gap: 24px;
-    min-height: 500px;
+  display: grid;
+  grid-template-columns: minmax(0, 450px) 1fr;
+  gap: 24px;
+  min-height: 500px;
 
-    justify-items: center;
-    align-items: center;
+  justify-items: center;
+  align-items: center;
 }
 
 .CommentsSection {
-    min-height: 200px;
+  min-height: 200px;
 }
