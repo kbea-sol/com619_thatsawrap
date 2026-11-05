@@ -74,12 +74,12 @@ sequenceDiagram
 
 ## HTTP Exceptions
 
-| Status | Exception | Raised from | Condition |
-|---|---|---|---|
-| `401 Unauthorized` | `USER_DETAILS_EXCEPTION` | `LoginController.try_login()` | Username not found or password incorrect. |
-| `401 Unauthorized` | `CREDENTIALS_EXCEPTION` | `get_current_user()` | Token has no user ID, or referenced user does not exist. |
-| `403 Forbidden` | `FORBIDDEN_EXCEPTION` | Defined in `src/http_exceptions.py`; not currently raised in the shown implementation. | Insufficient permissions. |
-| `409 Conflict` | `USERNAME_EXISTS_EXCEPTION` | `LoginController.try_register()` | Username already exists. |
+| Status             | Exception                   | Raised from                                                                            | Condition                                                |
+| ------------------ | --------------------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| `401 Unauthorized` | `USER_DETAILS_EXCEPTION`    | `LoginController.try_login()`                                                          | Username not found or password incorrect.                |
+| `401 Unauthorized` | `CREDENTIALS_EXCEPTION`     | `get_current_user()`                                                                   | Token has no user ID, or referenced user does not exist. |
+| `403 Forbidden`    | `FORBIDDEN_EXCEPTION`       | Defined in `src/http_exceptions.py`; not currently raised in the shown implementation. | Insufficient permissions.                                |
+| `409 Conflict`     | `USERNAME_EXISTS_EXCEPTION` | `LoginController.try_register()`                                                       | Username already exists.                                 |
 
 ### Other Possible Failures
 

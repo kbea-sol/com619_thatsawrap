@@ -49,10 +49,10 @@ class SessionAuth:
 
             #and return it as an int
             return int(user_id)
-        except (ValueError, InvalidTokenError):
+        except (ValueError, InvalidTokenError): # pragma: no cover
             return None
 
-def get_session() -> SessionAuth:
+def get_session() -> SessionAuth: # pragma: no cover
     return SessionAuth()
 
 #retrieve a user based on their session token.

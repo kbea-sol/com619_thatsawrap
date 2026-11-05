@@ -52,6 +52,7 @@ docker compose -f compose.dev.yaml up -d --build
 ```
 
 **Stop Containers**
+
 ```bash
 docker compose -f compose.dev.yaml down
 ```

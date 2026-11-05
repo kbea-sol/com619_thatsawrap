@@ -32,3 +32,9 @@ FORBIDDEN_EXCEPTION = HTTPException(
     status_code=status.HTTP_403_FORBIDDEN,
     detail="Insufficient permissions to access content"
 )
+
+# Recipes
+RECIPE_NOT_FOUND_EXCEPTION = HTTPException(
+    status_code=status.HTTP_404_NOT_FOUND,
+    detail="Recipe Not Found"
+)

@@ -4,7 +4,8 @@ Very high level overview of a basic workflow. Used for understanding how github 
 
 ### Setup
 
-*To setup workflows, we create a workflows folder, and define yml within this hierarchy*
+_To setup workflows, we create a workflows folder, and define yml within this hierarchy_
+
 ```bash
 mkdir -p .github/workflows
 touch .github/workflows/actions-example.yml
@@ -36,51 +37,58 @@ jobs:
 ### Syntax
 
 name
+
 - Name for the workflow. Can be seen in the actions sidebar on web
 
 ---
 
 run-name
-- Description for workflow when viewing workflow runs. 
+
+- Description for workflow when viewing workflow runs.
 
 ---
 
 on
 When the job should occur.
+
 - pull_request
-    - PR is opened/updated/reopened
-    - can be targeted against a branch. 
+  - PR is opened/updated/reopened
+  - can be targeted against a branch.
 - push
-    - Commit is pushed to a branch
+  - Commit is pushed to a branch
 - schedule
-    - Schedule this to run at a set time
+  - Schedule this to run at a set time
 - release
-    - CD trigger? 
-    - Github release is created, published, or edited (similar to pull request)
-    - So: 
-        - candidate release, create tag
-        - Associate tag with release
-        - release trigger runs, CD executes
+  - CD trigger?
+  - Github release is created, published, or edited (similar to pull request)
+  - So:
+    - candidate release, create tag
+    - Associate tag with release
+    - release trigger runs, CD executes
 - workflow_call
-    - Executes when another workflow calls this
+  - Executes when another workflow calls this
 
 ---
+
 jobs
 
 What Jobs act under the workflow. A workflow contains one or more jobs, and jobs may depend on each other
 
 ---
+
 runs-on
 
 Runner environment. E.g. ubuntu, ubuntu-slim.
 
 ---
+
 steps
 
 **Steps to perform within a job. Essentially commands to run in-container.**
+
 - run
-    - command to run
+  - command to run
 - name
-    - Display name for a set of actions within a job
+  - Display name for a set of actions within a job
 - uses
-    - A reusable action (e.g. actions/checkout@v6 checks out a branch)
+  - A reusable action (e.g. actions/checkout@v6 checks out a branch)

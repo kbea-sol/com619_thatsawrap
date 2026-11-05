@@ -1,18 +1,32 @@
 import os
 import sys
+import base64
+
 
 import uvicorn
 from fastapi import FastAPI, Depends, Response
 from fastapi.security import OAuth2PasswordRequestForm
+from fastapi.encoders import jsonable_encoder
 from typing import Annotated
+
+from src.dao.recipe_dao import RecipeDao
+from src.models.recipe import Recipe
 from src.models.user import UserPD, User
 from src.models.token import Token
 from src.models.recipe import Recipe, RecipeIngredient, RecipeStep
 from src.models.login import LoginResponse
 from src.controller.login_controller import LoginController
+<<<<<<< HEAD
 from src.controller.recipe_controller import RecipeController
+=======
+from src.dao import daos
+>>>>>>> 83495787d2d26b76b9e1ef85fb8ac6d559bfc5e6
 import src.controller.controllers as controllers
 import src.auth.session_auth as session_auth
+import psycopg
+
+import src.dal as dal
+
 
 DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
 
@@ -126,10 +140,19 @@ def create_recipe(
 
 
 @app.get("/api/recipes/{recipe_id}")
-def get_recipe(recipe_id: int): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # implementation yet to be done
-    pass
+def get_recipe(
+        recipe_id: int, 
+        dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)]
+    ) -> Recipe:
+    recipe = dao.get_recipe_by_id(recipe_id)
+
+
+    return jsonable_encoder(
+        recipe,
+        custom_encoder={
+            bytes: lambda value: base64.b64encode(value).decode("utf-8")
+        }
+    )
 
 
 @app.put("/api/recipes/{recipe_id}")
