@@ -1,5 +1,5 @@
 import './App.css';
-import Header from "./Components/Header/Header";
+import Navbar from './Navbar/Navbar';
 import DisplayRecipe from "./Pages/DisplayRecipe/DisplayRecipe";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import HomePage from "./Pages/Home/HomePage";
@@ -10,7 +10,7 @@ function App() {
 
   return (
       <BrowserRouter>
-        <Header />
+        <Navbar />
         <Routes>
           <Route path="/" element={<HomePage/>} />
           <Route path="/recipes/:recipe_id" element={<DisplayRecipe />} />
