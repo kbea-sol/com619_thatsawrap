@@ -1,7 +1,6 @@
 import './App.css';
 import Header from "./Components/Header/Header";
 import DisplayRecipe from "./Pages/DisplayRecipe/DisplayRecipe";
-import recipe from "./data/mock_recipe.json";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import HomePage from "./Pages/Home/HomePage";
 

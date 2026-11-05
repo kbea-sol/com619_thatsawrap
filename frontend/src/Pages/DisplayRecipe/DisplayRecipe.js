@@ -2,7 +2,6 @@ import "./DisplayRecipe.css";
 import RecipeDetails from "../../Components/Recipe/RecipeDetails/RecipeDetails";
 import RecipeImage from "../../Components/Recipe/RecipeImage/RecipeImage";
 import CommentsSection from "../../Components/Recipe/CommentsSection/CommentsSection";
-import Comments from "../../Components/Recipe/Comments/Comments";
 import { getRecipe } from "./DisplayRecipeService";
 import { useEffect } from "react";
 import { useParams } from "react-router-dom";
