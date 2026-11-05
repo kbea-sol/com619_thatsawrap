@@ -1,11 +1,11 @@
 from src.models.user import User
-from fastapi import Depends
+from fastapi import Depends, Cookie
 import src.http_exceptions as http_exceptions
 from fastapi.security import OAuth2PasswordBearer
 from typing import Annotated
 from src.dao.user_dao import UserDao
 import src.dao.daos as daos
-from src.config import Config
+from src.config import config
 from datetime import timedelta, datetime, timezone
 import jwt
 from jwt import InvalidTokenError
@@ -13,9 +13,10 @@ from jwt import InvalidTokenError
 #passes a token back to dependent callers
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
 
+"""Implements the token component of authentication"""
 class SessionAuth:
     #jwt variables
-    SECRET_KEY = Config().jwt_secret_key
+    SECRET_KEY = config.jwt_secret_key
     ALGORITHM = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES = 60
 
@@ -57,10 +58,14 @@ def get_session() -> SessionAuth:
 #retrieve a user based on their session token.
 #if retrieval fails, raise a 401
 def get_current_user(
-        token : Annotated[str, Depends(oauth2_scheme)],
+        token : Annotated[str | None, Cookie(alias="access_token")],
         dao : Annotated[UserDao, Depends(daos.get_user_dao)],
         session: Annotated[SessionAuth, Depends(get_session)]
 ) -> User:
+
+    #no token provided, so raise a 401
+    if token is None:
+        raise http_exceptions.CREDENTIALS_EXCEPTION
 
     #decode the retrieved token
     user_id = session.decode_token(token)

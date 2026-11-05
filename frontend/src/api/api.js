@@ -13,7 +13,8 @@ async function realApi(path, options = {}) {
     const response = await fetch(path, options);
 
     if (!response.ok) {
-        throw new Error(`API request failed: ${response.status}`);
+        const data = await response.json()
+        throw new Error(data.detail || `API request failed: ${response.status}`);
     }
 
     if (response.status === 204) {

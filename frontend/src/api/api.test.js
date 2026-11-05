@@ -4,7 +4,7 @@ import {
     resetStubHandler
 } from "./stubApi";
 
-const originalStubSetting = import.meta.env.REACT_APP_USE_STUB_BACKEND;
+const originalStubSetting = import.meta.env.VITE_USE_STUB_BACKEND;
 
 // Set the environment variable to use the stub to true before each test
 beforeEach(() => {
