@@ -12,9 +12,16 @@ class CommentDao:
         # Query the database
         rows = self._conn.execute(
             """
-            SELECT * 
-            FROM comment 
-            WHERE recipe_id = %s;
+            SELECT 
+                c.comment_id,
+                c.recipe_id,
+                a.username AS account_username,
+                c.comment_text,
+                c.created_at
+            FROM comment c
+            JOIN account a
+                ON c.account_id = a.account_id
+            WHERE c.recipe_id = %s;
             """,
             (recipe_id,),
         ).fetchall()
