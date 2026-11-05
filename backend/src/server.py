@@ -134,7 +134,10 @@ def create_recipe(): # pragma: no cover
 
 
 @app.get("/api/recipes/{recipe_id}")
-def get_recipe(recipe_id: int, dao: RecipeDao = Depends(daos.get_recipe_dao)) -> Recipe:
+def get_recipe(
+        recipe_id: int, 
+        dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)]
+    ) -> Recipe:
     recipe = dao.get_recipe_by_id(recipe_id)
 
 
