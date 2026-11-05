@@ -19,20 +19,20 @@ describe('CommentsSection', () => {
     it.each([
         [
             [
-                { comment_id: 1, account_id: 5, comment_text: 'Really tasty!' },
-                { comment_id: 2, account_id: 8, comment_text: 'Easy to make!' }
+                { comment_id: 1, account_username: "HeadOfSpace", comment_text: 'Really tasty!' },
+                { comment_id: 2, account_username: "gavlaaa", comment_text: 'Easy to make!' }
             ]
         ],
         [
             [
-                { comment_id: 3, account_id: 12, comment_text: 'Would recommend!' }
+                { comment_id: 3, account_username: "stevieboy", comment_text: 'Would recommend!' }
             ]
         ]
     ])('displays the supplied comments', (comments) => {
         render(<CommentsSection comments={comments} />);
 
         comments.forEach((comment) => {
-            expect(screen.getByText(comment.account_id)).toBeInTheDocument();
+            expect(screen.getByText(comment.account_username)).toBeInTheDocument();
             expect(screen.getByText(comment.comment_text)).toBeInTheDocument();
         });
 
