@@ -174,7 +174,7 @@ def test_get_recipe_successful():
         )],
         ingredients=[Ingredient(
             ingredient_id=10,
-            name="Ketchup",
+            ingredient_name="Ketchup",
             quantity=1,
             sort_order=5,
             measurement_id=1

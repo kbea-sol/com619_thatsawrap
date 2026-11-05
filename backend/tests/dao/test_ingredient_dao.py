@@ -7,14 +7,14 @@ def test_get_ingredients_for_recipe_successful():
     expected_ingredients = [
         {
             "ingredient_id" : 5,
-            "name" : "flour",
+            "ingredient_name" : "flour",
             "quantity" : 500,
             "sort_order" : 1,
             "measurement_id" : 1,
         },
         {
             "ingredient_id" : 666,
-            "name" : "wrap",
+            "ingredient_name" : "wrap",
             "quantity" : 2,
             "sort_order" : 3,
             "measurement_id" : 2,
