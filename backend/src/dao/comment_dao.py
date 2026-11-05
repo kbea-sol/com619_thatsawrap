@@ -32,3 +32,45 @@ class CommentDao:
             return comments
         else:
             return []  # Return an empty list if there are no comments
+
+    def add_comment(self, recipe_id: int, account_id: int, comment_text: str) -> bool:
+
+        # Add a like into recipe_likes
+        cursor = self._conn.execute(
+            """
+            INSERT INTO comment 
+                (recipe_id, account_id, comment_text, created_at)
+            VALUES
+                (%s, %s, %s, NOW());
+            """,
+            (recipe_id, account_id, comment_text)
+        )
+
+        return cursor.rowcount > 0
+
+    def delete_comment(self, comment_id: int) -> bool:
+
+        # Add a like into recipe_likes
+        cursor = self._conn.execute(
+            """
+            DELETE FROM comment 
+            WHERE comment_id = %s;
+            """,
+            comment_id
+        )
+
+        return cursor.rowcount > 0
+
+    def edit_comment(self, comment_id: int, new_text: str) -> bool:
+
+        # Add a like into recipe_likes
+        cursor = self._conn.execute(
+            """
+            UPDATE comment
+            SET comment_text = %s
+            WHERE comment_id = %s;
+            """,
+            (new_text, comment_id)
+        )
+
+        return cursor.rowcount > 0

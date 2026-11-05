@@ -1,4 +1,3 @@
-import psycopg
 from psycopg import Connection
 from datetime import datetime, timezone
 
@@ -21,3 +20,32 @@ class LikeDao:
         ).fetchone()[0]
 
         return nb_likes
+
+    def like_recipe(self, recipe_id: int, account_id: int) -> bool:
+
+        # Add a like into recipe_likes
+        self._conn.execute(
+            """
+            INSERT INTO recipe_like 
+                (recipe_id, account_id, liked_at)
+            VALUES
+                (%s, %s, NOW());
+            """,
+            (recipe_id, account_id)
+        )
+
+        return True
+
+    def unlike_recipe(self, recipe_id: int, account_id: int) -> bool:
+
+        # Delete the like from the table
+        self._conn.execute(
+            """
+            DELETE FROM recipe_like 
+            WHERE recipe_id = %s
+            AND account_id = %s;
+            """,
+            (recipe_id, account_id)
+        )
+
+        return True
