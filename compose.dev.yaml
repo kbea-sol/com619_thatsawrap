@@ -55,6 +55,7 @@ services:
       - pgdata:/var/lib/postgresql/data
       # *.sql / *.sh files in here run once, the first time the database is created
       - ./db/init:/docker-entrypoint-initdb.d:ro
+      - ./db/images:/images:ro
     ports:
       # bound to localhost only, for tools like psql or pgAdmin
       - "127.0.0.1:5432:5432"

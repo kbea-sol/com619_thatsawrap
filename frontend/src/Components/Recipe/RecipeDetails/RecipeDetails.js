@@ -10,9 +10,15 @@ function RecipeDetails({ recipe }) {
             </div>
 
             <div className="RecipeActions">
-                <button>Edit</button>
-                <button>Save</button>
-                <button>Like ({recipe.nb_likes})</button>
+                <button>
+                    edit
+                </button>
+                <button>
+                    save
+                </button>
+                <button>
+                    like ({recipe.nb_likes})
+                </button>
             </div>
 
             {/* Ingredients */}

@@ -4,7 +4,7 @@ function RecipeImage({ imageBlob, title }) {
     return (
         <div className="RecipeImage">
             {imageBlob ? (
-                <img src={imageBlob} alt={title} />
+                <img src={`data:image/jpeg;base64,${imageBlob}`} alt={title} />
             ) : (
                 <div className="ImagePlaceholder">
                     No image available
