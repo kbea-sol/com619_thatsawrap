@@ -13,7 +13,7 @@ vi.mock('react-router-dom', () => ({
 }));
 
 // Mock LoginForm
-vi.mock('../LoginForm/LoginForm', () => ({
+vi.mock('../../Components/LoginForm/LoginForm', () => ({
     default: ({ onSuccess }) => (
         <button onClick={onSuccess}>Test Login Success</button>
     )

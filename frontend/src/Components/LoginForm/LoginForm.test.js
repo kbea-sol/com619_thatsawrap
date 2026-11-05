@@ -2,16 +2,16 @@ import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import { test, expect, vi, beforeEach } from 'vitest';
 
 import LoginForm from './LoginForm';
-import { useAuthContext } from '../api/auth/AuthContext';
-import Validator from '../validation/Validator';
+import { useAuthContext } from '../../api/auth/AuthContext';
+import Validator from '../../validation/Validator';
 
 // Mock authentication context
-vi.mock('../api/auth/AuthContext', () => ({
+vi.mock('../../api/auth/AuthContext', () => ({
     useAuthContext: vi.fn()
 }));
 
 // Mock validator
-vi.mock('../validation/Validator', () => ({
+vi.mock('../../validation/Validator', () => ({
     default: {
         validateUsername: vi.fn(),
         validatePassword: vi.fn()

@@ -6,12 +6,12 @@ import { useAuthContext } from '../../api/auth/AuthContext';
 import Validator from '../../validation/Validator';
 
 // Mock authentication context
-vi.mock('../api/auth/AuthContext', () => ({
+vi.mock('../../api/auth/AuthContext', () => ({
     useAuthContext: vi.fn()
 }));
 
 // Mock validator
-vi.mock('../validation/Validator', () => ({
+vi.mock('../../validation/Validator', () => ({
     default: {
         validateUsername: vi.fn(),
         validatePassword: vi.fn(),
