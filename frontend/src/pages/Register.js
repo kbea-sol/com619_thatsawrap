@@ -4,7 +4,7 @@ import "./Register.css"
 
 function Register(){
     const navigate = useNavigate()
-
+    //redirect on success
     function handleRegistrationSuccess(){
         navigate('/')
     }

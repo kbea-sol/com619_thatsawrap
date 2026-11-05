@@ -6,6 +6,7 @@ import Register from './pages/Register'
 import Profile from './pages/Profile'
 import Homebar from './HomebarComponent/Homebar'
 import {useAuthContext} from './api/auth/AuthContext'
+import GuestRoute from './GuestRoute/GuestRoute'
 
 function App() {
   //retrieve authorisation context. This is initalised on app startup.
@@ -22,10 +23,12 @@ function App() {
         <main className="app-main">
           <Routes>
             <Route path="/" element={<Home />}/>
+            {/* Ensure only guest can access these pages */}
+            <Route element={<GuestRoute/>}>
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
+            </Route>
 
-            <Route path="/login" element={<Login />} />
-
-            <Route path="/register" element={<Register />} />
 
             <Route path="/profile" element={<Profile />} />
           </Routes>

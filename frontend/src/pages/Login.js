@@ -4,7 +4,7 @@ import './Login.css'
 
 function Login(){
     const navigate = useNavigate()
-
+    //redirect on success
     function handleLoginSuccess(){
         navigate('/')
     }
