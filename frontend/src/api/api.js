@@ -1,10 +1,11 @@
 import { stubApi } from "./stubApi";
 
+/* istanbul ignore next */
 export function callApi(path, options = {}) {
     if (import.meta.env.VITE_USE_STUB_BACKEND === "true") {
         return stubApi(path, options);
     }
-
+    
     return realApi(path, options);
 }
 

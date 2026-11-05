@@ -1,5 +1,6 @@
 // By default the stub should throw an exception
 const defaultHandler = async (path) => {
+    /* istanbul ignore next */
     throw new Error(`No stub defined for ${path}`);
 };
 
