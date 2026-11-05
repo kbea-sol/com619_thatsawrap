@@ -1,5 +1,5 @@
 from src.models.user import User
-from fastapi import Depends
+from fastapi import Depends, Cookie
 import src.http_exceptions as http_exceptions
 from fastapi.security import OAuth2PasswordBearer
 from typing import Annotated
@@ -58,10 +58,14 @@ def get_session() -> SessionAuth: # pragma: no cover
 #retrieve a user based on their session token.
 #if retrieval fails, raise a 401
 def get_current_user(
-        token : Annotated[str, Depends(oauth2_scheme)],
+        token : Annotated[str | None, Cookie(alias="access_token")],
         dao : Annotated[UserDao, Depends(daos.get_user_dao)],
         session: Annotated[SessionAuth, Depends(get_session)]
 ) -> User:
+
+    #no token provided, so raise a 401
+    if token is None:
+        raise http_exceptions.CREDENTIALS_EXCEPTION
 
     #decode the retrieved token
     user_id = session.decode_token(token)

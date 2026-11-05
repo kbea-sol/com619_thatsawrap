@@ -15,25 +15,25 @@
   /* Primary */
   --md-primary: #6A5F11;
   --md-surface-tint: #6A5F11;
-  --md-on-primary: #FFFFFF;
+  --md-on-primary: #FFF;
   --md-primary-container: #F3E489;
   --md-on-primary-container: #504700;
 
   /* Secondary */
   --md-secondary: #8F4B38;
-  --md-on-secondary: #FFFFFF;
+  --md-on-secondary: #FFF;
   --md-secondary-container: #FFDBD1;
   --md-on-secondary-container: #723523;
 
   /* Tertiary */
   --md-tertiary: #86521A;
-  --md-on-tertiary: #FFFFFF;
+  --md-on-tertiary: #FFF;
   --md-tertiary-container: #FFDCBF;
   --md-on-tertiary-container: #6A3B01;
 
   /* Error */
   --md-error: #BA1A1A;
-  --md-on-error: #FFFFFF;
+  --md-on-error: #FFF;
   --md-error-container: #FFDAD6;
   --md-on-error-container: #93000A;
 
@@ -48,8 +48,8 @@
   /* Outlines and overlays */
   --md-outline: #7B7768;
   --md-outline-variant: #CCC6B5;
-  --md-shadow: #000000;
-  --md-scrim: #000000;
+  --md-shadow: #000;
+  --md-scrim: #000;
 
   /* Inverse colours */
   --md-inverse-surface: #333027;
@@ -77,7 +77,7 @@
   /* Surface containers */
   --md-surface-dim: #DFDACC;
   --md-surface-bright: #FFF9EB;
-  --md-surface-container-lowest: #FFFFFF;
+  --md-surface-container-lowest: #FFF;
   --md-surface-container-low: #F9F3E5;
   --md-surface-container: #F3EDE0;
   --md-surface-container-high: #EDE8DA;
@@ -128,8 +128,8 @@
   /* Outlines and overlays */
   --md-outline: #959181;
   --md-outline-variant: #4A4739;
-  --md-shadow: #000000;
-  --md-scrim: #000000;
+  --md-shadow: #000;
+  --md-scrim: #000;
 
   /* Inverse colours */
   --md-inverse-surface: #E8E2D4;
@@ -172,8 +172,8 @@
 
 :root {
   /* Font families */
-  --font-family-base: Itim, cursive;
-  --font-family-heading: Irish Grover, cursive;
+  --font-family-base: itim, cursive;
+  --font-family-heading: irish grover, cursive;
 
   /* Font sizes */
   --font-size-xs: 0.75rem;    /* 12px */
@@ -228,7 +228,6 @@
 
   --border-width: 1px;
   --border-width-thick: 2px;
-
   --radius-none: 0;
   --radius-sm: 0.25rem;
   --radius-md: 0.5rem;
@@ -241,9 +240,9 @@
    Shadows
    ---------------------------------------- */
 
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.08);
-  --shadow-md: 0 2px 6px rgb(0 0 0 / 0.12);
-  --shadow-lg: 0 4px 12px rgb(0 0 0 / 0.16);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 8%);
+  --shadow-md: 0 2px 6px rgb(0 0 0 / 12%);
+  --shadow-lg: 0 4px 12px rgb(0 0 0 / 16%);
 
 
 /* ----------------------------------------
@@ -252,10 +251,8 @@
 
   --content-max-width: 1200px;
   --header-height: 64px;
-
   --transition-fast: 150ms ease-in-out;
   --transition-normal: 250ms ease-in-out;
-
   --z-index-dropdown: 100;
   --z-index-sticky: 200;
   --z-index-overlay: 300;
