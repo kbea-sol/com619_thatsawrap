@@ -29,6 +29,10 @@ function CommentsSection({ comments }) {
                     placeholder="Add your comment here..."
                     rows={4}
                 />
+
+                <button className="SubmitComment">
+                    Post
+                </button>
             </div>
         </section>
     );
