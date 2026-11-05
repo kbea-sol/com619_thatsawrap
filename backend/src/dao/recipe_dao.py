@@ -23,7 +23,7 @@ class RecipeDao:
         # Get the row from the recipe table
         row = self._conn.execute(
             """
-            "SELECT * 
+            SELECT * 
             FROM recipe 
             WHERE recipe_id = %s;
             """,

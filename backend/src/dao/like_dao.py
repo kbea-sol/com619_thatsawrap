@@ -13,9 +13,9 @@ class LikeDao:
         # Query the database
         nb_likes = self._conn.execute(
             """
-            "SELECT COUNT(*) 
+            SELECT COUNT(*) 
             FROM recipe_like 
-            WHERE recipe_id = %d;
+            WHERE recipe_id = %s;
             """,
             (recipe_id,),
         ).fetchone()[0]

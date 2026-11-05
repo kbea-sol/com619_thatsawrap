@@ -14,7 +14,7 @@ class IngredientDao:
         rows = self._conn.execute(
             """SELECT
                 i.ingredient_id,
-                i.name,
+                i.ingredient_name,
                 ri.quantity,
                 ri.sort_order,
                 i.measurement_id
