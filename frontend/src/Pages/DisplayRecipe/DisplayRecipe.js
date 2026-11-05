@@ -3,9 +3,8 @@ import RecipeDetails from "../../Components/Recipe/RecipeDetails/RecipeDetails";
 import RecipeImage from "../../Components/Recipe/RecipeImage/RecipeImage";
 import CommentsSection from "../../Components/Recipe/CommentsSection/CommentsSection";
 import { getRecipe } from "./DisplayRecipeService";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { useState } from "react";
 
 function DisplayRecipe() {
 

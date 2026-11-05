@@ -1,5 +1,3 @@
-import './Comments.css'
-
 function Comments({ comments }) {
     return (
         <section className="Comments">
