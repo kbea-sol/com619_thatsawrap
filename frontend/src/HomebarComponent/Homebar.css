@@ -1,0 +1,48 @@
+.homebar {
+    width: 100%;
+    font-size: 1rem;
+}
+
+.homebar ul {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    list-style: none;
+    margin: 0;
+    padding: 0 2rem;
+}
+
+.homebar li {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+}
+
+/* Override default heading sizes */
+.homebar h1,
+.homebar h2 {
+    font-size: 1.2rem;
+    margin: 0;
+}
+
+/* Normalise text */
+.homebar span {
+    font-size: 1rem;
+}
+
+/* Navigation links */
+.homebar a {
+    font-size: 1rem;
+    color: white;
+    text-decoration: none;
+}
+
+/* Navigation buttons */
+.homebar button {
+    font-size: 0.9rem;
+    padding: 0.5rem 1rem;
+    border-radius: 5px;
+    cursor: pointer;
+}
