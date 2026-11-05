@@ -27,9 +27,9 @@ describe('RecipeDetails', () => {
     it('displays the action buttons', () => {
         render(<RecipeDetails recipe={mockRecipe} />);
 
-        expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Like (12)' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'edit' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'save' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'like (12)' })).toBeInTheDocument();
     });
 
     it('displays all ingredients', () => {

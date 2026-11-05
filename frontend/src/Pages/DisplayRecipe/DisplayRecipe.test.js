@@ -18,7 +18,7 @@ import {
 
 const mockRecipe = {
     title: 'Cheesy Chicken Wraps',
-    image_blob: 'data:image/jpeg;base64,abc123',
+    image_blob: 'base64,abc123',
     nb_likes: 12,
     ingredients: [
         { ingredient_id: 1, name: 'Chicken breast' },
@@ -80,7 +80,7 @@ describe('DisplayRecipe', () => {
             name: 'Cheesy Chicken Wraps'
         });
 
-        expect(image).toHaveAttribute('src', mockRecipe.image_blob);
+        expect(image).toHaveAttribute('src', 'data:image/jpeg;base64,'+mockRecipe.image_blob);
     });
 
     it('displays the recipe ingredients and method', async () => {

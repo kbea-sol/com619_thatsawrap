@@ -6,7 +6,7 @@ describe('RecipeImage', () => {
     it('displays the supplied image', () => {
         render(
             <RecipeImage
-                imageBlob="data:image/jpeg;base64,abc123"
+                imageBlob="abc123"
                 title="Cheesy Chicken Wraps"
             />
         );
