@@ -2,8 +2,8 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { test, expect, vi, beforeEach } from 'vitest';
 
 import RegisterForm from './RegisterForm';
-import { useAuthContext } from '../api/auth/AuthContext';
-import Validator from '../validation/Validator';
+import { useAuthContext } from '../../api/auth/AuthContext';
+import Validator from '../../validation/Validator';
 
 // Mock authentication context
 vi.mock('../api/auth/AuthContext', () => ({

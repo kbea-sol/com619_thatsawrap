@@ -1,4 +1,4 @@
-import RegisterForm from '../RegisterComponent/RegisterForm'
+import RegisterForm from '../../Components/RegisterForm/RegisterForm'
 import {useNavigate} from 'react-router-dom'
 import "./Register.css"
 

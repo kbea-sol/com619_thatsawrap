@@ -1,23 +1,22 @@
-import { useAuthContext } from '../api/auth/AuthContext';
-import Validator from '../validation/Validator'
+import Validator from '../../validation/Validator'
 import { useState } from 'react'
-import './LoginForm.css'
+import { useAuthContext } from '../../api/auth/AuthContext';
+import "./RegisterForm.css"
 
-
-// Placeholder login form component
-function LoginForm({onSuccess = () => {}}) {
+//registration form
+function RegisterForm({onSuccess = () => {}}) {
     // https://react.dev/learn/managing-state
     const [error, setError] = useState(null)
     const [loading, setLoading] = useState(false)
 
-    const { login } = useAuthContext()
+    const { register } = useAuthContext()
 
     async function handleSubmit(event){
         //stop the browser taking control. Handle the form from here.
         event.preventDefault();
         //cleanup any previous error messages
         setError(null)
-        //and disable the login button
+        //and disable the register button
         setLoading(true)
         try{
             //retrieve our form
@@ -26,9 +25,10 @@ function LoginForm({onSuccess = () => {}}) {
             //and its fields
             const username = formData.get("username")
             const password = formData.get("password")
+            const confirm_pass = formData.get("confirm_password")
 
             //perform validation, if there are errors return these to the caller.
-            const err = validate(username, password)
+            const err = validate(username, password, confirm_pass)
             if(err !== null){
                 setError(err)
                 console.log(err)
@@ -36,7 +36,7 @@ function LoginForm({onSuccess = () => {}}) {
             }
             
             //allow useAuth to handle it. This will propagate errors back to us
-            await login(username, password)
+            await register(username, password)
 
             //log success
             console.log("Login accepted")
@@ -54,18 +54,22 @@ function LoginForm({onSuccess = () => {}}) {
 
     //what we display when invoked
     return (
-        <div className="login-form">
+        <div className="register-form">
             <form onSubmit={handleSubmit}>
                 <div>
-                    <input className="entry-field" type="text" name="username" autoComplete="username" placeholder="Username"/>
+                    <input className="entry-field" type="text" name="username" placeholder="Enter your username"/>
                 </div>
 
                 <div>
-                    <input className="entry-field" type="password" name="password" autoComplete="current-password" placeholder="Password"/>                
+                    <input className="entry-field" type="password" name="password" placeholder="Enter your password"/>                
                 </div>
 
-                {/*Disable while a login request is being processed*/}
-                <button className="submit" type="submit" disabled={loading}>Login</button>
+                <div>
+                    <input className="entry-field" type="password" name="confirm_password" placeholder="Confirm Password"/>
+                </div>
+
+                {/*Disable while a registration request is being processed*/}
+                <button className="submit" type="submit" disabled={loading}>Sign Up</button>
 
                 {/* Conditionally displayed.*/}
                 {error && <p className="error-message">{error}</p>}
@@ -74,7 +78,7 @@ function LoginForm({onSuccess = () => {}}) {
     );
 }
 
-function validate(username, password){
+function validate(username, password, confirm_password){
     //validate the username, returning an error message if applicable
     const retUser = Validator.validateUsername(username)
     if(retUser != null){
@@ -86,7 +90,14 @@ function validate(username, password){
     if(retPass != null){
         return retPass
     }
+
+    //validate password matches confirm
+    const retMatch = Validator.validateMatch(password, confirm_password)
+    if(retMatch != null){
+        return retMatch
+    }
+
     return null
 }
 
-export default LoginForm
+export default RegisterForm

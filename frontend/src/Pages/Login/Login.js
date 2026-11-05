@@ -1,4 +1,4 @@
-import LoginForm from '../LoginComponent/LoginForm'
+import LoginForm from '../../Components/LoginForm/LoginForm'
 import {useNavigate} from 'react-router-dom'
 import './Login.css'
 

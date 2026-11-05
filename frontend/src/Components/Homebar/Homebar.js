@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import {useAuthContext} from '../api/auth/AuthContext'
+import {useAuthContext} from '../../api/auth/AuthContext'
 import './Homebar.css';
 
 function Homebar(){

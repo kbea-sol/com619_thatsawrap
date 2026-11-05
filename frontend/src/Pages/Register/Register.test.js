@@ -13,7 +13,7 @@ vi.mock('react-router-dom', () => ({
 }));
 
 // Mock RegisterForm
-vi.mock('../RegisterComponent/RegisterForm', () => ({
+vi.mock('../RegisterForm/RegisterForm', () => ({
     default: ({ onSuccess }) => (
         <button onClick={onSuccess}>Test Registration Success</button>
     )
