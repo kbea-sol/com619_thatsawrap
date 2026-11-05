@@ -28,14 +28,14 @@ def test_get_recipe_by_id():
         {
             "comment_id" : 2,
             "recipe_id" : recipe_id,
-            "account_id" : 43,
+            "account_username" : "aidanwilliams67",
             "comment_text" : "Wraparound Formatting",
             "created_at" : datetime(2026, 10, 31, 13, 30, 0)
         },
         {
             "comment_id" : 63,
             "recipe_id" : recipe_id,
-            "account_id" : 3,
+            "account_username" : "lanadelrey2",
             "comment_text" : "Wraparound Coat",
             "created_at" : datetime(2024, 10, 31, 13, 30, 0)
         },

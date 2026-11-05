@@ -168,7 +168,7 @@ def test_get_recipe_successful():
         comments=[Comment(
             comment_id=2,
             recipe_id=recipe_id,
-            account_id=6,
+            account_username="alisha",
             comment_text="VeryMiniIndeed",
             created_at=datetime.now()
         )],

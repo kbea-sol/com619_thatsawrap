@@ -13,7 +13,7 @@ function CommentsSection({ comments }) {
                     <ul>
                         {comments.map((comment) => (
                             <li key={comment.comment_id}> 
-                                <Comment commenter={comment.account_id} text={comment.comment_text} />
+                                <Comment commenter={comment.account_username} text={comment.comment_text} />
                             </li>
                         ))}
                     </ul>
