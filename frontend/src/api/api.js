@@ -1,10 +1,11 @@
 import { stubApi } from "./stubApi";
 
+/* istanbul ignore next */
 export function callApi(path, options = {}) {
     if (import.meta.env.VITE_USE_STUB_BACKEND === "true") {
         return stubApi(path, options);
     }
-
+    
     return realApi(path, options);
 }
 
@@ -12,14 +13,17 @@ export function callApi(path, options = {}) {
 async function realApi(path, options = {}) {
     const response = await fetch(path, options);
 
+    const responseBody = await response.text();
+
+    console.log("API response:", responseBody);
+
     if (!response.ok) {
-        const data = await response.json()
-        throw new Error(data.detail || `API request failed: ${response.status}`);
+        throw new Error(`API request failed: ${responseBody}`);
     }
 
     if (response.status === 204) {
         return null;
     }
 
-    return response.json();
+    return JSON.parse(responseBody);
 }

@@ -184,6 +184,7 @@
   --font-size-2xl: 1.5rem;    /* 24px */
   --font-size-3xl: 2rem;      /* 32px */
   --font-size-4xl: 2.5rem;    /* 40px */
+  --font-size-main-heading: 6rem;    /* 96px */
 
   /* Font weights */
   --font-weight-regular: 400;

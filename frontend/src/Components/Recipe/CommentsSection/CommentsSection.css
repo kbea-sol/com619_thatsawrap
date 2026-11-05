@@ -1,0 +1,53 @@
+.CommentsSection button {
+    background: none;
+    border: none;
+    padding: 0;
+
+    color: var(--md-primary);
+    font-family: var(--font-main);
+    font-size: var(--font-size-lg);
+
+    text-decoration: underline;
+    text-underline-offset: 4px;
+
+    cursor: pointer;
+}
+
+.CommentsDisplayBox {
+    background-color: var(--md-on-primary);
+    padding-bottom: 1px;
+    padding-right: 5px;
+
+}
+
+.CommentsDisplayBox ul {
+    list-style: none;
+    padding-left: 5px;
+}
+
+.CommentInput {
+    position: relative;
+    background-color: var(--md-on-primary);
+}
+
+.CommentInput textarea {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 80px;
+    padding: 10px;
+    padding-right: 90px;
+    border: 0px;
+    outline: none;
+    resize: vertical;
+    background: transparent;
+}
+
+.SubmitComment {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
