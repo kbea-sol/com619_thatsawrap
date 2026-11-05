@@ -1,5 +1,5 @@
 import './App.css';
-import Navbar from './Navbar/Navbar';
+import Navbar from './Components/Navbar/Navbar';
 import DisplayRecipe from "./Pages/DisplayRecipe/DisplayRecipe";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import HomePage from "./Pages/Home/HomePage";
