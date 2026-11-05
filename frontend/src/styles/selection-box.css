@@ -1,0 +1,37 @@
+.selection-box-wrapper {
+  position: relative;
+  background-color: #ede8da;
+  border: 1px solid #504700;
+  border-radius: 15px;
+  height: 72px;
+  width: 490px;
+  overflow: hidden;
+}
+
+.selection-box-select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background: transparent;
+  border: none;
+  outline: none;
+  width: 100%;
+  height: 100%;
+  padding: 0 56px 0 24px;
+  font-family: 'Itim', sans-serif;
+  font-size: 40px;
+  font-style: normal;
+  color: #6a3b02;
+  line-height: normal;
+  cursor: pointer;
+}
+
+.selection-box-arrow {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #6a3b02;
+  font-size: 20px;
+}

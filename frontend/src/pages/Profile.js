@@ -1,9 +1,11 @@
 
 import ProfileForm from '../ProfileComponent/ProfileForm'
+import './Profile.css'
 
 function Profile(){
     return(
-        <div>
+        <div className="profile-page">
+            <h1>My Profile</h1>
             <ProfileForm/>
         </div>
     )
