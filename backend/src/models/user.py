@@ -20,6 +20,7 @@ class UserPD(BaseModel):
 
 # User profile information
 class UserProfile(BaseModel):
+    user_id : int
     username : str
     dark_mode : bool
     units : str

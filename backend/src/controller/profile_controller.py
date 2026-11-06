@@ -26,7 +26,10 @@ class ProfileController:
         if user is None:
             raise http_exceptions.USER_NOT_FOUND_EXCEPTION
 
-        return UserProfile(user.account_id, user.username, user.dark_mode, user.units)
+        return UserProfile(user_id=user.account_id, 
+                           username=user.username, 
+                           dark_mode=user.dark_mode, 
+                           units=user.units)
 
     """
     Get user's profile picture
