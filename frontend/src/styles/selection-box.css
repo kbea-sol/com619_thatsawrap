@@ -33,11 +33,18 @@
   font-family: var(--font-family-base);
   font-size: clamp(20px, 3vw, 40px);
   font-style: normal;
-  color: var(--md-on-surface);
+  color: var(--md-on-tertiary-container);
   line-height: var(--line-height-tight);
 
   cursor: pointer;
   box-sizing: border-box;
+}
+
+.selection-box-select option {
+  background-color: var(--md-surface-container-high);
+  color: var(--md-on-tertiary-container);
+  font-family: var(--font-family-base);
+  font-size: clamp(16px, 2vw, 24px);
 }
 
 .selection-box-arrow {
