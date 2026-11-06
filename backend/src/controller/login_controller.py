@@ -8,7 +8,7 @@ from src.auth.session_auth import oauth2_scheme as oauth2_scheme
 from src.auth.password_auth import PasswordAuth
 from src.auth.session_auth import SessionAuth
 
-"""Initial stub for login operations. Subject to change"""
+"""Manages login and registration logic"""
 class LoginController:
 
     def __init__(
@@ -44,16 +44,9 @@ class LoginController:
     """
     Attempt to perform registration
     
-    Returns a JWT token on success, to be used to automatically log
-    the user in.
-    Else, a TBD exception will be raised, captured, and inform the user that
-    registration was unsuccessful
-
-    Possible Errors (suggestions):
-    409 Conflict                - errors sent to the client so that a user might be able to resolve a conflict and resubmit the request.
-    500 Internal Server Error   - indicates that the server encountered an unexpected condition that prevented it from fulfilling the request. 
-    422 Unprocessable Content   - status code indicates that the server understood the content type of the request content, 
-                                    and the syntax of the request content was correct, but it was unable to process the contained instructions.
+    Returns a JWT token on success, to be used by the frontend to log the user in
+    after registration.
+    Raises a 409 exception on failure.
     """
     def try_register(self, username : str, password : str) -> Token:
         #validate the user's credentials

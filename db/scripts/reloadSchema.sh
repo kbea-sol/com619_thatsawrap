@@ -1,25 +1,37 @@
 #!/usr/bin/env bash
 set -e
 
-# Define the database types
-docker compose -f compose.dev.yaml exec -T db \
-    psql -v ON_ERROR_STOP=1 -U postgres -d thatsawrap \
-    < db/init/00_drop_all.sql
+#Toggle on environment variable existing.
+if [ "$RUNNING_IN_CONTAINER" = "true" ]; then
+    DB_COMMAND=(
+        psql
+        -v ON_ERROR_STOP=1
+        -h db
+        -U postgres
+        -d thatsawrap
+    )
+    INIT_PATH="/workspace/db/init"
+else
+    DB_COMMAND=(
+        docker compose -f compose.dev.yaml exec -T db
+        psql
+        -v ON_ERROR_STOP=1
+        -U postgres
+        -d thatsawrap
+    )
+    INIT_PATH="db/init"
+fi
+
+# Cleanup
+"${DB_COMMAND[@]}" < "${INIT_PATH}/00_drop_all.sql"
 
 # Define the database types
-docker compose -f compose.dev.yaml exec -T db \
-    psql -v ON_ERROR_STOP=1 -U postgres -d thatsawrap \
-    < db/init/01_create_types.sql
-
+"${DB_COMMAND[@]}" < "${INIT_PATH}/01_create_types.sql"
 
 # Recreate the database schema
-docker compose -f compose.dev.yaml exec -T db \
-    psql -v ON_ERROR_STOP=1 -U postgres -d thatsawrap \
-    < db/init/02_create_tables.sql
+"${DB_COMMAND[@]}" < "${INIT_PATH}/02_create_tables.sql"
 
 # Populate the database
-docker compose -f compose.dev.yaml exec -T db \
-    psql -v ON_ERROR_STOP=1 -U postgres -d thatsawrap \
-    < db/init/03_populate_tables.sql
+"${DB_COMMAND[@]}" < "${INIT_PATH}/03_populate_tables.sql"
 
 echo "Database reset complete."
