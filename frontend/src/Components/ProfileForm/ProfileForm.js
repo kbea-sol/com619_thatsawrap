@@ -14,15 +14,9 @@ function ProfileForm(){
 
 
     return(
-        // user ? (
-        //     <h1>{user.username}</h1>
-        // ) : (
-        //     <h1>Undefined</h1>
-        // )
-        
         //lazy labelling for now
         <div className="profile-form-layout">
-            
+
             <div className="profile-image">
                 <div className="image-frame">
                     <div className="image-placeholder">

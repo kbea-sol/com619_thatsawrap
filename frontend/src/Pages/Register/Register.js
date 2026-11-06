@@ -5,6 +5,7 @@ import { useState } from 'react';
 function Register(){
     const navigate = useNavigate()
     const [error, setError] = useState(null);
+    
     //redirect on success
     function handleRegistrationSuccess(){
         navigate('/')
