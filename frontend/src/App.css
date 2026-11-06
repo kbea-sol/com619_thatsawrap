@@ -13,13 +13,6 @@
   }
 }
 
-/* .app-header {
-  min-height: 10vh;
-  display: flex;
-  flex-direction: row;
-  background-color: #504700;
-} */
-
 .app-main {
   background-color: #f9f3e5;
   min-height: 90vh;
