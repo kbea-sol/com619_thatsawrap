@@ -1,12 +1,23 @@
+import base64
+from datetime import datetime
+from dataclasses import asdict
 from fastapi.testclient import TestClient
+
+from src.dao import daos
 from src.controller.login_controller import LoginController
+from src.dao.recipe_dao import RecipeDao
+from src.models.recipe import Recipe
+from src.models.comment import Comment
+from src.models.ingredient import Ingredient
+from src.models.step import Step
 from src.models.user import User 
 from src.dao.user_dao import UserDao
 from http import HTTPStatus
 from src.auth.session_auth import SessionAuth, oauth2_scheme as oauth2_scheme
 from src.auth.password_auth import PasswordAuth
+from src.server import app, dal
 from tests.fakes.fake_database import FakeDatabase
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 import src.server as server
 import src.auth.session_auth as session_auth
 import src.controller.controllers as controllers
@@ -45,8 +56,6 @@ def test_get_me(user_dict):
 
     finally:
         server.app.dependency_overrides.clear()
-
-#TODO: Bad login, bad register
 
 def test_login(user_dict):
     #initialise user details
@@ -90,13 +99,40 @@ def test_login(user_dict):
 
         #ensure successful response
         assert response.status_code == HTTPStatus.OK
-        #and that it contains expected information
-        assert response.json() == {
-            "access_token" : test_token,
-            "token_type" : "bearer"
-        }
+        #and that its contents are as expected
+        assert "access_token" in response.cookies
+        assert response.cookies["access_token"] == test_token
+        cookie = response.headers["set-cookie"]
+        assert "httponly" in cookie.lower()
+        assert "samesite=lax" in cookie.lower()
+
     finally:
         server.app.dependency_overrides.clear()
+
+def test_logout():
+    client = TestClient(server.app)
+    #set cookie
+    client.cookies.set("access_token", "test-token")
+    
+    #simulate a logout request
+    response = client.post("/api/auth/logout")
+
+    #check successful response
+    assert response.status_code == HTTPStatus.OK
+
+    #check response
+    assert response.json() == {
+        "message": "Logged out successfully"
+    }
+
+    #check the cookie was deleted
+    cookie = response.headers["set-cookie"]
+
+    assert "access_token=" in cookie
+    assert "max-age=0" in cookie.lower() or "expires=" in cookie.lower()
+    assert "httponly" in cookie.lower()
+    assert "samesite=lax" in cookie.lower()
+    assert "path=/" in cookie.lower()
 
 def test_register(user_dict):
     #initialise user details
@@ -139,10 +175,93 @@ def test_register(user_dict):
 
         #ensure successful response
         assert response.status_code == HTTPStatus.OK
-        #and that it contains expected information
-        assert response.json() == {
-            "access_token" : test_token,
-            "token_type" : "bearer"
-        }
+        #and that its contents are as expected
+        assert "access_token" in response.cookies
+        assert response.cookies["access_token"] == test_token
+        cookie = response.headers["set-cookie"]
+        assert "httponly" in cookie.lower()
+        assert "samesite=lax" in cookie.lower()
     finally:
         server.app.dependency_overrides.clear()
+
+def test_get_recipe_successful():
+    # Define the test recipe
+    recipe_id = 0
+    test_recipe = Recipe(
+        recipe_id=recipe_id,
+        created_by_account=3,
+        title="miniWraps",
+        image_blob=None,
+        is_private = False,
+        comments=[Comment(
+            comment_id=2,
+            recipe_id=recipe_id,
+            account_username="alisha",
+            comment_text="VeryMiniIndeed",
+            created_at=datetime.now()
+        )],
+        ingredients=[Ingredient(
+            ingredient_id=10,
+            ingredient_name="Ketchup",
+            quantity=1,
+            sort_order=5,
+            measurement_id=1
+        )],
+        steps=[Step(
+            step_number=1,
+            instruction="Put Ketchup On It"
+        ),
+            Step(
+                step_number=2,
+                instruction="Eat It"
+            )
+        ],
+        nb_likes=9999999
+    )
+
+    # Create the expected json
+    expected_json = asdict(test_recipe)
+    expected_json["comments"] = [
+        {
+            **comment,
+            "created_at" : comment["created_at"].isoformat()
+        }
+        for comment in expected_json["comments"]
+    ]
+
+    # Create the client
+    client = TestClient(server.app)
+
+    # Mock the method get_recipe_by_id (it is already tested in test_get_recipe_by_id)
+    mock_recipe_dao = MagicMock()
+    mock_recipe_dao.get_recipe_by_id.return_value = test_recipe
+    server.app.dependency_overrides[daos.get_recipe_dao] = lambda: mock_recipe_dao
+
+
+    # Check the response is OK
+    response = client.get(f"/api/recipes/{recipe_id}")
+
+    assert response.status_code == 200
+    assert response.json() == expected_json
+    mock_recipe_dao.get_recipe_by_id.assert_called_once()
+    server.app.dependency_overrides.pop(daos.get_recipe_dao, None)
+
+
+def test_get_recipe_none_found():
+    recipe_id = 99
+
+    # Create the mock to return None
+    db = FakeDatabase()
+    db.mock_fetchone([None, (0,)], True)
+    db.mock_fetchall(None, False)
+    mock_recipe_dao = RecipeDao(db.get_connection())
+    server.app.dependency_overrides[daos.get_recipe_dao] = lambda: mock_recipe_dao
+
+    # Create the client
+    client = TestClient(server.app)
+
+    # Check the response is as expected
+    response = client.get(f"/api/recipes/{recipe_id}")
+
+    assert response.status_code == 404
+

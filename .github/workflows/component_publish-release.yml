@@ -2,26 +2,26 @@
 
 name: Publish Release
 on:
-    workflow_call:
+  workflow_call:
 jobs:
-    publish:
-        runs-on: ubuntu-latest
-        steps: 
-            - name: Stub Publish Release
-              run: 'echo "Stub publish release called"'
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Stub Publish Release
+        run: 'echo "Stub publish release called"'
 
-            # retrieve build artifact 
-            # https://github.com/actions/download-artifact
-            # - name: Download build artifact
-            #   uses: actions/download-artifact@v8
-            #   with: 
-            #     name: artifact-name
-            #     path: destination/for/artifact
+      # retrieve build artifact
+      # https://github.com/actions/download-artifact
+      # - name: Download build artifact
+      #   uses: actions/download-artifact@v8
+      #   with:
+      #     name: artifact-name
+      #     path: destination/for/artifact
 
-            # publish to Github Release
-            # https://github.com/softprops/action-gh-release
-            # - name: Publish tagged release binary
-            #   uses: softprops/action-gh-release@v3
-            #   if: github.ref_type == 'tag'
-            #   with:
-            #       files: artifact_loc
+      # publish to Github Release
+      # https://github.com/softprops/action-gh-release
+      # - name: Publish tagged release binary
+      #   uses: softprops/action-gh-release@v3
+      #   if: github.ref_type == 'tag'
+      #   with:
+      #       files: artifact_loc
