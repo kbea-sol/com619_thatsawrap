@@ -1,20 +1,13 @@
 import './App.css';
 import { BrowserRouter, Routes, Route} from 'react-router-dom'
-import Home from './pages/Home'
+import DisplayRecipe from './Pages/DisplayRecipe/DisplayRecipe';
+import HomePage from './Pages/Home/HomePage';
 import Login from './pages/Login'
 import Register from './pages/Register'
-import Profile from './pages/Profile'
 import Homebar from './HomebarComponent/Homebar'
 import {useAuthContext} from './api/auth/AuthContext'
-import GuestRoute from './Routes/GuestRoute/GuestRoute'
-import UserRoute from './Routes/UserRoute/UserRoute'
 
 function App() {
-  //retrieve authorisation context. This is initalised on app startup.
-  const {loading} = useAuthContext()
-
-  if(loading) return <p>Loading...</p>
-
   return (
     <BrowserRouter>
       <div className="app">
@@ -23,7 +16,8 @@ function App() {
         </header>
         <main className="app-main">
           <Routes>
-            <Route path="/" element={<Home />}/>
+            <Route path="/" element={<Homepage />}/>
+            <Route path="/recipes/:recipe_id" element={<DisplayRecipe />} />
             {/* Ensure only guests can access these pages */}
             <Route element={<GuestRoute/>}>
               <Route path="/login" element={<Login />} />
@@ -37,7 +31,6 @@ function App() {
         </main>
       </div>
     </BrowserRouter>
-
   );
 }
 

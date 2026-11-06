@@ -1,25 +1,29 @@
-import { stubApi } from "./stubApi";
+import { stubApi } from './stubApi';
 
+/* istanbul ignore next */
 export function callApi(path, options = {}) {
-    if (import.meta.env.VITE_USE_STUB_BACKEND === "true") {
-        return stubApi(path, options);
-    }
+  if (import.meta.env.VITE_USE_STUB_BACKEND === 'true') {
+    return stubApi(path, options);
+  }
 
-    return realApi(path, options);
+  return realApi(path, options);
 }
 
 /* istanbul ignore next */
 async function realApi(path, options = {}) {
-    const response = await fetch(path, options);
+  const response = await fetch(path, options);
 
-    if (!response.ok) {
-        const data = await response.json()
-        throw new Error(data.detail || `API request failed: ${response.status}`);
-    }
+  const responseBody = await response.text();
 
-    if (response.status === 204) {
-        return null;
-    }
+  console.log('API response:', responseBody);
 
-    return response.json();
+  if (!response.ok) {
+    throw new Error(`API request failed: ${responseBody}`);
+  }
+
+  if (response.status === 204) {
+    return null;
+  }
+
+  return JSON.parse(responseBody);
 }

@@ -54,6 +54,7 @@ VALUES (
 INSERT INTO recipe (
     created_by_account,
     title,
+    recipe_image,
     is_private
 )
 VALUES (
@@ -62,6 +63,7 @@ VALUES (
         WHERE username = 'Aidan Williams'
     ),
     'The Ultimate Chicken Caesar Wrap',
+    pg_read_binary_file('/images/Cheesy-Chicken-Wraps1.jpg'),
     FALSE
 );
 

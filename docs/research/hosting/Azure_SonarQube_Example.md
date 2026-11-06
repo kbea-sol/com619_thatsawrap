@@ -20,7 +20,6 @@ The deployment consists of the following components:
 
 The following diagram illustrates the high-level architecture.
 
-
 ```mermaid
 flowchart TD
     A[Developer] --> B[GitHub Repository]
@@ -36,6 +35,7 @@ flowchart TD
         J -. Used by .-> G
     end
 ```
+
 Note: This diagram represents the logical components of the deployment. The actual traffic flow depends on the Nginx configuration, certificate management, and GitHub Actions workflow.
 
 ---
@@ -55,7 +55,6 @@ Azure Cloud Shell provides access to the Azure CLI, which can be used to find av
 This project uses Ubuntu-based images published by Canonical.
 
 Run the following command in Azure Cloud Shell:
-
 
 ```bash
 az vm image list --publisher Canonical
@@ -78,17 +77,16 @@ Navigate to:
 
 Configure the following settings.
 
-
-| Setting | Configuration | Notes |
-|---|---|---|
-| Resource group | Create a new resource group | Use a descriptive name for easier resource management. |
-| Region | Preferably a European region | Availability depends on the subscription. |
-| Image | Ubuntu image published by Canonical | Select a compatible image. |
-| VM size | Approximately 2 vCPUs and 8 GB RAM | A starting point for lightweight workloads. |
-| Example VM size | `standard B2ats_v2` | Check regional availability, architecture compatibility, and subscription restrictions. Ensure this is covered in student subscription to avoid fees|
-| Authentication | SSH public key | Preferred over password-based SSH authentication. |
-| Username | Choose a suitable username | This is the account used to connect to the VM. |
-| Inbound ports | Allow SSH (TCP 22) | Restrict access to trusted IP addresses where possible. |
+| Setting         | Configuration                       | Notes                                                                                                                                                |
+| --------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Resource group  | Create a new resource group         | Use a descriptive name for easier resource management.                                                                                               |
+| Region          | Preferably a European region        | Availability depends on the subscription.                                                                                                            |
+| Image           | Ubuntu image published by Canonical | Select a compatible image.                                                                                                                           |
+| VM size         | Approximately 2 vCPUs and 8 GB RAM  | A starting point for lightweight workloads.                                                                                                          |
+| Example VM size | `standard B2ats_v2`                 | Check regional availability, architecture compatibility, and subscription restrictions. Ensure this is covered in student subscription to avoid fees |
+| Authentication  | SSH public key                      | Preferred over password-based SSH authentication.                                                                                                    |
+| Username        | Choose a suitable username          | This is the account used to connect to the VM.                                                                                                       |
+| Inbound ports   | Allow SSH (TCP 22)                  | Restrict access to trusted IP addresses where possible.                                                                                              |
 
 The suggested VM configuration is a starting point rather than a guaranteed minimum. Actual resource requirements depend on repository size, analysis frequency, concurrent workloads, and database configuration.
 
@@ -112,9 +110,10 @@ Important considerations:
 After the VM has been created, additional network configuration may be required.
 
 ### DNS configuration
+
 - In the VM overview, configure a DNS name if a hostname is required for public access.
-    - For example, the original test server used `wrapsonar` as its DNS label.
-    - The full hostname is generated using Azure's DNS naming convention and the selected region.
+  - For example, the original test server used `wrapsonar` as its DNS label.
+  - The full hostname is generated using Azure's DNS naming convention and the selected region.
 
 A DNS hostname is required for a conventional publicly trusted HTTPS certificate issued for that hostname.
 
@@ -122,12 +121,12 @@ A DNS hostname is required for a conventional publicly trusted HTTPS certificate
 
 Navigate to the VM's networking settings and configure the required inbound rules.
 
-| Port | Protocol | Purpose |
-|---|---|---|
-| 22 | TCP | SSH administration |
-| 80 | TCP | HTTP traffic and HTTP-to-HTTPS redirection |
-| 443 | TCP | HTTPS traffic |
-| 9000 | TCP | Direct access to the SonarQube web interface during initial setup |
+| Port | Protocol | Purpose                                                           |
+| ---- | -------- | ----------------------------------------------------------------- |
+| 22   | TCP      | SSH administration                                                |
+| 80   | TCP      | HTTP traffic and HTTP-to-HTTPS redirection                        |
+| 443  | TCP      | HTTPS traffic                                                     |
+| 9000 | TCP      | Direct access to the SonarQube web interface during initial setup |
 
 Port 9000 was used during the initial setup to access the SonarQube web interface. Once Nginx and HTTPS are configured, direct public access to this port should generally be disabled.
 
@@ -138,6 +137,7 @@ Port 9000 was used during the initial setup to access the SonarQube web interfac
 - Expose ports 80 and 443 when public HTTP/HTTPS access is required.
 - Do not expose database ports publicly.
 - Review Azure Network Security Group rules and host-level firewall rules to ensure they are consistent.
+
 ## 3. Connecting to the Azure VM over SSH
 
 ### 3.1. Store the private key
@@ -196,7 +196,6 @@ On the first connection, SSH may ask you to verify the server's host key. Verify
 
 Once authenticated, you will have access to the remote VM's terminal.
 
-
 ### 3.5. SSH connection workflow
 
 ```mermaid
@@ -212,6 +211,7 @@ flowchart TD
 ```
 
 ## 4. SonarQube Deployment Architecture
+
 ### 4.1. Docker containers
 
 The deployment uses Docker to run two primary services:
@@ -291,6 +291,7 @@ Direct access should be treated as a temporary setup mechanism unless there is a
 In the final configuration, restrict direct access to port 9000 and allow users to reach SonarQube through Nginx instead.
 
 ## 5. GitHub Integration
+
 ### 5.1. Create and configure the GitHub App
 
 A GitHub App was configured through the SonarQube web interface to connect SonarQube to GitHub.
@@ -346,7 +347,7 @@ At a high level, the workflow performs the following steps:
 - The analysis results are submitted to the SonarQube server.
 - SonarQube processes the results and reports the analysis status.
 
-``` mermaid
+```mermaid
 sequenceDiagram
     actor Developer
     participant GitHub as GitHub Repository
@@ -371,36 +372,35 @@ The SonarQube documentation should be used to verify the required GitHub App con
 In particular, confirm that the selected SonarQube edition supports the intended pull request analysis functionality.
 
 ## 6. Configuration Summary
-| Component | Purpose |
-|---|---|
-| Microsoft Azure | Provides the hosting infrastructure |
-| Ubuntu VM | Hosts Docker and the deployed services |
-| SSH | Provides secure administrative access |
-| Docker | Runs SonarQube and Nginx in isolated containers |
-| SonarQube Community Edition | Performs code quality analysis |
-| Nginx | Provides reverse proxy functionality |
-| Certbot | Obtains and renews SSL/TLS certificates |
-| DNS hostname | Provides a stable address for web access and HTTPS |
-| GitHub App | Connects SonarQube to GitHub |
-| GitHub Actions | Automates analysis in response to pull request events |
 
-
+| Component                   | Purpose                                               |
+| --------------------------- | ----------------------------------------------------- |
+| Microsoft Azure             | Provides the hosting infrastructure                   |
+| Ubuntu VM                   | Hosts Docker and the deployed services                |
+| SSH                         | Provides secure administrative access                 |
+| Docker                      | Runs SonarQube and Nginx in isolated containers       |
+| SonarQube Community Edition | Performs code quality analysis                        |
+| Nginx                       | Provides reverse proxy functionality                  |
+| Certbot                     | Obtains and renews SSL/TLS certificates               |
+| DNS hostname                | Provides a stable address for web access and HTTPS    |
+| GitHub App                  | Connects SonarQube to GitHub                          |
+| GitHub Actions              | Automates analysis in response to pull request events |
 
 ## 7. Security and Operational Considerations
 
 The following points are important when maintaining the deployment:
 
-| Area | Consideration |
-|---|---|
-| SSH access | Use SSH key authentication and restrict inbound access where practical. |
-| Network exposure | Expose only the ports required for the intended service. |
-| SonarQube access | Avoid leaving port 9000 publicly accessible once the reverse proxy is operational. |
-| TLS certificates | Verify certificate renewal and Nginx certificate configuration. |
-| Secrets management | Keep private keys, application secrets, and tokens out of source control. |
-| GitHub permissions | Grant the GitHub App and workflow only the permissions they require. |
-| VM resources | Monitor CPU, memory, disk usage, and analysis performance. |
-| Persistence and backups | Ensure that SonarQube's persistent data and database are appropriately managed. Container recreation alone should not be relied upon to preserve application data. |
-| Subscription restrictions | Confirm that the VM image, size, and related resources remain available under the Azure subscription. |
+| Area                      | Consideration                                                                                                                                                      |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| SSH access                | Use SSH key authentication and restrict inbound access where practical.                                                                                            |
+| Network exposure          | Expose only the ports required for the intended service.                                                                                                           |
+| SonarQube access          | Avoid leaving port 9000 publicly accessible once the reverse proxy is operational.                                                                                 |
+| TLS certificates          | Verify certificate renewal and Nginx certificate configuration.                                                                                                    |
+| Secrets management        | Keep private keys, application secrets, and tokens out of source control.                                                                                          |
+| GitHub permissions        | Grant the GitHub App and workflow only the permissions they require.                                                                                               |
+| VM resources              | Monitor CPU, memory, disk usage, and analysis performance.                                                                                                         |
+| Persistence and backups   | Ensure that SonarQube's persistent data and database are appropriately managed. Container recreation alone should not be relied upon to preserve application data. |
+| Subscription restrictions | Confirm that the VM image, size, and related resources remain available under the Azure subscription.                                                              |
 
 ## 8. Summary
 
@@ -416,9 +416,8 @@ The following points are important when maintaining the deployment:
 
 The following components and features are not included in the current design by default.
 
-| Component / Feature | Limitation | Recommendation |
-|---|---|---|
-| SonarQube database | No database is configured on the VM as part of the described design. | Add and configure a supported database as required by the selected SonarQube version. |
+| Component / Feature                             | Limitation                                                                     | Recommendation                                                                                                                                                        |
+| ----------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SonarQube database                              | No database is configured on the VM as part of the described design.           | Add and configure a supported database as required by the selected SonarQube version.                                                                                 |
 | Pull request decoration and per-branch analysis | Pull request decoration and per-branch analysis are not configured by default. | Consider a compatible SonarQube Community plugin to provide the required functionality in the final design. Verify compatibility with the deployed SonarQube version. |
-| Automatic container restart | No automatic service is configured to restart containers following a failure. | Configure Docker restart policies or an appropriate service manager to improve service recovery. |
-
+| Automatic container restart                     | No automatic service is configured to restart containers following a failure.  | Configure Docker restart policies or an appropriate service manager to improve service recovery.                                                                      |

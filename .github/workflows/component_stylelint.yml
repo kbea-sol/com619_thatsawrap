@@ -18,5 +18,4 @@ jobs:
         run: npm ci # Install all project dependencies
       - uses: actions-hub/stylelint@master
         env:
-          PATTERN: "frontend/**/*.css"
-
+          PATTERN: 'frontend/**/*.css'

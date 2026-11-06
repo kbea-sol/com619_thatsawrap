@@ -1,4 +1,3 @@
-
 /* ========================================
    Design tokens — That's a Wrap
    Based on the Figma Material Design palette
@@ -9,161 +8,159 @@
    ---------------------------------------- */
 
 :root,
-[data-theme="light"] {
+[data-theme='light'] {
   color-scheme: light;
 
   /* Primary */
-  --md-primary: #6A5F11;
-  --md-surface-tint: #6A5F11;
-  --md-on-primary: #FFF;
-  --md-primary-container: #F3E489;
+  --md-primary: #6a5f11;
+  --md-surface-tint: #6a5f11;
+  --md-on-primary: #fff;
+  --md-primary-container: #f3e489;
   --md-on-primary-container: #504700;
 
   /* Secondary */
-  --md-secondary: #8F4B38;
-  --md-on-secondary: #FFF;
-  --md-secondary-container: #FFDBD1;
+  --md-secondary: #8f4b38;
+  --md-on-secondary: #fff;
+  --md-secondary-container: #ffdbd1;
   --md-on-secondary-container: #723523;
 
   /* Tertiary */
-  --md-tertiary: #86521A;
-  --md-on-tertiary: #FFF;
-  --md-tertiary-container: #FFDCBF;
-  --md-on-tertiary-container: #6A3B01;
+  --md-tertiary: #86521a;
+  --md-on-tertiary: #fff;
+  --md-tertiary-container: #ffdcbf;
+  --md-on-tertiary-container: #6a3b01;
 
   /* Error */
-  --md-error: #BA1A1A;
-  --md-on-error: #FFF;
-  --md-error-container: #FFDAD6;
-  --md-on-error-container: #93000A;
+  --md-error: #ba1a1a;
+  --md-on-error: #fff;
+  --md-error-container: #ffdad6;
+  --md-on-error-container: #93000a;
 
   /* Background and surfaces */
-  --md-background: #FFF9EB;
-  --md-on-background: #1D1C13;
-  --md-surface: #FFF9EB;
-  --md-on-surface: #1D1C13;
-  --md-surface-variant: #E8E2D0;
-  --md-on-surface-variant: #4A4739;
+  --md-background: #fff9eb;
+  --md-on-background: #1d1c13;
+  --md-surface: #fff9eb;
+  --md-on-surface: #1d1c13;
+  --md-surface-variant: #e8e2d0;
+  --md-on-surface-variant: #4a4739;
 
   /* Outlines and overlays */
-  --md-outline: #7B7768;
-  --md-outline-variant: #CCC6B5;
+  --md-outline: #7b7768;
+  --md-outline-variant: #ccc6b5;
   --md-shadow: #000;
   --md-scrim: #000;
 
   /* Inverse colours */
   --md-inverse-surface: #333027;
-  --md-inverse-on-surface: #F6F0E2;
-  --md-inverse-primary: #D6C870;
+  --md-inverse-on-surface: #f6f0e2;
+  --md-inverse-primary: #d6c870;
 
   /* Primary fixed */
-  --md-primary-fixed: #F3E489;
-  --md-on-primary-fixed: #201C00;
-  --md-primary-fixed-dim: #D6C870;
+  --md-primary-fixed: #f3e489;
+  --md-on-primary-fixed: #201c00;
+  --md-primary-fixed-dim: #d6c870;
   --md-on-primary-fixed-variant: #504700;
 
   /* Secondary fixed */
-  --md-secondary-fixed: #FFDBD1;
-  --md-on-secondary-fixed: #3A0B01;
-  --md-secondary-fixed-dim: #FFB5A0;
+  --md-secondary-fixed: #ffdbd1;
+  --md-on-secondary-fixed: #3a0b01;
+  --md-secondary-fixed-dim: #ffb5a0;
   --md-on-secondary-fixed-variant: #723523;
 
   /* Tertiary fixed */
-  --md-tertiary-fixed: #FFDCBF;
-  --md-on-tertiary-fixed: #2D1600;
-  --md-tertiary-fixed-dim: #FDB876;
-  --md-on-tertiary-fixed-variant: #6A3B01;
+  --md-tertiary-fixed: #ffdcbf;
+  --md-on-tertiary-fixed: #2d1600;
+  --md-tertiary-fixed-dim: #fdb876;
+  --md-on-tertiary-fixed-variant: #6a3b01;
 
   /* Surface containers */
-  --md-surface-dim: #DFDACC;
-  --md-surface-bright: #FFF9EB;
-  --md-surface-container-lowest: #FFF;
-  --md-surface-container-low: #F9F3E5;
-  --md-surface-container: #F3EDE0;
-  --md-surface-container-high: #EDE8DA;
-  --md-surface-container-highest: #E8E2D4;
+  --md-surface-dim: #dfdacc;
+  --md-surface-bright: #fff9eb;
+  --md-surface-container-lowest: #fff;
+  --md-surface-container-low: #f9f3e5;
+  --md-surface-container: #f3ede0;
+  --md-surface-container-high: #ede8da;
+  --md-surface-container-highest: #e8e2d4;
 }
-
 
 /* ----------------------------------------
    Dark theme
    ---------------------------------------- */
 
-[data-theme="dark"] {
+[data-theme='dark'] {
   color-scheme: dark;
 
   /* Primary */
-  --md-primary: #D6C870;
-  --md-surface-tint: #D6C870;
+  --md-primary: #d6c870;
+  --md-surface-tint: #d6c870;
   --md-on-primary: #373100;
   --md-primary-container: #504700;
-  --md-on-primary-container: #F3E489;
+  --md-on-primary-container: #f3e489;
 
   /* Secondary */
-  --md-secondary: #FFB5A0;
-  --md-on-secondary: #561F0F;
+  --md-secondary: #ffb5a0;
+  --md-on-secondary: #561f0f;
   --md-secondary-container: #723523;
-  --md-on-secondary-container: #FFDBD1;
+  --md-on-secondary-container: #ffdbd1;
 
   /* Tertiary */
-  --md-tertiary: #FDB876;
-  --md-on-tertiary: #4B2800;
-  --md-tertiary-container: #6A3B01;
-  --md-on-tertiary-container: #FFDCBF;
+  --md-tertiary: #fdb876;
+  --md-on-tertiary: #4b2800;
+  --md-tertiary-container: #6a3b01;
+  --md-on-tertiary-container: #ffdcbf;
 
   /* Error */
-  --md-error: #FFB4AB;
+  --md-error: #ffb4ab;
   --md-on-error: #690005;
-  --md-error-container: #93000A;
-  --md-on-error-container: #FFDAD6;
+  --md-error-container: #93000a;
+  --md-on-error-container: #ffdad6;
 
   /* Background and surfaces */
-  --md-background: #15130C;
-  --md-on-background: #E8E2D4;
-  --md-surface: #15130C;
-  --md-on-surface: #E8E2D4;
-  --md-surface-variant: #4A4739;
-  --md-on-surface-variant: #CCC6B5;
+  --md-background: #15130c;
+  --md-on-background: #e8e2d4;
+  --md-surface: #15130c;
+  --md-on-surface: #e8e2d4;
+  --md-surface-variant: #4a4739;
+  --md-on-surface-variant: #ccc6b5;
 
   /* Outlines and overlays */
   --md-outline: #959181;
-  --md-outline-variant: #4A4739;
+  --md-outline-variant: #4a4739;
   --md-shadow: #000;
   --md-scrim: #000;
 
   /* Inverse colours */
-  --md-inverse-surface: #E8E2D4;
+  --md-inverse-surface: #e8e2d4;
   --md-inverse-on-surface: #333027;
-  --md-inverse-primary: #6A5F11;
+  --md-inverse-primary: #6a5f11;
 
   /* Primary fixed */
-  --md-primary-fixed: #F3E489;
-  --md-on-primary-fixed: #201C00;
-  --md-primary-fixed-dim: #D6C870;
+  --md-primary-fixed: #f3e489;
+  --md-on-primary-fixed: #201c00;
+  --md-primary-fixed-dim: #d6c870;
   --md-on-primary-fixed-variant: #504700;
 
   /* Secondary fixed */
-  --md-secondary-fixed: #FFDBD1;
-  --md-on-secondary-fixed: #3A0B01;
-  --md-secondary-fixed-dim: #FFB5A0;
+  --md-secondary-fixed: #ffdbd1;
+  --md-on-secondary-fixed: #3a0b01;
+  --md-secondary-fixed-dim: #ffb5a0;
   --md-on-secondary-fixed-variant: #723523;
 
   /* Tertiary fixed */
-  --md-tertiary-fixed: #FFDCBF;
-  --md-on-tertiary-fixed: #2D1600;
-  --md-tertiary-fixed-dim: #FDB876;
-  --md-on-tertiary-fixed-variant: #6A3B01;
+  --md-tertiary-fixed: #ffdcbf;
+  --md-on-tertiary-fixed: #2d1600;
+  --md-tertiary-fixed-dim: #fdb876;
+  --md-on-tertiary-fixed-variant: #6a3b01;
 
   /* Surface containers */
-  --md-surface-dim: #15130C;
-  --md-surface-bright: #3C3930;
-  --md-surface-container-lowest: #100E07;
-  --md-surface-container-low: #1D1C13;
+  --md-surface-dim: #15130c;
+  --md-surface-bright: #3c3930;
+  --md-surface-container-lowest: #100e07;
+  --md-surface-container-low: #1d1c13;
   --md-surface-container: #212017;
-  --md-surface-container-high: #2C2A21;
-  --md-surface-container-highest: #37352B;
+  --md-surface-container-high: #2c2a21;
+  --md-surface-container-highest: #37352b;
 }
-
 
 /* ----------------------------------------
    Typography
@@ -176,14 +173,15 @@
   --font-family-heading: irish grover, cursive;
 
   /* Font sizes */
-  --font-size-xs: 0.75rem;    /* 12px */
-  --font-size-sm: 0.875rem;   /* 14px */
-  --font-size-base: 1rem;     /* 16px */
-  --font-size-lg: 1.125rem;   /* 18px */
-  --font-size-xl: 1.25rem;    /* 20px */
-  --font-size-2xl: 1.5rem;    /* 24px */
-  --font-size-3xl: 2rem;      /* 32px */
-  --font-size-4xl: 2.5rem;    /* 40px */
+  --font-size-xs: 0.75rem; /* 12px */
+  --font-size-sm: 0.875rem; /* 14px */
+  --font-size-base: 1rem; /* 16px */
+  --font-size-lg: 1.125rem; /* 18px */
+  --font-size-xl: 1.25rem; /* 20px */
+  --font-size-2xl: 1.5rem; /* 24px */
+  --font-size-3xl: 2rem; /* 32px */
+  --font-size-4xl: 2.5rem; /* 40px */
+  --font-size-main-heading: 6rem; /* 96px */
 
   /* Font weights */
   --font-weight-regular: 400;
@@ -202,26 +200,23 @@
   --letter-spacing-normal: 0;
   --letter-spacing-wide: 0.05em;
 
-
-
-/* ----------------------------------------
+  /* ----------------------------------------
    Spacing
    ---------------------------------------- */
 
   --spacing-0: 0;
-  --spacing-1: 0.25rem;  /* 4px */
-  --spacing-2: 0.5rem;   /* 8px */
-  --spacing-3: 0.75rem;  /* 12px */
-  --spacing-4: 1rem;     /* 16px */
-  --spacing-5: 1.25rem;  /* 20px */
-  --spacing-6: 1.5rem;   /* 24px */
-  --spacing-8: 2rem;     /* 32px */
-  --spacing-10: 2.5rem;  /* 40px */
-  --spacing-12: 3rem;    /* 48px */
-  --spacing-16: 4rem;    /* 64px */
+  --spacing-1: 0.25rem; /* 4px */
+  --spacing-2: 0.5rem; /* 8px */
+  --spacing-3: 0.75rem; /* 12px */
+  --spacing-4: 1rem; /* 16px */
+  --spacing-5: 1.25rem; /* 20px */
+  --spacing-6: 1.5rem; /* 24px */
+  --spacing-8: 2rem; /* 32px */
+  --spacing-10: 2.5rem; /* 40px */
+  --spacing-12: 3rem; /* 48px */
+  --spacing-16: 4rem; /* 64px */
 
-
-/* ----------------------------------------
+  /* ----------------------------------------
    Borders and shapes
    ---------------------------------------- */
 
@@ -234,8 +229,7 @@
   --radius-xl: 1rem;
   --radius-full: 9999px;
 
-
-/* ----------------------------------------
+  /* ----------------------------------------
    Shadows
    ---------------------------------------- */
 
@@ -243,8 +237,7 @@
   --shadow-md: 0 2px 6px rgb(0 0 0 / 12%);
   --shadow-lg: 0 4px 12px rgb(0 0 0 / 16%);
 
-
-/* ----------------------------------------
+  /* ----------------------------------------
    Layout and interaction
    ---------------------------------------- */
 
