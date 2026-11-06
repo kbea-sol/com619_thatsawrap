@@ -45,6 +45,7 @@ class CommentDao:
             """,
             (recipe_id, account_id, comment_text)
         )
+        self._conn.commit()
 
         return cursor.rowcount > 0
 

@@ -8,7 +8,7 @@ import { useParams } from 'react-router-dom';
 
 function DisplayRecipe() {
   const { recipe_id } = useParams();
-  const [recipe, setRecipe] = useState(null);
+  const [recipe_response, setRecipe] = useState(null);
 
   useEffect(() => {
     getRecipe(recipe_id)
@@ -16,19 +16,19 @@ function DisplayRecipe() {
       .catch((error) => console.error(error));
   }, [recipe_id]);
 
-  if (recipe == null) {
+  if (recipe_response == null) {
     return <p>Loading recipe...</p>;
   }
 
   return (
     <main className="RecipePage">
       <section className="RecipeContent">
-        <RecipeImage imageBlob={recipe.image_blob} title={recipe.title} />
-        <RecipeDetails recipe={recipe} />
+        <RecipeImage imageBlob={recipe_response.recipe.image_blob} title={recipe_response.recipe.title} />
+        <RecipeDetails recipe_response={recipe_response} />
       </section>
 
       <section className="CommentsSection">
-        <CommentsSection comments={recipe.comments} />
+        <CommentsSection comments={recipe_response.recipe.comments} />
       </section>
     </main>
   );

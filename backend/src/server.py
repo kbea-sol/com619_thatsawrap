@@ -10,16 +10,16 @@ from fastapi.encoders import jsonable_encoder
 from typing import Annotated
 
 from src.dao.recipe_dao import RecipeDao
-from src.models.recipe import Recipe
+from src.models.responses.recipe_response import RecipeResponse
+from src.dao.like_dao import LikeDao
+from src.dao.favourite_dao import FavouriteDao
 from src.models.user import UserPD, User
 from src.models.login import LoginResponse
 from src.controller.login_controller import LoginController
 from src.dao import daos
 import src.controller.controllers as controllers
 import src.auth.session_auth as session_auth
-import psycopg
-
-import src.dal as dal
+import src.http_exceptions as http_exceptions
 
 
 DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
@@ -136,13 +136,24 @@ def create_recipe(): # pragma: no cover
 @app.get("/api/recipes/{recipe_id}")
 def get_recipe(
         recipe_id: int, 
-        dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)]
-    ) -> Recipe:
-    recipe = dao.get_recipe_by_id(recipe_id)
+        user: Annotated[User|None, Depends(session_auth.get_current_user_or_guest)],
+        recipe_dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)],
+        like_dao: Annotated[LikeDao, Depends(daos.get_like_dao)],
+        favourite_dao: Annotated[FavouriteDao, Depends(daos.get_favourite_dao)],
+    ) -> RecipeResponse:
 
+    account_id = None
+    if user:
+        account_id = user.account_id
+
+    recipe_response = RecipeResponse(
+        recipe = recipe_dao.get_recipe_by_id(recipe_id),
+        is_liked_by_current_user = like_dao.is_recipe_liked_by_user(recipe_id, account_id),
+        is_favourited_by_current_user = favourite_dao.is_recipe_favourited_by_user(recipe_id, account_id)
+    )
 
     return jsonable_encoder(
-        recipe,
+        recipe_response,
         custom_encoder={
             bytes: lambda value: base64.b64encode(value).decode("utf-8")
         }
@@ -179,10 +190,17 @@ def get_recipe_photo(recipe_id: int): # pragma: no cover
 
 
 @app.put("/api/recipes/{recipe_id}/like")
-def like_recipe(recipe_id: int): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # implementation yet to be done
-    pass
+def like_recipe(
+        recipe_id: int,
+        user: Annotated[User, Depends(session_auth.get_current_user)],
+        like_dao: Annotated[LikeDao, Depends(daos.get_like_dao)]
+    ) -> bool:
+
+    result = False
+    if User is not None:
+        result = like_dao.like_recipe(recipe_id, user.account_id)
+        
+    return result
 
 
 @app.delete("/api/recipes/{recipe_id}/like")

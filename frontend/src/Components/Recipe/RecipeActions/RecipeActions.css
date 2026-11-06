@@ -1,0 +1,18 @@
+.RecipeActions {
+  display: flex;
+  flex-direction: row;
+  align-self: flex-end;
+  gap: 10px;
+}
+
+.RecipeActions button {
+  background-color: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  border-radius: 30px;
+  border-width: 0px;
+  padding: 4px 24px;
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  font-size: var(--font-size);
+}

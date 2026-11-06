@@ -18,7 +18,7 @@ class RecipeDao:
         self.stepDao = daos.get_step_dao(conn)
         self.likeDao = daos.get_like_dao(conn)
 
-    def get_recipe_by_id(self, recipe_id: int) -> Recipe|None:
+    def get_recipe_by_id(self, recipe_id: int) -> Recipe:
 
         # Get the row from the recipe table
         row = self._conn.execute(

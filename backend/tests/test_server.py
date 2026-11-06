@@ -15,9 +15,8 @@ from src.dao.user_dao import UserDao
 from http import HTTPStatus
 from src.auth.session_auth import SessionAuth, oauth2_scheme as oauth2_scheme
 from src.auth.password_auth import PasswordAuth
-from src.server import app, dal
 from tests.fakes.fake_database import FakeDatabase
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 import src.server as server
 import src.auth.session_auth as session_auth
 import src.controller.controllers as controllers
