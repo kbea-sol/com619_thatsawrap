@@ -1,6 +1,5 @@
 import LoginForm from '../../Components/LoginForm/LoginForm';
 import { useNavigate } from 'react-router-dom';
-import './Login.css';
 
 function Login(){
     const navigate = useNavigate()
@@ -10,8 +9,8 @@ function Login(){
     }
 
     return(
-        <div className="login-page">
-            <h1 className="message" >Welcome back</h1>
+        <div className="auth-page">
+            <h1 className="auth-error-message" >Welcome back</h1>
 
             <LoginForm onSuccess={handleLoginSuccess}/>
         </div>

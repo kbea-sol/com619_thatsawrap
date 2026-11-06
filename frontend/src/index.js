@@ -5,6 +5,7 @@ import './styles/variables.css';
 import './styles/submit.css';
 import './styles/entry-field.css';
 import './styles/selection-box.css';
+import './styles/auth-page.css';
 import './index.css';
 import App from './App';
 import reportWebVitals from './reportWebVitals';

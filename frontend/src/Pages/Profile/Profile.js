@@ -1,10 +1,9 @@
 
 import ProfileForm from '../../Components/ProfileForm/ProfileForm'
-import './Profile.css'
 
 function Profile(){
     return(
-        <div className="profile-page">
+        <div className="auth-page">
             <h1>My Profile</h1>
             <ProfileForm/>
         </div>
