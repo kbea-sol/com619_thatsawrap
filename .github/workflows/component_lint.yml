@@ -5,14 +5,21 @@
 
 name: Lint
 on:
-    workflow_call:
+  workflow_call:
 jobs:
-    sonarqube:
-        uses: ./.github/workflows/component_sonarqube.yml
-        secrets: inherit
+  sonarqube:
+    uses: ./.github/workflows/component_sonarqube.yml
+    secrets: inherit
+  eslint:
+    uses: ./.github/workflows/component_eslint.yml
+    secrets: inherit
+  stylelint:
+    uses: ./.github/workflows/component_stylelint.yml
+  sqlfluff:
+    uses: ./.github/workflows/component_sqlfluff.yml
 
-    # If we require a build first, should establish this in parent and pull artifact.
-    # See test.yml for an example.
+  # If we require a build first, should establish this in parent and pull artifact.
+  # See test.yml for an example.
 
-    # TODO: Prettier stage
-    # TODO: Other(?) stage
+  # TODO: Prettier stage
+  # TODO: Other(?) stage

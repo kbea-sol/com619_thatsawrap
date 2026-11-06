@@ -1,0 +1,26 @@
+.RecipeImage {
+  width: 100%;
+  height: 100%;
+  padding: 10px;
+  box-sizing: border-box;
+  overflow: hidden;
+
+  background-color: var(--md-secondary-container);
+  border: 2px solid var(--md-on-secondary-container);
+  border-radius: 2px;
+}
+
+.RecipeImage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ImagePlaceholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: var(--surface);
+}

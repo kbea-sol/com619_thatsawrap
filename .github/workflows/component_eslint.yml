@@ -1,0 +1,24 @@
+name: ESLint
+
+on:
+  workflow_call:
+jobs:
+  build:
+    name: ESLint - Javascript Linter
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci # Installs all project dependencies - eslint must be listed in packages
+      - name: Check dependency vulnerabilities
+        working-directory: frontend
+        run: npm audit --audit-level=high
+      - name: Lint Javascript
+        working-directory: frontend
+        run: npx eslint .

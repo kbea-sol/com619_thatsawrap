@@ -1,23 +1,65 @@
 # com619_thatsawrap
 
-## Configuration Local
+## Development Environment Setup
 
-### Docker
+### VSCode
 
-Needs Docker Desktop.
+Run the following tasks in order:
 
-Copy .env.example to .env and set POSTGRES_PASSWORD. The password in DATABASE_URL has to match it (the default option A url already points at the compose db, so you only need to change the password).
+1. **Generate Dev Secrets**
 
-Run the command:
-```docker compose -f compose.dev.yaml up -d --build```
+   `Ctrl+Shift+P → Run Task → Generate Dev Secrets`
 
-The app is at http://localhost:8000 (nginx in front). The frontend is on 3000 and the backend api on 8001 if you want them directly. The db is on 127.0.0.1:5432 for psql/pgAdmin.
+   Populates the project with the required environment variables.
 
-To stop, run the command:  
-```docker compose -f compose.dev.yaml down ```  
-(add -v to wipe the database as well)
+2. **Reload Database**
 
-### Backend
+   `Ctrl+Shift+P → Run Task → Reload Database`
 
-- Copy `backend/.envexample` to `backend/.env`.
-- Configure `LOGIN_SECRET_KEY` and `LOGIN_DUMMY_HASH` using `openssl rand -hex 32` to generate secrets.
+   Repopulates the development database.
+
+   **If this task fails**, the existing environment may need to be removed before retrying. Run:
+
+   `Ctrl+Shift+P → Run Task → Delete Environment`
+
+   **Warning:** This performs a full Docker environment wipe, including deletion of the existing database and all its data.
+
+   After cleanup, run **Generate Dev Secrets** and **Reload Database** again.
+
+### Manual Configuration
+
+Alternatively, example environment files are provided for manual configuration.
+
+The database can be repopulated directly by running:
+
+`db/scripts/reloadSchema.sh`
+
+## Launching the Application
+
+### VSCode
+
+Once the development environment is configured, use the following tasks to manage the Docker containers:
+
+- **Start:** `Ctrl+Shift+P → Run Task → Launch Compose`
+- **Stop:** `Ctrl+Shift+P → Run Task → Stop Compose`
+
+### Manual
+
+**Start Containers**
+
+```bash
+docker compose -f compose.dev.yaml up -d --build
+```
+
+**Stop Containers**
+
+```bash
+docker compose -f compose.dev.yaml down
+```
+
+## Troubleshooting
+
+**'\r' not found**
+
+Shell scripts may fail to execute if windows-style (CRLF) line endings are used.
+This can be fixed by changing 'CRLF' in the bottom-right of VSCode to 'LF'.
