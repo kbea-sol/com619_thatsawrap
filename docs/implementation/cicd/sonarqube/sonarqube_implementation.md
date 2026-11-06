@@ -42,11 +42,11 @@ SSH key authentication provides administrative access to the VM.
 
 All three services connect to the external Docker network `proxy` and use the `unless-stopped` restart policy.
 
-| Service | Configuration |
-|---|---|
-| `postgres` | PostgreSQL 16, configured using environment variables, with a health check and persistent storage. |
-| `sonarqube` | `mc1arke/sonarqube-with-community-branch-plugin:latest`, connected to PostgreSQL through JDBC. |
-| `nginx` | `nginx:latest`, publishing host ports 80 and 443. |
+| Service     | Configuration                                                                                      |
+| ----------- | -------------------------------------------------------------------------------------------------- |
+| `postgres`  | PostgreSQL 16, configured using environment variables, with a health check and persistent storage. |
+| `sonarqube` | `mc1arke/sonarqube-with-community-branch-plugin:latest`, connected to PostgreSQL through JDBC.     |
+| `nginx`     | `nginx:latest`, publishing host ports 80 and 443.                                                  |
 
 SonarQube waits for PostgreSQL to become healthy before starting. Its port 9000 is exposed to connected containers but is not published directly on the VM.
 
@@ -56,12 +56,12 @@ The `.env` file provides `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB`.
 
 Docker named volumes persist application data:
 
-| Volume | Purpose |
-|---|---|
-| `postgres_data` | PostgreSQL database files. |
-| `sonarqube_data` | SonarQube data. |
+| Volume                 | Purpose                           |
+| ---------------------- | --------------------------------- |
+| `postgres_data`        | PostgreSQL database files.        |
+| `sonarqube_data`       | SonarQube data.                   |
 | `sonarqube_extensions` | SonarQube extensions and plugins. |
-| `sonarqube_logs` | SonarQube logs. |
+| `sonarqube_logs`       | SonarQube logs.                   |
 
 ### 4. Nginx and HTTPS
 

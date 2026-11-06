@@ -7,7 +7,7 @@ def setup_config(monkeypatch : MonkeyPatch):
         login_dummy_hash = "test-dummy-password"
 
     monkeypatch.setattr(
-        "src.auth.password_auth.Config",
+        "src.auth.password_auth.config",
         FakeConfig
     )
 

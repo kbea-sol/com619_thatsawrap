@@ -1,4 +1,3 @@
-
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 
@@ -33,11 +32,7 @@ export default defineConfig({
     clearMocks: false,
     coverage: {
       include: ['src/**/*.{js,jsx}'],
-      exclude: [
-        'src/**/*.test.{js,jsx}',
-        'src/reportWebVitals.js',
-        'src/index.js',
-      ],
+      exclude: ['src/**/*.test.{js,jsx}', 'src/reportWebVitals.js', 'src/index.js'],
       reporter: ['text', 'html'],
       thresholds: {
         lines: 70,

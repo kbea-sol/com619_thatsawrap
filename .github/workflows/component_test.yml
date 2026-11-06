@@ -3,26 +3,27 @@
 
 name: Test
 on:
-    workflow_call:
+  workflow_call:
 jobs:
-    test:
-        runs-on: ubuntu-latest
-        steps: 
-            - name: Stub Test
-              run: 'echo "Stub test called"'
-    python_test:
-        uses: ./.github/workflows/component_python_test.yml
-        secrets: inherit
-    react_test:
-        uses: ./.github/workflows/component_react_test.yml
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Stub Test
+        run: 'echo "Stub test called"'
+  python_test:
+    uses: ./.github/workflows/component_python_test.yml
+    secrets: inherit
+  react_test:
+    uses:
+      ./.github/workflows/component_react_test.yml
 
-            # retrieve build artifact 
-            # https://github.com/actions/download-artifact
-            # - name: Download build artifact
-            #   uses: actions/download-artifact@v8
-            #   with: 
-            #     name: artifact-name
-            #     path: destination/for/artifact
+      # retrieve build artifact
+      # https://github.com/actions/download-artifact
+      # - name: Download build artifact
+      #   uses: actions/download-artifact@v8
+      #   with:
+      #     name: artifact-name
+      #     path: destination/for/artifact
 
-            # TODO: perform tests on retrieved artifact
-            # Note: May have to pull artifact(s) within each testing step.
+      # TODO: perform tests on retrieved artifact
+      # Note: May have to pull artifact(s) within each testing step.

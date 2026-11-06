@@ -1,5 +1,4 @@
-
-CREATE TYPE units_type AS ENUM (
+CREATE TYPE UNITS_TYPE AS ENUM (
     'metric',
     'imperial'
 );
