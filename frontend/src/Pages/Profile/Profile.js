@@ -1,5 +1,6 @@
 
 import ProfileForm from '../../Components/Profile/ProfileForm/ProfileForm'
+import PasswordForm from '../../Components/Profile/PasswordForm/PasswordForm'
 import ProfileView from '../../Components/Profile/ProfileView/ProfileView'
 import './Profile.css'
 import { useAuthContext } from '../../api/auth/AuthContext';
@@ -59,12 +60,21 @@ function Profile(){
             )}
             {/**Display while active section is update password */}
             {activeSection === 'password' && (
-                <p>Password form</p>
+                <PasswordForm 
+                    onSuccess={handleUpdatedUser}
+                    onCancel={() => setActiveSection('view')}
+                    onAttempt={clearError}
+                    onError={handleError}
+                />
             )}
             {/**Display while active section is update avatar */}
             {activeSection === 'avatar' && (
                 <p>Avatar form</p>
             )}
+            <p className="auth-error">
+                {/* reserve space */}
+                {error || '\u00A0'}
+            </p>
         </div>
     )
 }
