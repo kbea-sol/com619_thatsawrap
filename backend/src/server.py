@@ -11,7 +11,7 @@ from typing import Annotated
 
 from src.dao.recipe_dao import RecipeDao
 from src.models.recipe import Recipe
-from src.models.user import UserPD, User, UserProfileUpdate, PasswordUpdate
+from src.models.user import UserProfile, User, UserProfileUpdate, PasswordUpdate
 from src.models.login import LoginResponse
 from src.controller.login_controller import LoginController
 from src.controller.profile_controller import ProfileController
@@ -90,11 +90,12 @@ def logout(
 
 #https://fastapi.tiangolo.com/tutorial/response-model/#add-an-output-model
 # We don't want to put the password in the response, so use UserPD
-@app.get("/api/users/me", response_model=UserPD)
+@app.get("/api/users/me", response_model=UserProfile)
 def get_me(
-    user: Annotated[User, Depends(session_auth.get_current_user)]
+    user: Annotated[User, Depends(session_auth.get_current_user)],
+    controller: Annotated[ProfileController, Depends(controllers.get_profile_controller)]
 ):
-    return user
+    return controller.get_profile(user.account_id)
 
 
 @app.patch("/api/users/me")
