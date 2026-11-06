@@ -1,5 +1,5 @@
 import './RecipeActions.css'
-import { useAuthContext } from '../../../api/auth/AuthContext'
+import { likeRecipe } from './RecipeActionsService'
 
 function RecipeActions({ nb_likes, liked_by_user, favourited_by_user, owned_by_user }) {
 
@@ -13,7 +13,7 @@ function RecipeActions({ nb_likes, liked_by_user, favourited_by_user, owned_by_u
                 {favourited_by_user ? "Unfavourite" : "Favourite"}
             </button>
 
-            <button>
+            <button onClick={likeRecipe}>
                 {liked_by_user ? "Unlike" : "Like"} ({nb_likes})
             </button>
         </div>
