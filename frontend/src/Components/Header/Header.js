@@ -19,7 +19,9 @@ function Header() {
           <li>
             {user ? (
               <>
-                <h1>{user.username}</h1>
+                <Link to="/profile">
+                  <button>Profile</button>
+                </Link>
                 <button onClick={handleLogout}>Logout</button>
               </>
             ) : (
