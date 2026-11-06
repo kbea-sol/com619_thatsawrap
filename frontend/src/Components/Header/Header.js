@@ -8,6 +8,7 @@ function Header() {
   const navigate = useNavigate()
   return (
     <header className="AppHeader">
+      <h1>That's a wrap!</h1>
       <nav className="homebar">
         <ul>
           <li>
