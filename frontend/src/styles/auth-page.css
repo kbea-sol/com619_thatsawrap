@@ -1,7 +1,7 @@
 .auth-page {
-  border: 2px solid #504700;
+  border: var(--border-width-thick) solid var(--md-outline);
   border-radius: clamp(8px, 1vw, 10px);
-  background-color: #E8E2D4;
+  background-color: var(--md-surface-container-high);
 
   display: flex;
   flex-direction: column;
@@ -13,10 +13,17 @@
 
   padding: clamp(12px, 2.5vw, 32px);
   box-sizing: border-box;
+
+  color: var(--md-on-surface);
 }
 
-.auth-error-message {
+.auth-message {
   margin-bottom: clamp(12px, 3vw, 48px);
-  color: #6a3b02;
+  color: var(--md-primary);
+  text-align: center;
+}
+
+.auth-error {
+  color: var(--md-on-tertiary-container);
   text-align: center;
 }

@@ -2,12 +2,12 @@
   width: 100%;
   height: clamp(44px, 5.5vw, 72px);
   padding: 0 clamp(10px, 1.7vw, 24px);
-  background-color: #ede8da;
-  border: 1px solid #504700;
+  background-color: var(--md-surface-container-high);
+  border: var(--border-width) solid var(--md-outline);
   border-radius: clamp(8px, 1.1vw, 15px);
-  color: #6a3b02;
+  color: var(--md-on-tertiary-container);
   font-size: clamp(20px, 3vw, 40px);
-  font-family: Itim, sans-serif;
+  font-family: var(--font-family-base);
   line-height: normal;
   outline: none;
   box-sizing: border-box;
@@ -15,17 +15,17 @@
 }
 
 .entry-field::placeholder {
-  color: #6a3b02;
+  color: var(--md-on-tertiary-container);
 }
 
 .entry-field:focus {
-  box-shadow: 0 0 0 2px #504700;
+  box-shadow: 0 0 0 2px var(--md-primary);
 }
 
 .entry-field-label {
   display: block;
   margin-bottom: clamp(3px, 0.3vw, 4px);
-  color: #6a3b02;
+  color: var(--md-on-surface-variant);
   font-family: Itim, sans-serif;
   font-size: clamp(14px, 1.2vw, 16px);
 }

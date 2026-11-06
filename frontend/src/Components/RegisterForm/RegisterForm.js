@@ -4,9 +4,8 @@ import { useAuthContext } from '../../api/auth/AuthContext';
 import './RegisterForm.css';
 
 //registration form
-function RegisterForm({ onSuccess = () => {} }) {
+function RegisterForm({ onSuccess = () => {}, onError = () => {} }) {
   // https://react.dev/learn/managing-state
-  const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
 
   const { register } = useAuthContext();
@@ -14,8 +13,6 @@ function RegisterForm({ onSuccess = () => {} }) {
   async function handleSubmit(event) {
     //stop the browser taking control. Handle the form from here.
     event.preventDefault();
-    //cleanup any previous error messages
-    setError(null);
     //and disable the register button
     setLoading(true);
     try {
@@ -30,7 +27,7 @@ function RegisterForm({ onSuccess = () => {} }) {
       //perform validation, if there are errors return these to the caller.
       const err = validate(username, password, confirm_pass);
       if (err !== null) {
-        setError(err);
+        onError(err);
         console.log(err);
         return;
       }
@@ -43,7 +40,7 @@ function RegisterForm({ onSuccess = () => {} }) {
       onSuccess();
     } catch (err) {
       console.log(err.message);
-      setError(err.message);
+      onError(err.message);
     } finally {
       setLoading(false);
     }
@@ -84,9 +81,6 @@ function RegisterForm({ onSuccess = () => {} }) {
         <button className="submit" type="submit" disabled={loading}>
           Sign Up
         </button>
-
-        {/* Conditionally displayed.*/}
-        {error && <p className="error-message">{error}</p>}
       </form>
     </div>
   );

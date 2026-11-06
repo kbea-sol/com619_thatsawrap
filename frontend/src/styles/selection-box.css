@@ -1,7 +1,7 @@
 .selection-box-wrapper {
   position: relative;
-  background-color: #ede8da;
-  border: 1px solid #504700;
+  background-color: var(--md-surface-container-high);
+  border: var(--border-width) solid var(--md-outline);
   border-radius: clamp(8px, 1.1vw, 15px);
 
   min-height: clamp(44px, 5.5vw, 72px);
@@ -30,11 +30,11 @@
     clamp(8px, 1vw, 12px)
     clamp(10px, 1.7vw, 24px);
 
-  font-family: 'Itim', sans-serif;
+  font-family: var(--font-family-base);
   font-size: clamp(20px, 3vw, 40px);
   font-style: normal;
-  color: #6a3b02;
-  line-height: 1.2;
+  color: var(--md-on-surface);
+  line-height: var(--line-height-tight);
 
   cursor: pointer;
   box-sizing: border-box;
@@ -47,6 +47,6 @@
   transform: translateY(-50%);
 
   pointer-events: none;
-  color: #6a3b02;
+  color: var(--md-on-surface);
   font-size: clamp(14px, 1.5vw, 20px);
 }
