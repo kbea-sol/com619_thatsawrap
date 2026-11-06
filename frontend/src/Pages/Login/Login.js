@@ -15,6 +15,10 @@ function Login(){
         setError(message)
     }
 
+    function handleLoginAttempt(){
+        setError(null)
+    }
+
     return(
         <div className="auth-page">
             <h1 className="auth-message" >Welcome back</h1>
@@ -22,11 +26,13 @@ function Login(){
             <LoginForm 
               onSuccess={handleLoginSuccess}
               onError={handleLoginError}
+              onAttempt={handleLoginAttempt}
             />
 
-            {error && (
-              <p className="auth-error">{error}</p>
-            )}
+            <p className="auth-error">
+                {/* reserve space */}
+                {error || '\u00A0'}
+            </p>
         </div>
     )
 }

@@ -24,6 +24,6 @@
 }
 
 .auth-error {
-  color: var(--md-on-tertiary-container);
+  color: var(--md-error);
   text-align: center;
 }

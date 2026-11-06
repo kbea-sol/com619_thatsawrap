@@ -4,7 +4,7 @@ import { useState } from 'react';
 import './LoginForm.css';
 
 // Placeholder login form component
-function LoginForm({ onSuccess = () => {}, onError = () => {} }) {
+function LoginForm({ onSuccess = () => {}, onError = () => {}, onAttempt = () => {} }) {
   // https://react.dev/learn/managing-state
   const [loading, setLoading] = useState(false);
 
@@ -13,6 +13,10 @@ function LoginForm({ onSuccess = () => {}, onError = () => {} }) {
   async function handleSubmit(event) {
     //stop the browser taking control. Handle the form from here.
     event.preventDefault();
+
+    //let caller know an attempt has started
+    onAttempt()
+
     //and disable the login button
     setLoading(true);
     try {

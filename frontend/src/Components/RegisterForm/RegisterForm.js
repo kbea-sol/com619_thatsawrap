@@ -4,7 +4,7 @@ import { useAuthContext } from '../../api/auth/AuthContext';
 import './RegisterForm.css';
 
 //registration form
-function RegisterForm({ onSuccess = () => {}, onError = () => {} }) {
+function RegisterForm({ onSuccess = () => {}, onError = () => {}, onAttempt = () => {} }) {
   // https://react.dev/learn/managing-state
   const [loading, setLoading] = useState(false);
 
@@ -13,6 +13,10 @@ function RegisterForm({ onSuccess = () => {}, onError = () => {} }) {
   async function handleSubmit(event) {
     //stop the browser taking control. Handle the form from here.
     event.preventDefault();
+
+    //let caller know an attempt has started
+    onAttempt()
+
     //and disable the register button
     setLoading(true);
     try {

@@ -14,6 +14,10 @@ function Register(){
         setError(message)
     }
 
+    function handleRegistrationAttempt(){
+        setError(null)
+    }
+
     return(
         <div className="auth-page">
             <h1 className="auth-message">Create Account</h1>
@@ -21,11 +25,13 @@ function Register(){
             <RegisterForm 
               onSuccess={handleRegistrationSuccess}
               onError={handleRegistrationError}
+              onAttempt={handleRegistrationAttempt}
             />
 
-            {error && (
-              <p className="auth-error">{error}</p>
-            )}
+            <p className="auth-error">
+                {/* reserve space */}
+                {error || '\u00A0'}
+            </p>
         </div>
     )
 }

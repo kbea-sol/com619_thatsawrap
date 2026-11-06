@@ -14,7 +14,7 @@
 }
 
 .app-main {
-  background-color: #f9f3e5;
+  background-color: var(--md-surface-container-low);
   min-height: 90vh;
   display: flex;
   flex-direction: column;

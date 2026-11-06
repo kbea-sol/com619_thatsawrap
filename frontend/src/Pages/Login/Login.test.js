@@ -13,7 +13,21 @@ vi.mock('react-router-dom', () => ({
 
 // Mock LoginForm
 vi.mock('../../Components/LoginForm/LoginForm', () => ({
-  default: ({ onSuccess }) => <button onClick={onSuccess}>Test Login Success</button>,
+  default: ({ onSuccess, onError, onAttempt }) => (
+    <div>
+      <button onClick={onSuccess}>
+        Test Login Success
+      </button>
+
+      <button onClick={() => onError('Login failed')}>
+        Test Login Error
+      </button>
+
+      <button onClick={onAttempt}>
+        Test Login Attempt
+      </button>
+    </div>
+  ),
 }));
 
 beforeEach(() => {
@@ -56,4 +70,40 @@ test('navigates home after successful login', () => {
 
   expect(mockNavigate).toHaveBeenCalledWith('/');
   expect(mockNavigate).toHaveBeenCalledOnce();
+});
+
+// ERROR HANDLING
+
+test('displays login errors', () => {
+  render(<Login />);
+
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: 'Test Login Error',
+    }),
+  );
+
+  expect(screen.getByText('Login failed')).toBeInTheDocument();
+});
+
+test('clears login errors when another attempt starts', () => {
+  render(<Login />);
+
+  // Trigger an error
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: 'Test Login Error',
+    }),
+  );
+
+  expect(screen.getByText('Login failed')).toBeInTheDocument();
+
+  // Start another attempt
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: 'Test Login Attempt',
+    }),
+  );
+
+  expect(screen.queryByText('Login failed')).not.toBeInTheDocument();
 });
