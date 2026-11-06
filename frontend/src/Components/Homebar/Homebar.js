@@ -1,10 +1,12 @@
 import { Link } from 'react-router-dom';
 import { useAuthContext } from '../../api/auth/AuthContext';
 import './Homebar.css';
+import {useNavigate} from 'react-router-dom';
 
 function Homebar() {
   //retrieve authorisation context. This is initalised on app startup.
   const { user, logout } = useAuthContext();
+  const navigate = useNavigate()
   return (
     <nav className="homebar">
       <ul>
@@ -17,7 +19,7 @@ function Homebar() {
           {user ? (
             <>
               <h1>{user.username}</h1>
-              <button onClick={logout}>Logout</button>
+              <button onClick={handleLogout}>Logout</button>
             </>
           ) : (
             <div>
@@ -34,6 +36,14 @@ function Homebar() {
       </ul>
     </nav>
   );
+
+  function handleLogout(){
+    logout()
+    navigate('/')
+  }
+
 }
+
+
 
 export default Homebar;
