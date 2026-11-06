@@ -11,16 +11,20 @@ import Register from './Pages/Register/Register';
 function App() {
   return (
     <BrowserRouter>
-      <Header />
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/recipes/:recipe_id" element={<DisplayRecipe />} />
-        <Route element={<GuestRoute/>}>
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-        </Route>
-
-      </Routes>
+      <header className="app-header">
+        <Header />
+        <Homebar />
+      </header>
+      <main className="app-main">
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/recipes/:recipe_id" element={<DisplayRecipe />} />
+          <Route element={<GuestRoute/>}>
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+          </Route>
+        </Routes>
+      </main>
     </BrowserRouter>
   );
 }
