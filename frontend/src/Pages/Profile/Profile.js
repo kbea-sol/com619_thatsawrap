@@ -1,12 +1,13 @@
 
-import ProfileForm from '../../Components/ProfileForm/ProfileForm'
-import ProfileView from '../../Components/ProfileView/ProfileView'
+import ProfileForm from '../../Components/Profile/ProfileForm/ProfileForm'
+import ProfileView from '../../Components/Profile/ProfileView/ProfileView'
 import './Profile.css'
 import { useAuthContext } from '../../api/auth/AuthContext';
 import { useState } from 'react'
 
 function Profile(){
-    const { user, loading } = useAuthContext()
+    const { user, loading, updateUser } = useAuthContext()
+    const [error, setError] = useState(null);
 
     //Handle context switches
     const [activeSection, setActiveSection] = useState('view')
@@ -19,20 +20,42 @@ function Profile(){
         return <p>Unable to load profile</p>
     }
 
+    //update auth context, set active view and clear any errors
+    function handleUpdatedUser(updatedUser){
+        updateUser(updatedUser)
+        setActiveSection('view')
+        clearError()
+    }
+
+    function handleError(msg){
+        setError(msg)
+    }
+
+    function clearError(){
+        setError(null)
+    }
+
     return(
         <div className="auth-page profile-page">
             <h1>My Profile</h1>
             {/**Display while active section is view */}
-            {activeSection === 'view' && (<ProfileView 
-                user={user}
-                onUpdateProfile={() => setActiveSection('profile')}
-                onUpdatePassword={() => setActiveSection('password')}
-                onUpdateAvatar={() => setActiveSection('avatar')}
-            />
+            {activeSection === 'view' && (
+                <ProfileView 
+                    user={user}
+                    onUpdateProfile={() => setActiveSection('profile')}
+                    onUpdatePassword={() => setActiveSection('password')}
+                    onUpdateAvatar={() => setActiveSection('avatar')}
+                />
             )}
             {/**Display while active section is update profile */}
             {activeSection === 'profile' && (
-                <ProfileForm user={user} />
+                <ProfileForm 
+                    user={user}
+                    onSuccess={handleUpdatedUser}
+                    onCancel={() => setActiveSection('view')}
+                    onAttempt={clearError}
+                    onError={handleError}
+                />
             )}
             {/**Display while active section is update password */}
             {activeSection === 'password' && (

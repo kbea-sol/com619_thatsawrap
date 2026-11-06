@@ -1,4 +1,4 @@
-import { useAuthContext } from '../../api/auth/AuthContext'
+import { useAuthContext } from '../../../api/auth/AuthContext'
 import { useState } from 'react'
 import './ProfileView.css'
 
