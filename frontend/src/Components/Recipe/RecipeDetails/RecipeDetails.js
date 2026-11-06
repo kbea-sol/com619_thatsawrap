@@ -15,6 +15,7 @@ function RecipeDetails({ recipe_response }) {
         nb_likes={recipe_response.recipe.nb_likes} 
         liked_by_user={recipe_response.is_liked_by_current_user}
         favourited_by_user={recipe_response.is_favourited_by_current_user}  
+        owned_by_user={recipe_response.is_owned_by_current_user}
       />
 
       {/* Ingredients */}

@@ -6,3 +6,4 @@ class RecipeResponse:
     recipe : Recipe
     is_liked_by_current_user: bool
     is_favourited_by_current_user: bool
+    is_owned_by_current_user: bool

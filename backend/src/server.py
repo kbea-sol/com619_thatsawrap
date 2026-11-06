@@ -146,10 +146,12 @@ def get_recipe(
     if user:
         account_id = user.account_id
 
+    recipe = recipe_dao.get_recipe_by_id(recipe_id)
     recipe_response = RecipeResponse(
-        recipe = recipe_dao.get_recipe_by_id(recipe_id),
+        recipe = recipe,
         is_liked_by_current_user = like_dao.is_recipe_liked_by_user(recipe_id, account_id),
-        is_favourited_by_current_user = favourite_dao.is_recipe_favourited_by_user(recipe_id, account_id)
+        is_favourited_by_current_user = favourite_dao.is_recipe_favourited_by_user(recipe_id, account_id),
+        is_owned_by_current_user = recipe.created_by_account == account_id
     )
 
     return jsonable_encoder(

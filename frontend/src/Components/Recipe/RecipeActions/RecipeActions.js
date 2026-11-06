@@ -1,12 +1,11 @@
 import './RecipeActions.css'
 import { useAuthContext } from '../../../api/auth/AuthContext'
 
-function RecipeActions({ nb_likes, liked_by_user, favourited_by_user }) {
-    const { user } = useAuthContext()
+function RecipeActions({ nb_likes, liked_by_user, favourited_by_user, owned_by_user }) {
 
     return (
         <div className="RecipeActions">
-            {user && (
+            {owned_by_user && (
                 <button>Edit</button>
             )}
 
