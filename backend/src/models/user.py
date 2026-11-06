@@ -26,7 +26,6 @@ class UserProfile(BaseModel):
 
 class UserProfileUpdate(BaseModel):
     username: str | None = None
-    password: str | None = None
     dark_mode: bool | None = None
     units: str | None = None
 

@@ -38,6 +38,11 @@ USER_NOT_FOUND_EXCEPTION = HTTPException(
     detail="User not found"
 )
 
+INVALID_PASSWORD_EXCEPTION = HTTPException(
+    status_code=status.HTTP_401_UNAUTHORIZED,
+    detail="Current password is incorrect"
+)
+
 USER_UPDATE_FAILED_EXCEPTION = HTTPException(
     status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
     detail="Failed to update user"

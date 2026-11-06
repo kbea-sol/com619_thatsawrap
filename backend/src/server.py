@@ -106,7 +106,6 @@ def update_me(
     return controller.update_profile(
         user_id=current_user.account_id,
         username=update.username,
-        password=update.password,
         dark_mode=update.dark_mode,
         units=update.units
     )

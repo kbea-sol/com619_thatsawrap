@@ -16,16 +16,22 @@ class ProfileController:
         # Make injectable
         self.password_auth = password_auth if password_auth is not None else PasswordAuth()
 
-    #get user's profile information
+    """
+    Get user's profile information
+    Raises 404
+    """
     def get_profile(self, user_id : int) -> UserProfile|None:
         user = self.db_if.get_user_by_id(user_id)
 
         if user is None:
             raise http_exceptions.USER_NOT_FOUND_EXCEPTION
 
-        return UserProfile(user.account_id, user.username, user.dark_mode, user.units)
+        return UserProfile(user.username, user.dark_mode, user.units)
 
-    #get user's profile picture
+    """
+    Get user's profile picture
+    Raises 404
+    """
     def get_profile_image(self, user_id : int) -> bytes | None:
         user = self.db_if.get_user_by_id(user_id)
 
@@ -34,7 +40,10 @@ class ProfileController:
 
         return user.pfp_blob
 
-    #update a user's profile with supplied arguments
+    """
+    Update a user's profile with supplied arguments
+    Raises 404, 409, 500
+    """
     def update_profile(self, user_id : int, 
                        username : str|None = None,
                        dark_mode : bool|None = None,
@@ -72,40 +81,56 @@ class ProfileController:
             units=user.units
         )
 
+    """
+    Update a user's password
+    Raises 401, 404, 500
+    """
     def update_password(
         self,
         user_id: int,
         current_password: str,
         new_password: str
     ):
+        
         user = self.db_if.get_user_by_id(user_id)
 
+        #failed to retrieve user
         if user is None:
             raise http_exceptions.USER_NOT_FOUND_EXCEPTION
 
+        #check entered current password against stored hash
         if not self.password_auth.verify_password(
             current_password,
-            new_password
+            user.password_hash
         ):
             raise http_exceptions.INVALID_PASSWORD_EXCEPTION
 
+        #hash for storage
         user.password_hash = self.password_auth.hash_password(new_password)
 
+        #and update
         if not self.db_if.update_user(user):
             raise http_exceptions.USER_UPDATE_FAILED_EXCEPTION
-
+        
+    """
+    Update a user's avatar
+    Raises 404, 500
+    """
     def update_avatar(
             self,
             user_id : int,
             pfp_blob : bytes
     ):
+        #retrieve
         user = self.db_if.get_user_by_id(user_id)
 
         if user is None:
             raise http_exceptions.USER_NOT_FOUND_EXCEPTION
 
+        #reassign
         user.pfp_blob = pfp_blob
 
+        #update
         if not self.db_if.update_user(user):
             raise http_exceptions.USER_UPDATE_FAILED_EXCEPTION
 
