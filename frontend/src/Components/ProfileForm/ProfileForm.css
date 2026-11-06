@@ -19,3 +19,11 @@
     color: red;
     text-align: center;
 }
+
+.profile-form .selection-box-wrapper {
+    width: 100%;
+}
+
+.profile-form .selection-box-select {
+    width: 100%;
+}
