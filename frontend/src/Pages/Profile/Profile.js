@@ -1,5 +1,5 @@
 
-import ProfileForm from '../../ProfileComponent/ProfileForm'
+import ProfileForm from '../../Components/ProfileForm/ProfileForm'
 import './Profile.css'
 
 function Profile(){
