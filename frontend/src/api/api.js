@@ -18,6 +18,7 @@ async function realApi(path, options = {}) {
   console.log('API response:', responseBody);
 
   if (!response.ok) {
+    const data = await response.json()
     console.log(`API request failed: ${responseBody}`)
     throw new Error(data.detail || `API request failed: ${response.status}`);
   }
