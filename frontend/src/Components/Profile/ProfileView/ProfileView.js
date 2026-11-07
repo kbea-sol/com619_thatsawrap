@@ -25,11 +25,13 @@ function ProfileView({
                     </div>
                 </div>
                 {/**Update profile image button */}
-                <button onClick={onUpdateAvatar}>Update Avatar</button>
+                <button onClick={onUpdateAvatar} className="submit view-button">
+                    Update Avatar
+                </button>
             </div>
 
             {/**Profile information */}
-            <div className="profile-view">
+            <div className="profile-view-desc">
                 {/**Username */} 
                 <div className="profile-username">
                     <p>Username: {user.username}</p>
@@ -42,10 +44,16 @@ function ProfileView({
                 <div className="profile-theme">
                     <p>Theme: {user.dark_mode ? 'Dark Mode' : 'Light Mode'}</p>
                 </div>
-                {/**Update Profile Information Button */}
-                <button onClick={onUpdateProfile}>Update Profile Information</button>
-                {/**Update Password Button*/}
-                <button onClick={onUpdatePassword}>Update Password</button>
+                <div className="profile-actions">
+                    {/**Update Profile Information Button */}
+                    <button onClick={onUpdateProfile} className="submit view-button">
+                        Update Profile Information
+                    </button>
+                    {/**Update Password Button*/}
+                    <button onClick={onUpdatePassword}className="submit view-button">
+                        Update Password
+                    </button>
+                </div>
             </div>
         </div>
 

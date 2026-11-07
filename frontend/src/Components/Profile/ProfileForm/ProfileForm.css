@@ -16,6 +16,15 @@
     aspect-ratio: 1;
 }
 
+/* Button container */
+.profile-actions {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 12px;
+    width: 100%;
+}
+
 /* Form */
 .profile-form-layout form {
     display: flex;
@@ -45,21 +54,4 @@
 
 .profile-form-layout .selection-box-select {
     width: 100%;
-}
-
-/* Mobile */
-@media (max-width: 550px) {
-    .profile-form-layout {
-        flex-direction: column;
-    }
-
-    .profile-form-layout .profile-image {
-        flex: none;
-        width: 100%;
-        max-width: 180px;
-    }
-
-    .profile-form-layout form {
-        flex: none;
-    }
 }

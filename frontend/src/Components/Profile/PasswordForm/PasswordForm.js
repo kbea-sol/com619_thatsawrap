@@ -89,9 +89,10 @@ function PasswordForm({
                         <input className="entry-field" type="password" name="confirm-password" placeholder="Confirm Password"/>
                     </div>
                 </div>
-
-                <button className="submit" type="submit" disabled={loading}>Update Password</button>
-                <button className="cancel" type="button" onClick={onCancel}>Cancel</button>
+                <div className="profile-actions">
+                    <button className="submit" type="submit" disabled={loading}>Update Password</button>
+                    <button className="submit" type="button" onClick={onCancel}>Cancel</button>
+                </div>
             </form>
         </div>
 

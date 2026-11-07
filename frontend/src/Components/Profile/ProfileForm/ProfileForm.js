@@ -140,9 +140,10 @@ function ProfileForm({
                         <span className="selection-box-arrow">▼</span>
                     </div>
                 </div>
-
-                <button className="submit" type="submit" disabled={loading}>Update Details</button>
-                <button className="cancel" type="button" onClick={onCancel}>Cancel</button>
+                <div className="profile-actions">
+                    <button className="submit" type="submit" disabled={loading}>Update Details</button>
+                    <button className="submit" type="button" onClick={onCancel}>Cancel</button>
+                </div>
             </form>
         </div>
 
