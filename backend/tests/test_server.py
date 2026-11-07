@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 from src.dao import daos
 from src.controller.login_controller import LoginController
+from src.controller.profile_controller import ProfileController
 from src.dao.recipe_dao import RecipeDao
 from src.models.recipe import Recipe
 from src.models.comment import Comment
@@ -27,35 +28,50 @@ import src.controller.controllers as controllers
 def test_app_exists():
     assert server.app is not None
 
+
 def test_get_me(user_dict):
-    #initialise user details
+    # Initialise user details
     user_id = user_dict["account_id"]
     username = user_dict["username"]
-    pass_hash = user_dict["password_hash"]
 
-    #fake authenticated user
+    db = FakeDatabase()
+    db.mock_fetchone(tuple(user_dict.values()))
+
+    dao = UserDao(db.get_connection())
+
+    controller = ProfileController(dao)
+
+    expected_profile = {
+        "user_id": user_id,
+        "username": user_dict["username"],
+        "units": user_dict["units"],
+        "dark_mode": user_dict["dark_mode"]
+    }
+
+    # Fake authenticated user
     server.app.dependency_overrides[session_auth.get_current_user] = lambda: User(
         **user_dict
     )
 
-    #simulate a GET response with the overridden dependencies in place
+    server.app.dependency_overrides[
+        controllers.get_profile_controller
+    ] = lambda: controller
+
     try:
         client = TestClient(server.app)
         response = client.get("/api/users/me")
 
-        print(response.json())        
-
-        #ensure successful response
+        # Ensure successful response
         assert response.status_code == HTTPStatus.OK
-        #serialises the returned object automatically
-        #response uses UserPD model, so the password hash will not be included
-        assert response.json() == {
-            "account_id" : user_id,
-            "username" : username
-        }
+
+        # Check returned profile information
+        assert response.json() == expected_profile
+
+        assert "password_hash" not in response.json()
 
     finally:
         server.app.dependency_overrides.clear()
+
 
 def test_login(user_dict):
     #initialise user details
