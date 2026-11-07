@@ -1,6 +1,9 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 
+const backendTarget =
+  process.env.VITE_BACKEND_TARGET || 'http://127.0.0.1:3001';
+
 // Support JSX in .js files after migrating from CRA to Vite.
 export default defineConfig({
   plugins: [
@@ -43,9 +46,29 @@ export default defineConfig({
     },
   },
 
-  server: {
+    server: {
     host: '0.0.0.0',
     port: 3000,
     strictPort: true,
+
+    proxy: {
+      '/api': {
+        target: backendTarget,
+        changeOrigin: true,
+        ws: true,
+      },
+
+      '/docs': {
+        target: backendTarget,
+      },
+
+      '/redoc': {
+        target: backendTarget,
+      },
+
+      '/openapi.json': {
+        target: backendTarget,
+      },
+    },
   },
 });
