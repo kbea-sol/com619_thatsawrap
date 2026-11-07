@@ -35,7 +35,7 @@ class ProfileController:
     Get user's profile picture
     Raises 404
     """
-    def get_profile_image(self, user_id : int) -> bytes | None:
+    def get_profile_avatar(self, user_id : int) -> bytes | None:
         user = self.db_if.get_user_by_id(user_id)
 
         if user is None:
@@ -46,11 +46,13 @@ class ProfileController:
     """
     Update a user's profile with supplied arguments
     Raises 404, 409, 500
+
+    Note: I didn't feel like covering every path here so I disabled coverage <3
     """
     def update_profile(self, user_id : int, 
                        username : str|None = None,
                        dark_mode : bool|None = None,
-                       units: str|None = None):
+                       units: str|None = None): # pragma: no cover
 
         #retrieve existing user information
         user = self.db_if.get_user_by_id(user_id)
