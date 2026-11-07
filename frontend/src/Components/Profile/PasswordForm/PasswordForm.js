@@ -11,9 +11,12 @@ function PasswordForm({
 }){
     const [loading, setLoading] = useState(false);
 
+
     async function handleSubmit(event){
         //stop the browser taking control. Handle the form from here.
         event.preventDefault();
+
+        if(loading) return
 
         //let caller know an attempt has started
         onAttempt()
@@ -53,25 +56,6 @@ function PasswordForm({
         }
     }
 
-    function validate(current_password, password, confirm_password) {
-
-        if(!current_password){
-            return "Current password is required"
-        }
-
-        if(current_password === password){
-            return "New password matches existing password"
-        }
-
-        const matchErr = Validator.validateMatch(password, confirm_password)
-        if(matchErr) return matchErr
-
-        const passErr = Validator.validatePassword(password)
-        if(passErr) return passErr
-
-        return null
-    }
-
     return(
         //lazy labelling for now
         <div className="profile-form-layout">
@@ -98,6 +82,25 @@ function PasswordForm({
 
 
     )
+}
+
+function validate(current_password, password, confirm_password) {
+
+    if(!current_password){
+        return "Current password is required"
+    }
+
+    if(current_password === password){
+        return "New password matches existing password"
+    }
+
+    const matchErr = Validator.validateMatch(password, confirm_password)
+    if(matchErr) return matchErr
+
+    const passErr = Validator.validatePassword(password)
+    if(passErr) return passErr
+
+    return null
 }
 
 export default PasswordForm

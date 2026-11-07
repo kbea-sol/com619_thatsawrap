@@ -1,0 +1,288 @@
+
+import { render, screen, fireEvent } from '@testing-library/react';
+import { test, expect, vi, beforeEach } from 'vitest';
+import { useState } from 'react';
+
+import Profile from './Profile';
+import { useAuthContext } from '../../api/auth/AuthContext';
+
+// MOCK AUTH CONTEXT
+
+vi.mock('../../api/auth/AuthContext', () => ({
+    useAuthContext: vi.fn(),
+}));
+
+// MOCK PROFILE FORM
+
+vi.mock('../../Components/Profile/ProfileForm/ProfileForm', () => ({
+    default: ({ user, onSuccess, onCancel, onAttempt, onError }) => (
+        <div>
+            <p>Profile Form</p>
+            <p>Editing: {user.username}</p>
+
+            <button onClick={() => onSuccess({
+                ...user,
+                username: 'updateduser',
+            })}>
+                Submit Profile
+            </button>
+
+            <button onClick={onCancel}>Cancel Profile</button>
+            <button onClick={onAttempt}>Attempt Profile</button>
+
+            <button onClick={() => onError('Profile error')}>
+                Trigger Profile Error
+            </button>
+        </div>
+    ),
+}));
+
+// MOCK PASSWORD FORM
+
+vi.mock('../../Components/Profile/PasswordForm/PasswordForm', () => ({
+    default: ({ onSuccess, onCancel, onAttempt, onError }) => (
+        <div>
+            <p>Password Form</p>
+
+            <button onClick={onSuccess}>Submit Password</button>
+            <button onClick={onCancel}>Cancel Password</button>
+            <button onClick={onAttempt}>Attempt Password</button>
+
+            <button onClick={() => onError('Password error')}>
+                Trigger Password Error
+            </button>
+        </div>
+    ),
+}));
+
+// MOCK PROFILE VIEW
+
+vi.mock('../../Components/Profile/ProfileView/ProfileView', () => ({
+    default: ({ user, onUpdateProfile, onUpdatePassword, onUpdateAvatar }) => (
+        <div>
+            <p>Profile View</p>
+            <p>{user.username}</p>
+
+            <button onClick={onUpdateProfile}>
+                Go to Profile Form
+            </button>
+
+            <button onClick={onUpdatePassword}>
+                Go to Password Form
+            </button>
+
+            <button onClick={onUpdateAvatar}>
+                Go to Avatar Form
+            </button>
+        </div>
+    ),
+}));
+
+// TEST AUTH STATE
+
+let mockUser;
+let mockLoading;
+let mockUpdateUser;
+
+// Stateful mock component for testing AuthContext updates
+function MockAuthProvider({ children }) {
+    const [user, setUser] = useState(mockUser);
+
+    mockUpdateUser = setUser;
+
+    return children(user);
+}
+
+// Shared render helper
+function renderProfile() {
+    return render(
+        <MockAuthProvider>
+            {(user) => (
+                <ProfileWithUser user={user} />
+            )}
+        </MockAuthProvider>
+    );
+}
+
+// Wrapper allowing the test provider to supply the current user
+function ProfileWithUser({ user }) {
+    useAuthContext.mockReturnValue({
+        user,
+        loading: mockLoading,
+        updateUser: mockUpdateUser,
+    });
+
+    return <Profile />;
+}
+
+// RESET BEFORE EACH TEST
+
+beforeEach(() => {
+    vi.clearAllMocks();
+
+    mockUser = {
+        username: 'testuser',
+        units: 'metric',
+        dark_mode: false,
+    };
+
+    mockLoading = false;
+});
+
+// RENDERING
+
+test('displays loading message while authentication is loading', () => {
+    mockLoading = true;
+    mockUser = null;
+
+    renderProfile();
+
+    expect(screen.getByText('Loading...')).toBeInTheDocument();
+});
+
+test('displays error message when no user is available', () => {
+    mockUser = null;
+
+    renderProfile();
+
+    expect(screen.getByText('Unable to load profile')).toBeInTheDocument();
+});
+
+test('renders profile view by default', () => {
+    renderProfile();
+
+    expect(screen.getByRole('heading', { name: 'My Profile' })).toBeInTheDocument();
+    expect(screen.getByText('Profile View')).toBeInTheDocument();
+    expect(screen.getByText('testuser')).toBeInTheDocument();
+});
+
+// NAVIGATION
+
+test('navigates to profile form', () => {
+    renderProfile();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Go to Profile Form' }));
+
+    expect(screen.getByText('Profile Form')).toBeInTheDocument();
+    expect(screen.queryByText('Profile View')).not.toBeInTheDocument();
+});
+
+test('navigates to password form', () => {
+    renderProfile();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Go to Password Form' }));
+
+    expect(screen.getByText('Password Form')).toBeInTheDocument();
+    expect(screen.queryByText('Profile View')).not.toBeInTheDocument();
+});
+
+test('navigates to avatar section', () => {
+    renderProfile();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Go to Avatar Form' }));
+
+    expect(screen.getByText('Avatar form')).toBeInTheDocument();
+});
+
+// PROFILE UPDATE
+
+test('passes current user to ProfileForm', () => {
+    renderProfile();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Go to Profile Form' }));
+
+    expect(screen.getByText('Editing: testuser')).toBeInTheDocument();
+});
+
+test('updates AuthContext and returns to profile view after successful profile update', () => {
+    renderProfile();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Go to Profile Form' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Submit Profile' }));
+
+    expect(screen.getByText('Profile View')).toBeInTheDocument();
+    expect(screen.getByText('updateduser')).toBeInTheDocument();
+});
+
+// PASSWORD UPDATE
+
+test('returns to profile view after successful password update', () => {
+    renderProfile();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Go to Password Form' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Submit Password' }));
+
+    expect(screen.getByText('Profile View')).toBeInTheDocument();
+});
+
+// CANCELLATION
+
+test('returns to profile view when profile form is cancelled', () => {
+    renderProfile();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Go to Profile Form' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel Profile' }));
+
+    expect(screen.getByText('Profile View')).toBeInTheDocument();
+});
+
+test('returns to profile view when password form is cancelled', () => {
+    renderProfile();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Go to Password Form' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel Password' }));
+
+    expect(screen.getByText('Profile View')).toBeInTheDocument();
+});
+
+// ERROR HANDLING
+
+test('displays profile errors', () => {
+    renderProfile();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Go to Profile Form' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Trigger Profile Error' }));
+
+    expect(screen.getByText('Profile error')).toBeInTheDocument();
+});
+
+test('displays password errors', () => {
+    renderProfile();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Go to Password Form' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Trigger Password Error' }));
+
+    expect(screen.getByText('Password error')).toBeInTheDocument();
+});
+
+test('clears errors when a new attempt starts', () => {
+    renderProfile();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Go to Profile Form' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Trigger Profile Error' }));
+
+    expect(screen.getByText('Profile error')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Attempt Profile' }));
+
+    expect(screen.queryByText('Profile error')).not.toBeInTheDocument();
+});
+
+test('clears errors when cancelling a form', () => {
+    renderProfile();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Go to Profile Form' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Trigger Profile Error' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel Profile' }));
+
+    expect(screen.queryByText('Profile error')).not.toBeInTheDocument();
+});

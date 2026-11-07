@@ -1,4 +1,3 @@
-import { useAuthContext } from '../../../api/auth/AuthContext'
 import { useState } from 'react'
 import './ProfileForm.css'
 import ProfileService from '../../../api/profile/ProfileService'
@@ -16,6 +15,8 @@ function ProfileForm({
     async function handleSubmit(event){
         //stop the browser taking control. Handle the form from here.
         event.preventDefault();
+
+        if(loading) return
 
         //let caller know an attempt has started
         onAttempt()
@@ -78,41 +79,6 @@ function ProfileForm({
         return patchFields;
     }
 
-    function validate(patchFields) {
-
-        // Nothing to update
-        if (Object.keys(patchFields).length === 0) {
-            return 'No changes have been made.';
-        }
-
-        // Username validation
-        if ('username' in patchFields) {
-            const username = patchFields.username
-
-            // Consider whether there is a max length
-            const err = Validator.validateUsername(username)
-            if (err) return err
-        }
-
-        // Units validation
-        if ('units' in patchFields) {
-            const units = patchFields.units
-
-            const err = Validator.validateUnits(units)
-            if (err) return err
-        }
-
-        // Theme validation
-        if ('dark_mode' in patchFields) {
-            const theme = patchFields.dark_mode
-
-            const err = Validator.validateTheme(theme)
-            if (err) return err
-        }
-
-        return null;
-    }
-
     return(
         //lazy labelling for now
         <div className="profile-form-layout">
@@ -149,6 +115,41 @@ function ProfileForm({
 
 
     )
+}
+
+function validate(patchFields) {
+
+    // Nothing to update
+    if (Object.keys(patchFields).length === 0) {
+        return 'No changes have been made.';
+    }
+
+    // Username validation
+    if ('username' in patchFields) {
+        const username = patchFields.username
+
+        // Consider whether there is a max length
+        const err = Validator.validateUsername(username)
+        if (err) return err
+    }
+
+    // Units validation
+    if ('units' in patchFields) {
+        const units = patchFields.units
+
+        const err = Validator.validateUnits(units)
+        if (err) return err
+    }
+
+    // Theme validation
+    if ('dark_mode' in patchFields) {
+        const theme = patchFields.dark_mode
+
+        const err = Validator.validateTheme(theme)
+        if (err) return err
+    }
+
+    return null;
 }
 
 export default ProfileForm

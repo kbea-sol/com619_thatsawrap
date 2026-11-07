@@ -28,6 +28,16 @@ function Profile(){
         clearError()
     }
 
+    function handlePasswordUpdated(){
+        setActiveSection('view')
+        clearError()
+    }
+
+    function handleCancel(){
+        setActiveSection('view')
+        clearError()
+    }
+
     function handleError(msg){
         setError(msg)
     }
@@ -53,7 +63,7 @@ function Profile(){
                 <ProfileForm 
                     user={user}
                     onSuccess={handleUpdatedUser}
-                    onCancel={() => setActiveSection('view')}
+                    onCancel={handleCancel}
                     onAttempt={clearError}
                     onError={handleError}
                 />
@@ -61,8 +71,8 @@ function Profile(){
             {/**Display while active section is update password */}
             {activeSection === 'password' && (
                 <PasswordForm 
-                    onSuccess={handleUpdatedUser}
-                    onCancel={() => setActiveSection('view')}
+                    onSuccess={handlePasswordUpdated}
+                    onCancel={handleCancel}
                     onAttempt={clearError}
                     onError={handleError}
                 />
