@@ -3,14 +3,16 @@ import Header from './Components/Header/Header';
 import DisplayRecipe from './Pages/DisplayRecipe/DisplayRecipe';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import GuestRoute from './Routes/GuestRoute/GuestRoute';
-import HomePage from './Pages/Home/HomePage';
+import HomePage from './Pages/HomePage/HomePage';
 import Login from './Pages/Login/Login';
 import Register from './Pages/Register/Register';
 
 function App() {
   return (
     <BrowserRouter>
-      <Header />
+      <header>
+        <Header />
+      </header>
       <main className="app-main">
         <Routes>
           <Route path="/" element={<HomePage />} />

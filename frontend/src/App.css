@@ -13,7 +13,25 @@
   }
 }
 
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+#root {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  flex-shrink: 0;
+}
+
 .app-main {
+  flex: 1;
   background-color: #f9f3e5;
   min-height: 90vh;
   display: flex;
