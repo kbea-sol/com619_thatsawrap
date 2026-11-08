@@ -1,16 +1,17 @@
 import './RecipeCard.css'
 
-function RecipeCard() {
+function RecipeCard({recipe}) {
+
     return (
         <div className='recipe-card'>
             <div className='recipe-image-container'>
-                <img className='card-image' src = "/logo192.png" alt = "image of a wrap" />
+                <img className='card-image' src = {`data:image/jpeg;base64,${recipe.image_blob}`} alt = "image of a wrap" />
             </div>
             <div className='recipe-title-row'>
-                <h1 className='recipe-title'>Wrap Recipe</h1>
+                <h1 className='recipe-title'>{recipe.title}</h1>
             </div>
             <div className='recipe-author-row'>
-                <p className='recipe-author'>Susan Helllo</p>
+                <p className='recipe-author'>{recipe.created_by_account}</p>
             </div>
         </div>
     );

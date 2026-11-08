@@ -49,3 +49,29 @@ class RecipeDao:
         # Create and return the recipe object
         recipe = Recipe(*row, comments, ingredients, steps, nb_likes)
         return recipe
+    
+    def get_all_public_recipes(self) -> list[Recipe]|None:
+        
+        # return all recipes from recipe table
+        rows = self._conn.execute(
+            """
+                SELECT *
+                FROM recipe
+                WHERE is_private = False
+            """
+        ).fetchall()
+
+        if rows is None:
+            return None
+        else:
+            returned_recipes = []
+            for row in rows:
+                recipe_id = row[0]
+                comments = self.commentDao.get_comments_for_recipe(recipe_id)
+                ingredients = self.ingredientDao.get_ingredients_for_recipe(recipe_id)
+                steps = self.stepDao.get_steps_for_recipe(recipe_id)
+                nb_likes = self.likeDao.get_nb_likes_for_recipe(recipe_id)
+                recipe = Recipe(*row, comments, ingredients, steps, nb_likes)
+                returned_recipes.append(recipe)
+        
+        return returned_recipes

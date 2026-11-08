@@ -119,11 +119,15 @@ def get_user_avatar(user_id: int): # pragma: no cover
 
 
 @app.get("/api/recipes")
-def list_recipes(privacy: str = "public", is_favourite: bool = False): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # is_favourite might not be necessary but included for now
-    # implementation yet to be done
-    pass
+def list_recipes(dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)]):
+    recipe = dao.get_all_public_recipes()
+
+    return jsonable_encoder(
+        recipe,
+        custom_encoder={
+            bytes: lambda value: base64.b64encode(value).decode("utf-8")
+        }
+    )
 
 
 @app.post("/api/recipes")

@@ -1,7 +1,21 @@
 import RecipeCard from "../../Components/RecipeCard/RecipeCard"
+import { getAllRecipes } from './HomePageService';
 import './HomePage.css'
+import { useEffect, useState } from "react";
 
 function HomePage() {
+
+    const [recipes, setRecipes] = useState([]);
+
+    useEffect(() => {
+        async function loadRecipes() {
+            const data = await getAllRecipes();
+            setRecipes(data)
+        }
+
+        loadRecipes()
+    }, []);
+
     return (
         <div className='page-container'>
             <div className='banner-image-container'>
@@ -10,56 +24,13 @@ function HomePage() {
             </div>
             <div className='recipe-card-carousel'>
                 <ul className='recipe-card-list'>
-                    <li data-accName="Recipe-1" className="recipe-card-item">
+                    {recipes.map(recipe => (
+                        <li key={recipe.recipe_id} className="recipe-card-item">
                         <div className='recipe-card-container'>
-                            <RecipeCard />
+                            <RecipeCard recipe={recipe}/>
                         </div>
                     </li>
-                    <li data-accName="Recipe-2" className="recipe-card-item">
-                        <div className='recipe-card-container'>
-                            <RecipeCard />
-                        </div>
-                    </li>
-                    <li data-accName="Recipe-3" className="recipe-card-item">
-                        <div className='recipe-card-container'>
-                            <RecipeCard />
-                        </div>
-                    </li>
-                    <li data-accName="Recipe-4" className="recipe-card-item">
-                        <div className='recipe-card-container'>
-                            <RecipeCard />
-                        </div>
-                    </li>
-                    
-                    <li data-accName="Recipe-5" className="recipe-card-item">
-                        <div className='recipe-card-container'>
-                            <RecipeCard />
-                        </div>
-                    </li>
-                    
-                    <li data-accName="Recipe-6" className="recipe-card-item">
-                        <div className='recipe-card-container'>
-                            <RecipeCard />
-                        </div>
-                    </li>
-                    
-                    <li data-accName="Recipe-7" className="recipe-card-item">
-                        <div className='recipe-card-container'>
-                            <RecipeCard />
-                        </div>
-                    </li>
-                    
-                    <li data-accName="Recipe-8" className="recipe-card-item">
-                        <div className='recipe-card-container'>
-                            <RecipeCard />
-                        </div>
-                    </li>
-                    
-                    <li data-accName="Recipe-9" className="recipe-card-item">          
-                        <div className='recipe-card-container'>
-                            <RecipeCard />
-                        </div>
-                    </li>
+                    ))}
                 </ul>
             </div>
         </div>

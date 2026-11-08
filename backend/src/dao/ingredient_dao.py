@@ -31,4 +31,4 @@ class IngredientDao:
             ingredients = [Ingredient(*row) for row in rows]
             return ingredients
         else:
-            return []  # Return an empty list if there are no comments
+            return []  # Return an empty list if there are no ingredients
