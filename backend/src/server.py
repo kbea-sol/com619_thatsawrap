@@ -227,17 +227,35 @@ def unlike_recipe(
 
 
 @app.put("/api/recipes/{recipe_id}/favourite")
-def favourite_recipe(recipe_id: int): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # implementation yet to be done
-    pass
+def favourite_recipe(
+        recipe_id: int,
+        user: Annotated[User, Depends(session_auth.get_current_user)],
+        fav_dao: Annotated[FavouriteDao, Depends(daos.get_favourite_dao)]):
+
+    result = False
+    if User is not None:
+        result = fav_dao.favourite_recipe(recipe_id, user.account_id)
+        
+    return CommonResponse(
+        success=result, 
+        message=""
+    )
 
 
 @app.delete("/api/recipes/{recipe_id}/favourite")
-def unfavourite_recipe(recipe_id: int): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # implementation yet to be done
-    pass
+def unfavourite_recipe(
+        recipe_id: int,
+        user: Annotated[User, Depends(session_auth.get_current_user)],
+        fav_dao: Annotated[FavouriteDao, Depends(daos.get_favourite_dao)]):
+
+    result = False
+    if User is not None:
+        result = fav_dao.unfavourite_recipe(recipe_id, user.account_id)
+        
+    return CommonResponse(
+        success=result, 
+        message=""
+    )
 
 
 @app.get("/api/recipes/{recipe_id}/comments")

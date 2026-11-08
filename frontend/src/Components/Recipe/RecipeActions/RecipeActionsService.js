@@ -1,9 +1,9 @@
 import { callApi } from "../../../api/api";
 
-async function likeUnlikeRecipe(recipe_id, method_str) {
-    console.log(`Like/Unliking Recipe ${recipe_id}`);
+async function interactWithRecipe(recipe_id, method_str, endpoint) {
+    console.log(`${method_str} /api/recipes/${recipe_id}/${endpoint}`);
 
-    const response = await callApi(`/api/recipes/${recipe_id}/like`, {
+    const response = await callApi(`/api/recipes/${recipe_id}/${endpoint}`, {
         method: method_str,
         headers: {
             "Content-Type": "application/json"
@@ -19,9 +19,17 @@ async function likeUnlikeRecipe(recipe_id, method_str) {
 }
 
 export async function likeRecipe(recipe_id) {
-    return likeUnlikeRecipe(recipe_id, "PUT")
+    return interactWithRecipe(recipe_id, "PUT", "like")
 }
 
 export async function unlikeRecipe(recipe_id) {
-    return likeUnlikeRecipe(recipe_id, "DELETE")
+    return interactWithRecipe(recipe_id, "DELETE", "like")
+}
+
+export async function favouriteRecipe(recipe_id) {
+    return interactWithRecipe(recipe_id, "PUT", "favourite")
+}
+
+export async function unfavouriteRecipe(recipe_id) {
+    return interactWithRecipe(recipe_id, "DELETE", "favourite")
 }

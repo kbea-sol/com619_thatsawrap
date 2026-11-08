@@ -1,5 +1,5 @@
 import './RecipeActions.css'
-import { likeRecipe, unlikeRecipe } from './RecipeActionsService'
+import { favouriteRecipe, likeRecipe, unfavouriteRecipe, unlikeRecipe } from './RecipeActionsService'
 
 function RecipeActions({ recipe_response, handleRecipeAction }) {
 
@@ -9,7 +9,7 @@ function RecipeActions({ recipe_response, handleRecipeAction }) {
                 <button>Edit</button>
             )}
 
-            <button>
+            <button onClick={() => handleRecipeAction(recipe_response.is_favourited_by_current_user ? unfavouriteRecipe : favouriteRecipe)}>
                 {recipe_response.is_favourited_by_current_user ? "Unfavourite" : "Favourite"}
             </button>
 
