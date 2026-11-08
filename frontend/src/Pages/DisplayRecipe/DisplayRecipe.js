@@ -23,7 +23,7 @@ function DisplayRecipe() {
 
       if (!user) {
           navigate("/login");
-          return;
+          return false;
       }
       
       try {
@@ -33,9 +33,11 @@ function DisplayRecipe() {
         const updatedRecipe = await getRecipe(recipe_id);
 
         setRecipe(updatedRecipe);
+        return true;
 
       } catch (error) {
           console.error("Failed to update recipe:", error);
+          return false;
       }
   }
 
@@ -51,7 +53,7 @@ function DisplayRecipe() {
       </section>
 
       <section className="CommentsSection">
-        <CommentsSection comments={recipe_response.recipe.comments} handleRecipeAction={handleRecipeAction} />
+        <CommentsSection user={user} comments={recipe_response.recipe.comments} handleRecipeAction={handleRecipeAction} />
       </section>
     </main>
   );

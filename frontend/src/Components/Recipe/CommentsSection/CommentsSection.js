@@ -3,7 +3,7 @@ import Comment from '../Comment/Comment';
 import { useState } from 'react';
 import { addComment } from './CommentSectionService';
 
-function CommentsSection({ comments, handleRecipeAction }) {
+function CommentsSection({ user, comments, handleRecipeAction }) {
   const [commentText, setCommentText] = useState("");
 
   return (
@@ -17,7 +17,7 @@ function CommentsSection({ comments, handleRecipeAction }) {
           <ul>
             {comments.map((comment) => (
               <li key={comment.comment_id}>
-                <Comment commenter={comment.account_username} text={comment.comment_text} />
+                <Comment user={user} commenter={comment.account_username} text={comment.comment_text} />
               </li>
             ))}
           </ul>
@@ -34,12 +34,15 @@ function CommentsSection({ comments, handleRecipeAction }) {
           value={commentText}
           onChange={(event) => setCommentText(event.target.value)} 
         />
-
+        
         <button 
           className="SubmitComment"
-          onClick={() => {
-              handleRecipeAction(addComment, commentText);
-              setCommentText("");
+          onClick={async () => {
+            const success = await handleRecipeAction(addComment, commentText);
+
+            if (success) {
+                setCommentText("");
+            }
           }}
           disabled={!commentText.trim()}
         >

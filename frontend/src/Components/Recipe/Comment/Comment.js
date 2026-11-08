@@ -1,6 +1,6 @@
 import './Comment.css';
 
-function Comment({ commenter, text }) {
+function Comment({ user, commenter, text }) {
   return (
     <section className="Comment">
       <div className="CommenterName">
@@ -11,10 +11,12 @@ function Comment({ commenter, text }) {
         <div className="CommentText">
           <p>{text}</p>
         </div>
-        <div className="CommentButtons">
-          <button>Edit</button>
-          <button>Delete</button>
-        </div>
+        { user && user.username == commenter && (
+          <div className="CommentButtons">
+            <button>Edit</button>
+            <button>Delete</button>
+          </div>
+        )}
       </div>
     </section>
   );
