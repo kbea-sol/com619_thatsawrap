@@ -1,6 +1,6 @@
 import { callApi } from "../../../api/api";
 
-async function interactWithRecipe(recipe_id, method_str, endpoint) {
+export async function interactWithRecipe(recipe_id, method_str, endpoint, requestBody=null) {
     console.log(`${method_str} /api/recipes/${recipe_id}/${endpoint}`);
 
     const response = await callApi(`/api/recipes/${recipe_id}/${endpoint}`, {
@@ -8,7 +8,10 @@ async function interactWithRecipe(recipe_id, method_str, endpoint) {
         headers: {
             "Content-Type": "application/json"
         },
-        credentials: "include"
+        credentials: "include",
+        ...(requestBody && {
+            body: JSON.stringify(requestBody)
+        })
     });
 
     if (!response.success) {

@@ -21,7 +21,8 @@ class CommentDao:
             FROM comment c
             JOIN account a
                 ON c.account_id = a.account_id
-            WHERE c.recipe_id = %s;
+            WHERE c.recipe_id = %s
+            ORDER BY c.created_at DESC;
             """,
             (recipe_id,),
         ).fetchall()

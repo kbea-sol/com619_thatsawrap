@@ -9,7 +9,9 @@ from fastapi.security import OAuth2PasswordRequestForm
 from fastapi.encoders import jsonable_encoder
 from typing import Annotated
 
+from src.dao.comment_dao import CommentDao
 from src.dao.recipe_dao import RecipeDao
+from src.models.requests.CommentRequest import CommentRequest
 from src.models.responses.common_response import CommonResponse
 from src.models.responses.recipe_response import RecipeResponse
 from src.dao.like_dao import LikeDao
@@ -266,10 +268,23 @@ def list_comments(recipe_id: int): # pragma: no cover
 
 
 @app.post("/api/recipes/{recipe_id}/comments")
-def add_comment(recipe_id: int): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # implementation yet to be done
-    pass
+def add_comment(
+    recipe_id: int,
+    comment: CommentRequest,
+    user: Annotated[User, Depends(session_auth.get_current_user)],
+    comment_dao: Annotated[CommentDao, Depends(daos.get_comment_dao)]
+) -> CommonResponse:
+
+    result = comment_dao.add_comment(
+        recipe_id,
+        user.account_id,
+        comment.comment_text
+    )
+
+    return CommonResponse(
+        success=result,
+        message=""
+    )
 
 
 @app.put("/api/comments/{comment_id}")

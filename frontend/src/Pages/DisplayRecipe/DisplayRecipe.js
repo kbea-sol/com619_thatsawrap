@@ -19,7 +19,7 @@ function DisplayRecipe() {
       .catch((error) => console.error(error));
   }, [recipe_id]);
 
-  async function handleRecipeAction(actionFunction) {
+  async function handleRecipeAction(actionFunction, commentText=null) {
 
       if (!user) {
           navigate("/login");
@@ -28,7 +28,7 @@ function DisplayRecipe() {
       
       try {
         
-        await actionFunction(recipe_response.recipe.recipe_id);
+        await actionFunction(recipe_response.recipe.recipe_id, commentText);
 
         const updatedRecipe = await getRecipe(recipe_id);
 
@@ -51,7 +51,7 @@ function DisplayRecipe() {
       </section>
 
       <section className="CommentsSection">
-        <CommentsSection comments={recipe_response.recipe.comments} />
+        <CommentsSection comments={recipe_response.recipe.comments} handleRecipeAction={handleRecipeAction} />
       </section>
     </main>
   );
