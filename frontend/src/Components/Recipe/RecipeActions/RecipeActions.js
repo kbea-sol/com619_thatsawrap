@@ -1,20 +1,20 @@
 import './RecipeActions.css'
-import { likeRecipe } from './RecipeActionsService'
+import { likeRecipe, unlikeRecipe } from './RecipeActionsService'
 
-function RecipeActions({ nb_likes, liked_by_user, favourited_by_user, owned_by_user }) {
+function RecipeActions({ recipe_response, handleRecipeAction }) {
 
     return (
         <div className="RecipeActions">
-            {owned_by_user && (
+            {recipe_response.is_owned_by_current_user && (
                 <button>Edit</button>
             )}
 
             <button>
-                {favourited_by_user ? "Unfavourite" : "Favourite"}
+                {recipe_response.is_favourited_by_current_user ? "Unfavourite" : "Favourite"}
             </button>
 
-            <button onClick={likeRecipe}>
-                {liked_by_user ? "Unlike" : "Like"} ({nb_likes})
+            <button onClick={() => handleRecipeAction(recipe_response.is_liked_by_current_user ? unlikeRecipe : likeRecipe)}>
+                {recipe_response.is_liked_by_current_user ? "Unlike" : "Like"} ({recipe_response.recipe.nb_likes})
             </button>
         </div>
     )

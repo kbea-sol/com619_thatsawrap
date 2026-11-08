@@ -4,17 +4,40 @@ import RecipeImage from '../../Components/Recipe/RecipeImage/RecipeImage';
 import CommentsSection from '../../Components/Recipe/CommentsSection/CommentsSection';
 import { getRecipe } from './DisplayRecipeService';
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
+import { useAuthContext } from '../../api/auth/AuthContext';
 
 function DisplayRecipe() {
   const { recipe_id } = useParams();
   const [recipe_response, setRecipe] = useState(null);
+  const navigate = useNavigate();
+  const { user } = useAuthContext();
 
   useEffect(() => {
     getRecipe(recipe_id)
       .then((data) => setRecipe(data))
       .catch((error) => console.error(error));
   }, [recipe_id]);
+
+  async function handleRecipeAction(actionFunction) {
+
+      if (!user) {
+          navigate("/login");
+          return;
+      }
+      
+      try {
+        
+        await actionFunction(recipe_response.recipe.recipe_id);
+
+        const updatedRecipe = await getRecipe(recipe_id);
+
+        setRecipe(updatedRecipe);
+
+      } catch (error) {
+          console.error("Failed to update recipe:", error);
+      }
+  }
 
   if (recipe_response == null) {
     return <p>Loading recipe...</p>;
@@ -24,7 +47,7 @@ function DisplayRecipe() {
     <main className="RecipePage">
       <section className="RecipeContent">
         <RecipeImage imageBlob={recipe_response.recipe.image_blob} title={recipe_response.recipe.title} />
-        <RecipeDetails recipe_response={recipe_response} />
+        <RecipeDetails recipe_response={recipe_response} handleRecipeAction={handleRecipeAction} />
       </section>
 
       <section className="CommentsSection">

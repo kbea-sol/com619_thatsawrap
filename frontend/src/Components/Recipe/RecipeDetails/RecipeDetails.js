@@ -1,7 +1,7 @@
 import './RecipeDetails.css';
 import RecipeActions from '../RecipeActions/RecipeActions'
 
-function RecipeDetails({ recipe_response }) {
+function RecipeDetails({ recipe_response, handleRecipeAction }) {
 
   return (
     <div className="RecipeDetails">
@@ -12,10 +12,8 @@ function RecipeDetails({ recipe_response }) {
 
       {/* The buttons used to like, save and edit the recipe */}
       <RecipeActions 
-        nb_likes={recipe_response.recipe.nb_likes} 
-        liked_by_user={recipe_response.is_liked_by_current_user}
-        favourited_by_user={recipe_response.is_favourited_by_current_user}  
-        owned_by_user={recipe_response.is_owned_by_current_user}
+        recipe_response={recipe_response}
+        handleRecipeAction={handleRecipeAction}
       />
 
       {/* Ingredients */}

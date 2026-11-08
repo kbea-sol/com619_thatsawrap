@@ -10,6 +10,7 @@ from fastapi.encoders import jsonable_encoder
 from typing import Annotated
 
 from src.dao.recipe_dao import RecipeDao
+from src.models.responses.common_response import CommonResponse
 from src.models.responses.recipe_response import RecipeResponse
 from src.dao.like_dao import LikeDao
 from src.dao.favourite_dao import FavouriteDao
@@ -196,20 +197,33 @@ def like_recipe(
         recipe_id: int,
         user: Annotated[User, Depends(session_auth.get_current_user)],
         like_dao: Annotated[LikeDao, Depends(daos.get_like_dao)]
-    ) -> bool:
+    ) -> CommonResponse:
 
     result = False
     if User is not None:
         result = like_dao.like_recipe(recipe_id, user.account_id)
         
-    return result
+    return CommonResponse(
+        success=result, 
+        message=""
+    )
 
 
 @app.delete("/api/recipes/{recipe_id}/like")
-def unlike_recipe(recipe_id: int): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # implementation yet to be done
-    pass
+def unlike_recipe(
+        recipe_id: int,
+        user: Annotated[User, Depends(session_auth.get_current_user)],
+        like_dao: Annotated[LikeDao, Depends(daos.get_like_dao)]
+    ) -> CommonResponse:
+
+    result = False
+    if User is not None:
+        result = like_dao.unlike_recipe(recipe_id, user.account_id)
+        
+    return CommonResponse(
+        success=result, 
+        message=""
+    )
 
 
 @app.put("/api/recipes/{recipe_id}/favourite")
