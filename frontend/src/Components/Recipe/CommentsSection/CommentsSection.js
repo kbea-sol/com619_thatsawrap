@@ -17,7 +17,7 @@ function CommentsSection({ user, comments, handleRecipeAction }) {
           <ul>
             {comments.map((comment) => (
               <li key={comment.comment_id}>
-                <Comment user={user} commenter={comment.account_username} text={comment.comment_text} />
+                <Comment id={comment.comment_id} user={user} commenter={comment.account_username} text={comment.comment_text} handleRecipeAction={handleRecipeAction} />
               </li>
             ))}
           </ul>
@@ -38,7 +38,7 @@ function CommentsSection({ user, comments, handleRecipeAction }) {
         <button 
           className="SubmitComment"
           onClick={async () => {
-            const success = await handleRecipeAction(addComment, commentText);
+            const success = await handleRecipeAction(addComment, undefined, commentText);
 
             if (success) {
                 setCommentText("");

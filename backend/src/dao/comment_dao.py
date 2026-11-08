@@ -58,8 +58,9 @@ class CommentDao:
             DELETE FROM comment 
             WHERE comment_id = %s;
             """,
-            comment_id
+            (comment_id,)
         )
+        self._conn.commit()
 
         return cursor.rowcount > 0
 
@@ -74,5 +75,6 @@ class CommentDao:
             """,
             (new_text, comment_id)
         )
+        self._conn.commit()
 
         return cursor.rowcount > 0

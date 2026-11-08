@@ -1,0 +1,29 @@
+import { callApi } from "../../../api/api";
+
+export async function interactWithComment(comment_id, method_str, requestBody=null) {
+    console.log(`${method_str} /api/comments/${comment_id}`);
+
+    const response = await callApi(`/api/comments/${comment_id}`, {
+        method: method_str,
+        headers: {
+            "Content-Type": "application/json"
+        },
+        credentials: "include",
+        ...(requestBody && {
+            body: JSON.stringify(requestBody)
+        })
+    });
+
+    if (!response.success) {
+        throw new Error("Failed to like recipe: ", response);
+    }
+
+    return await response;
+}
+
+export async function deleteComment(comment_id) {
+    return await interactWithComment(
+        comment_id,
+        "DELETE"
+    )
+}

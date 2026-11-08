@@ -292,13 +292,16 @@ def edit_comment(comment_id: int): # pragma: no cover
     # TODO Exclusion to be remove once implementation is done
     # implementation yet to be done
     pass
+    
 
 
 @app.delete("/api/comments/{comment_id}")
-def delete_comment(comment_id: int): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # implementation yet to be done
-    pass
+def delete_comment(
+        comment_id: int,
+        comment_dao: Annotated[CommentDao, Depends(daos.get_comment_dao)]
+    ) -> CommonResponse: 
+    result = comment_dao.delete_comment(comment_id)
+    return CommonResponse(success=result, message="")
 
 
 def main(argv=sys.argv[1:]): # pragma: no cover 

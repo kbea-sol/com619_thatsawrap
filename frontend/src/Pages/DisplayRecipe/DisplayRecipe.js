@@ -19,7 +19,7 @@ function DisplayRecipe() {
       .catch((error) => console.error(error));
   }, [recipe_id]);
 
-  async function handleRecipeAction(actionFunction, commentText=null) {
+  async function handleRecipeAction(actionFunction, id=recipe_response.recipe.recipe_id, ...args) {
 
       if (!user) {
           navigate("/login");
@@ -28,7 +28,7 @@ function DisplayRecipe() {
       
       try {
         
-        await actionFunction(recipe_response.recipe.recipe_id, commentText);
+        await actionFunction(id, ...args);
 
         const updatedRecipe = await getRecipe(recipe_id);
 

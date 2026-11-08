@@ -1,6 +1,7 @@
 import './Comment.css';
+import { deleteComment } from './CommentService';
 
-function Comment({ user, commenter, text }) {
+function Comment({ id, user, commenter, text, handleRecipeAction }) {
   return (
     <section className="Comment">
       <div className="CommenterName">
@@ -13,8 +14,12 @@ function Comment({ user, commenter, text }) {
         </div>
         { user && user.username == commenter && (
           <div className="CommentButtons">
-            <button>Edit</button>
-            <button>Delete</button>
+            <button>
+              Edit
+            </button>
+            <button onClick = {() => handleRecipeAction(deleteComment, id)}>
+              Delete
+            </button>
           </div>
         )}
       </div>
