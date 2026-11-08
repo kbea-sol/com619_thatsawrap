@@ -1,61 +1,166 @@
+from datetime import datetime
+
+import pytest
+
 from src.dao.comment_dao import CommentDao
 from src.models.comment import Comment
 from tests.fakes.fake_database import FakeDatabase
-from datetime import datetime
+
 
 def test_get_comments_for_recipe_successful():
-    # Define expectations
-    recipe_id = 13
-    expected_comments = [
-        {
-            "comment_id" : 5,
-            "recipe_id" : recipe_id,
-            "account_username" : "aidanwilliams67",
-            "comment_text" : "Super Cool Wrap",
-            "created_at" : datetime(2026, 10, 31, 13, 30, 0)
-        },
-        {
-            "comment_id" : 63,
-            "recipe_id" : recipe_id,
-            "account_username" : "nickrodriguez35",
-            "comment_text" : "WrapGod!",
-            "created_at" : datetime(2024, 10, 31, 13, 30, 0)
-        },
-    ]
-    comment_tuples = [tuple(comment.values()) for comment in expected_comments]
+    recipe_id = 42
+    created_at = datetime(2026, 11, 8, 12, 0, 0)
 
-    # Create the stubs
+    rows = [
+        (1, recipe_id, "Aidan", "Absolutely delicious!", created_at),
+        (2, recipe_id, "Kathryn", "Great recipe!", created_at)
+    ]
+
     db = FakeDatabase()
-    db.mock_fetchall(comment_tuples)
+    db.mock_fetchall(rows)
 
     dao = CommentDao(db.get_connection())
+    result = dao.get_comments_for_recipe(recipe_id)
 
-    # Execute the method under test
-    actual_comments = dao.get_comments_for_recipe(recipe_id)
+    db.connection.execute.assert_called_once_with(
+        """
+            SELECT 
+                c.comment_id,
+                c.recipe_id,
+                a.username AS account_username,
+                c.comment_text,
+                c.created_at
+            FROM comment c
+            JOIN account a
+                ON c.account_id = a.account_id
+            WHERE c.recipe_id = %s
+            ORDER BY c.created_at DESC;
+            """,
+        (recipe_id,)
+    )
+    db._cursor.fetchall.assert_called_once_with()
 
-    # Check the results
-    db._cursor.fetchall.assert_called_once()
-    index = 0
-    for comment in actual_comments:
-        assert comment == Comment(**expected_comments[index])
-        index += 1
+    assert result == [
+        Comment(1, recipe_id, "Aidan", "Absolutely delicious!", created_at),
+        Comment(2, recipe_id, "Kathryn", "Great recipe!", created_at)
+    ]
 
 
 def test_get_comments_for_recipe_with_none():
-    # Define expectations
-    recipe_id=99999
-    expected_comments = []
+    recipe_id = 42
 
-
-    # Create the stubs
     db = FakeDatabase()
     db.mock_fetchall(None)
 
     dao = CommentDao(db.get_connection())
+    result = dao.get_comments_for_recipe(recipe_id)
 
-    # Execute the method under test
-    actual_comments = dao.get_comments_for_recipe(recipe_id)
+    db.connection.execute.assert_called_once_with(
+        """
+            SELECT 
+                c.comment_id,
+                c.recipe_id,
+                a.username AS account_username,
+                c.comment_text,
+                c.created_at
+            FROM comment c
+            JOIN account a
+                ON c.account_id = a.account_id
+            WHERE c.recipe_id = %s
+            ORDER BY c.created_at DESC;
+            """,
+        (recipe_id,)
+    )
+    db._cursor.fetchall.assert_called_once_with()
 
-    # Check the results
-    db._cursor.fetchall.assert_called_once()
-    assert actual_comments == expected_comments
+    assert result == []
+
+
+@pytest.mark.parametrize(
+    "rowcount, expected_result",
+    [
+        (1, True),
+        (0, False)
+    ]
+)
+def test_add_comment(rowcount, expected_result):
+    recipe_id = 42
+    account_id = 10
+    comment_text = "This wrap is absolutely delicious!"
+
+    db = FakeDatabase()
+    db.mock_rowcount(rowcount)
+
+    dao = CommentDao(db.get_connection())
+    result = dao.add_comment(recipe_id, account_id, comment_text)
+
+    db.connection.execute.assert_called_once_with(
+        """
+            INSERT INTO comment 
+                (recipe_id, account_id, comment_text, created_at)
+            VALUES
+                (%s, %s, %s, NOW());
+            """,
+        (recipe_id, account_id, comment_text)
+    )
+    db.connection.commit.assert_called_once_with()
+
+    assert result is expected_result
+
+
+@pytest.mark.parametrize(
+    "rowcount, expected_result",
+    [
+        (1, True),
+        (0, False)
+    ]
+)
+def test_delete_comment(rowcount, expected_result):
+    comment_id = 42
+
+    db = FakeDatabase()
+    db.mock_rowcount(rowcount)
+
+    dao = CommentDao(db.get_connection())
+    result = dao.delete_comment(comment_id)
+
+    db.connection.execute.assert_called_once_with(
+        """
+            DELETE FROM comment 
+            WHERE comment_id = %s;
+            """,
+        (comment_id,)
+    )
+    db.connection.commit.assert_called_once_with()
+
+    assert result is expected_result
+
+
+@pytest.mark.parametrize(
+    "rowcount, expected_result",
+    [
+        (1, True),
+        (0, False)
+    ]
+)
+def test_edit_comment(rowcount, expected_result):
+    comment_id = 42
+    new_text = "This wrap is even better than I remembered!"
+
+    db = FakeDatabase()
+    db.mock_rowcount(rowcount)
+
+    dao = CommentDao(db.get_connection())
+    result = dao.edit_comment(comment_id, new_text)
+
+    db.connection.execute.assert_called_once_with(
+        """
+            UPDATE comment
+            SET comment_text = %s
+            WHERE comment_id = %s;
+            """,
+        (new_text, comment_id)
+    )
+    db.connection.commit.assert_called_once_with()
+
+    assert result is expected_result

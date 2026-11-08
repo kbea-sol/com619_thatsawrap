@@ -1,16 +1,19 @@
 import base64
 from datetime import datetime
 from dataclasses import asdict
+
+import pytest
 from fastapi.testclient import TestClient
 
 from src.dao import daos
 from src.controller.login_controller import LoginController
 from src.dao.recipe_dao import RecipeDao
 from src.models.recipe import Recipe
+from src.models.responses.recipe_response import RecipeResponse
 from src.models.comment import Comment
 from src.models.ingredient import Ingredient
 from src.models.step import Step
-from src.models.user import User 
+from src.models.user import User
 from src.dao.user_dao import UserDao
 from http import HTTPStatus
 from src.auth.session_auth import SessionAuth, oauth2_scheme as oauth2_scheme
@@ -183,84 +186,133 @@ def test_register(user_dict):
     finally:
         server.app.dependency_overrides.clear()
 
-def test_get_recipe_successful():
-    # Define the test recipe
-    recipe_id = 0
-    test_recipe = Recipe(
-        recipe_id=recipe_id,
-        created_by_account=3,
-        title="miniWraps",
-        image_blob=None,
-        is_private = False,
-        comments=[Comment(
-            comment_id=2,
+@pytest.mark.parametrize("user_account_bool", [True, False])
+def test_get_recipe_successful(user_account_bool):
+
+    try:
+        # Define the test recipe
+        recipe_id = 0
+        account_id = 3
+        test_recipe = Recipe(
             recipe_id=recipe_id,
-            account_username="alisha",
-            comment_text="VeryMiniIndeed",
-            created_at=datetime.now()
-        )],
-        ingredients=[Ingredient(
-            ingredient_id=10,
-            ingredient_name="Ketchup",
-            quantity=1,
-            sort_order=5,
-            measurement_id=1
-        )],
-        steps=[Step(
-            step_number=1,
-            instruction="Put Ketchup On It"
-        ),
-            Step(
-                step_number=2,
-                instruction="Eat It"
+            created_by_account=account_id,
+            title="miniWraps",
+            image_blob=None,
+            is_private = False,
+            comments=[Comment(
+                comment_id=2,
+                recipe_id=recipe_id,
+                account_username="alisha",
+                comment_text="VeryMiniIndeed",
+                created_at=datetime.now()
+            )],
+            ingredients=[Ingredient(
+                ingredient_id=10,
+                ingredient_name="Ketchup",
+                quantity=1,
+                sort_order=5,
+                measurement_id=1
+            )],
+            steps=[Step(
+                step_number=1,
+                instruction="Put Ketchup On It"
+            ),
+                Step(
+                    step_number=2,
+                    instruction="Eat It"
+                )
+            ],
+            nb_likes=9999999
+        )
+
+        test_recipe_response = RecipeResponse(
+            recipe=test_recipe,
+            is_liked_by_current_user = user_account_bool,
+            is_favourited_by_current_user = user_account_bool,
+            is_owned_by_current_user = user_account_bool
+
+        )
+
+        # Create the expected json
+        expected_json = asdict(test_recipe_response)
+        expected_json["recipe"]["comments"] = [
+            {
+                **comment,
+                "created_at" : comment["created_at"].isoformat()
+            }
+            for comment in expected_json["recipe"]["comments"]
+        ]
+
+        # Create the client
+        client = TestClient(server.app)
+
+        # Create a MagicMock for the DAOs
+        mock_dao = MagicMock()
+
+        # Mock the DAO methods as they all have dedicated unit tests
+        mock_dao.get_recipe_by_id.return_value = test_recipe
+        mock_dao.is_recipe_liked_by_user.return_value = user_account_bool
+        mock_dao.is_recipe_favourited_by_user.return_value = user_account_bool
+
+        # overide the DAOs in server.get_recipe with the mockdao
+        server.app.dependency_overrides[daos.get_recipe_dao] = lambda: mock_dao
+        server.app.dependency_overrides[daos.get_like_dao] = lambda: mock_dao
+        server.app.dependency_overrides[daos.get_favourite_dao] = lambda: mock_dao
+
+        # Patch the user depending on user_account_bool
+        user = None
+        if user_account_bool:
+            user = User(
+                account_id = account_id,
+                username = "Aids Willy",
+                password_hash = "",
+                pfp_blob = None,
+                created_at = datetime.now(),
+                dark_mode = False,
+                units = "Imperial"
             )
-        ],
-        nb_likes=9999999
-    )
+        server.app.dependency_overrides[session_auth.get_current_user_or_guest] = lambda: user
 
-    # Create the expected json
-    expected_json = asdict(test_recipe)
-    expected_json["comments"] = [
-        {
-            **comment,
-            "created_at" : comment["created_at"].isoformat()
-        }
-        for comment in expected_json["comments"]
-    ]
+        # Check the response is OK
+        response = client.get(f"/api/recipes/{recipe_id}")
 
-    # Create the client
-    client = TestClient(server.app)
+        # Check the result of the API call
+        assert response.status_code == 200
+        assert response.json() == expected_json
 
-    # Mock the method get_recipe_by_id (it is already tested in test_get_recipe_by_id)
-    mock_recipe_dao = MagicMock()
-    mock_recipe_dao.get_recipe_by_id.return_value = test_recipe
-    server.app.dependency_overrides[daos.get_recipe_dao] = lambda: mock_recipe_dao
+        # Check the mocks are called the correct number of times
+        mock_dao.get_recipe_by_id.assert_called_once()
+        mock_dao.is_recipe_liked_by_user.assert_called_once()
+        mock_dao.is_recipe_favourited_by_user.assert_called_once()
 
-
-    # Check the response is OK
-    response = client.get(f"/api/recipes/{recipe_id}")
-
-    assert response.status_code == 200
-    assert response.json() == expected_json
-    mock_recipe_dao.get_recipe_by_id.assert_called_once()
-    server.app.dependency_overrides.pop(daos.get_recipe_dao, None)
+    finally:
+        # Pop the patches
+        server.app.dependency_overrides.pop(daos.get_recipe_dao, None)
+        server.app.dependency_overrides.pop(daos.get_like_dao, None)
+        server.app.dependency_overrides.pop(daos.get_favourite_dao, None)
+        server.app.dependency_overrides.pop(session_auth.get_current_user_or_guest, None)
 
 
 def test_get_recipe_none_found():
-    recipe_id = 99
+    try:
+        recipe_id = 99
 
-    # Create the mock to return None
-    db = FakeDatabase()
-    db.mock_fetchone([None, (0,)], True)
-    db.mock_fetchall(None, False)
-    mock_recipe_dao = RecipeDao(db.get_connection())
-    server.app.dependency_overrides[daos.get_recipe_dao] = lambda: mock_recipe_dao
+        # Create the mock to return None
+        db = FakeDatabase()
+        db.mock_fetchone([None, (0,)], True)
+        db.mock_fetchall(None, False)
+        mock_recipe_dao = RecipeDao(db.get_connection())
+        server.app.dependency_overrides[daos.get_recipe_dao] = lambda: mock_recipe_dao
 
-    # Create the client
-    client = TestClient(server.app)
+        # Create the client
+        client = TestClient(server.app)
 
-    # Check the response is as expected
-    response = client.get(f"/api/recipes/{recipe_id}")
+        # Check the response is as expected
+        response = client.get(f"/api/recipes/{recipe_id}")
 
-    assert response.status_code == 404
+        assert response.status_code == 404
+    finally:
+        server.app.dependency_overrides.pop(daos.get_recipe_dao, None)
+
+    
 
