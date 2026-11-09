@@ -27,3 +27,11 @@ export async function deleteComment(comment_id) {
         "DELETE"
     )
 }
+
+export async function editComment(comment_id, comment_text) {
+    return await interactWithComment(
+        comment_id,
+        "PUT",
+        { comment_text: comment_text }
+    )
+}

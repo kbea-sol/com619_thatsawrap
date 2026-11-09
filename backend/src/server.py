@@ -280,10 +280,14 @@ def add_comment(
 
 
 @app.put("/api/comments/{comment_id}")
-def edit_comment(comment_id: int): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # implementation yet to be done
-    pass
+def edit_comment(
+    comment_id: int,
+    comment: CommentRequest,
+    comment_dao: Annotated[CommentDao, Depends(daos.get_comment_dao)]#
+) -> CommonResponse:
+    
+    result = comment_dao.edit_comment(comment_id, comment.comment_text)
+    return CommonResponse(success=result, message="")
     
 
 

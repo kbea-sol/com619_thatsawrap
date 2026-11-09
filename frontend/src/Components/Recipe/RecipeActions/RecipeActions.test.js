@@ -19,7 +19,7 @@ const mockRecipeResponse = {
 };
 
 describe('RecipeActions', () => {
-  it('displays the Edit button when the current user owns the recipe', () => {
+  it('displays the Edit and Delete buttons when the current user owns the recipe', () => {
     render(
       <RecipeActions
         recipe_response={{
@@ -31,6 +31,7 @@ describe('RecipeActions', () => {
     );
 
     expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Delete' })).toBeInTheDocument();
   });
 
   it('does not display the Edit button when the current user does not own the recipe', () => {

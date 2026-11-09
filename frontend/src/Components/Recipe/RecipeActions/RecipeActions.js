@@ -6,7 +6,10 @@ function RecipeActions({ recipe_response, handleRecipeAction }) {
     return (
         <div className="RecipeActions">
             {recipe_response.is_owned_by_current_user && (
-                <button>Edit</button>
+                <>
+                    <button>Edit</button>
+                    <button>Delete</button>
+                </>
             )}
 
             <button onClick={() => handleRecipeAction(recipe_response.is_favourited_by_current_user ? unfavouriteRecipe : favouriteRecipe)}>
