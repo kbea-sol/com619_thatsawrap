@@ -201,9 +201,7 @@ def like_recipe(
         like_dao: Annotated[LikeDao, Depends(daos.get_like_dao)]
     ) -> CommonResponse:
 
-    result = False
-    if User is not None:
-        result = like_dao.like_recipe(recipe_id, user.account_id)
+    result = like_dao.like_recipe(recipe_id, user.account_id)
         
     return CommonResponse(
         success=result, 
@@ -218,9 +216,7 @@ def unlike_recipe(
         like_dao: Annotated[LikeDao, Depends(daos.get_like_dao)]
     ) -> CommonResponse:
 
-    result = False
-    if User is not None:
-        result = like_dao.unlike_recipe(recipe_id, user.account_id)
+    result = like_dao.unlike_recipe(recipe_id, user.account_id)
         
     return CommonResponse(
         success=result, 
@@ -234,9 +230,7 @@ def favourite_recipe(
         user: Annotated[User, Depends(session_auth.get_current_user)],
         fav_dao: Annotated[FavouriteDao, Depends(daos.get_favourite_dao)]):
 
-    result = False
-    if User is not None:
-        result = fav_dao.favourite_recipe(recipe_id, user.account_id)
+    result = fav_dao.favourite_recipe(recipe_id, user.account_id)
         
     return CommonResponse(
         success=result, 
@@ -250,9 +244,7 @@ def unfavourite_recipe(
         user: Annotated[User, Depends(session_auth.get_current_user)],
         fav_dao: Annotated[FavouriteDao, Depends(daos.get_favourite_dao)]):
 
-    result = False
-    if User is not None:
-        result = fav_dao.unfavourite_recipe(recipe_id, user.account_id)
+    result = fav_dao.unfavourite_recipe(recipe_id, user.account_id)
         
     return CommonResponse(
         success=result, 
@@ -300,6 +292,7 @@ def delete_comment(
         comment_id: int,
         comment_dao: Annotated[CommentDao, Depends(daos.get_comment_dao)]
     ) -> CommonResponse: 
+    
     result = comment_dao.delete_comment(comment_id)
     return CommonResponse(success=result, message="")
 

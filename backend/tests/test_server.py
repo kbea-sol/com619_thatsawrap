@@ -314,5 +314,223 @@ def test_get_recipe_none_found():
     finally:
         server.app.dependency_overrides.pop(daos.get_recipe_dao, None)
 
-    
+@pytest.mark.parametrize("dao_result", [True, False])
+def test_like_recipe(dao_result):
+    try:
+        recipe_id = 5
+        account_id = 10
 
+        user = User(
+            account_id=account_id,
+            username="TestUser",
+            password_hash="",
+            pfp_blob=None,
+            created_at=datetime.now(),
+            dark_mode=False,
+            units="Imperial"
+        )
+
+        mock_dao = MagicMock()
+        mock_dao.like_recipe.return_value = dao_result
+
+        server.app.dependency_overrides[daos.get_like_dao] = lambda: mock_dao
+        server.app.dependency_overrides[session_auth.get_current_user] = lambda: user
+
+        client = TestClient(server.app)
+        response = client.put(f"/api/recipes/{recipe_id}/like")
+
+        mock_dao.like_recipe.assert_called_once_with(recipe_id, account_id)
+
+        assert response.status_code == 200
+        assert response.json() == {
+            "success": dao_result,
+            "message": ""
+        }
+
+    finally:
+        server.app.dependency_overrides.pop(daos.get_like_dao, None)
+        server.app.dependency_overrides.pop(session_auth.get_current_user, None)
+
+
+@pytest.mark.parametrize("dao_result", [True, False])
+def test_unlike_recipe(dao_result):
+    try:
+        recipe_id = 5
+        account_id = 10
+
+        user = User(
+            account_id=account_id,
+            username="TestUser",
+            password_hash="",
+            pfp_blob=None,
+            created_at=datetime.now(),
+            dark_mode=False,
+            units="Imperial"
+        )
+
+        mock_dao = MagicMock()
+        mock_dao.unlike_recipe.return_value = dao_result
+
+        server.app.dependency_overrides[daos.get_like_dao] = lambda: mock_dao
+        server.app.dependency_overrides[session_auth.get_current_user] = lambda: user
+
+        client = TestClient(server.app)
+        response = client.delete(f"/api/recipes/{recipe_id}/like")
+
+        mock_dao.unlike_recipe.assert_called_once_with(recipe_id, account_id)
+
+        assert response.status_code == 200
+        assert response.json() == {
+            "success": dao_result,
+            "message": ""
+        }
+
+    finally:
+        server.app.dependency_overrides.pop(daos.get_like_dao, None)
+        server.app.dependency_overrides.pop(session_auth.get_current_user, None)
+
+
+@pytest.mark.parametrize("dao_result", [True, False])
+def test_favourite_recipe(dao_result):
+    try:
+        recipe_id = 5
+        account_id = 10
+
+        user = User(
+            account_id=account_id,
+            username="TestUser",
+            password_hash="",
+            pfp_blob=None,
+            created_at=datetime.now(),
+            dark_mode=False,
+            units="Imperial"
+        )
+
+        mock_dao = MagicMock()
+        mock_dao.favourite_recipe.return_value = dao_result
+
+        server.app.dependency_overrides[daos.get_favourite_dao] = lambda: mock_dao
+        server.app.dependency_overrides[session_auth.get_current_user] = lambda: user
+
+        client = TestClient(server.app)
+        response = client.put(f"/api/recipes/{recipe_id}/favourite")
+
+        mock_dao.favourite_recipe.assert_called_once_with(recipe_id, account_id)
+
+        assert response.status_code == 200
+        assert response.json() == {
+            "success": dao_result,
+            "message": ""
+        }
+
+    finally:
+        server.app.dependency_overrides.pop(daos.get_favourite_dao, None)
+        server.app.dependency_overrides.pop(session_auth.get_current_user, None)
+
+
+@pytest.mark.parametrize("dao_result", [True, False])
+def test_unfavourite_recipe(dao_result):
+    try:
+        recipe_id = 5
+        account_id = 10
+
+        user = User(
+            account_id=account_id,
+            username="TestUser",
+            password_hash="",
+            pfp_blob=None,
+            created_at=datetime.now(),
+            dark_mode=False,
+            units="Imperial"
+        )
+
+        mock_dao = MagicMock()
+        mock_dao.unfavourite_recipe.return_value = dao_result
+
+        server.app.dependency_overrides[daos.get_favourite_dao] = lambda: mock_dao
+        server.app.dependency_overrides[session_auth.get_current_user] = lambda: user
+
+        client = TestClient(server.app)
+        response = client.delete(f"/api/recipes/{recipe_id}/favourite")
+
+        mock_dao.unfavourite_recipe.assert_called_once_with(recipe_id, account_id)
+
+        assert response.status_code == 200
+        assert response.json() == {
+            "success": dao_result,
+            "message": ""
+        }
+
+    finally:
+        server.app.dependency_overrides.pop(daos.get_favourite_dao, None)
+        server.app.dependency_overrides.pop(session_auth.get_current_user, None)
+
+
+@pytest.mark.parametrize("dao_result", [True, False])
+def test_add_comment(dao_result):
+    try:
+        recipe_id = 5
+        account_id = 10
+        comment_text = "This wrap is delicious!"
+
+        user = User(
+            account_id=account_id,
+            username="TestUser",
+            password_hash="",
+            pfp_blob=None,
+            created_at=datetime.now(),
+            dark_mode=False,
+            units="Imperial"
+        )
+
+        mock_dao = MagicMock()
+        mock_dao.add_comment.return_value = dao_result
+
+        server.app.dependency_overrides[daos.get_comment_dao] = lambda: mock_dao
+        server.app.dependency_overrides[session_auth.get_current_user] = lambda: user
+
+        client = TestClient(server.app)
+        response = client.post(
+            f"/api/recipes/{recipe_id}/comments",
+            json={"comment_text": comment_text}
+        )
+
+        mock_dao.add_comment.assert_called_once_with(
+            recipe_id,
+            account_id,
+            comment_text
+        )
+
+        assert response.status_code == 200
+        assert response.json() == {
+            "success": dao_result,
+            "message": ""
+        }
+
+    finally:
+        server.app.dependency_overrides.pop(daos.get_comment_dao, None)
+        server.app.dependency_overrides.pop(session_auth.get_current_user, None)
+
+@pytest.mark.parametrize("dao_result", [True, False])
+def test_delete_comment(dao_result):
+    try:
+        comment_id = 5
+
+        mock_dao = MagicMock()
+        mock_dao.delete_comment.return_value = dao_result
+
+        server.app.dependency_overrides[daos.get_comment_dao] = lambda: mock_dao
+
+        client = TestClient(server.app)
+        response = client.delete(f"/api/comments/{comment_id}")
+
+        mock_dao.delete_comment.assert_called_once_with(comment_id)
+
+        assert response.status_code == 200
+        assert response.json() == {
+            "success": dao_result,
+            "message": ""
+        }
+
+    finally:
+        server.app.dependency_overrides.pop(daos.get_comment_dao, None)
