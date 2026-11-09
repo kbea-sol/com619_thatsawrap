@@ -1,19 +1,23 @@
 import RecipeCard from "../../Components/RecipeCard/RecipeCard"
-import { getAllRecipes } from './HomePageService';
+import { getAllRecipes, getCurrentUser } from './HomePageService';
 import './HomePage.css'
 import { useEffect, useState } from "react";
 
 function HomePage() {
 
-    const [recipes, setRecipes] = useState([]);
+    const [allRecipes, setAllRecipes] = useState([]);
+    const [currentUser, setCurrentUser] = useState([]);
 
     useEffect(() => {
-        async function loadRecipes() {
-            const data = await getAllRecipes();
-            setRecipes(data)
+        async function loadPageData() {
+            const recipes = await getAllRecipes();
+            setAllRecipes(recipes)
+
+            const user = await getCurrentUser();
+            setCurrentUser(user)
         }
 
-        loadRecipes()
+        loadPageData()
     }, []);
 
     return (
@@ -24,15 +28,32 @@ function HomePage() {
             </div>
             <div className='recipe-card-carousel'>
                 <ul className='recipe-card-list'>
-                    {recipes.map(recipe => (
-                        <li key={recipe.recipe_id} className="recipe-card-item">
-                        <div className='recipe-card-container'>
+                    {allRecipes.map(recipe => (
+                        <li key={recipe["recipe_id"]} className="recipe-card-item">
+                        <a className='recipe-card-container' href={`/recipes/${recipe.recipe_id}`}>
                             <RecipeCard recipe={recipe}/>
-                        </div>
+                        </a>
                     </li>
                     ))}
                 </ul>
             </div>
+
+            {currentUser ? (
+                <div className='recipe-card-carousel'>
+                    <ul className='recipe-card-list'>
+                        {allRecipes.map(recipe => (
+                            <li key={recipe["recipe_id"]} className="recipe-card-item">
+                            <a className='recipe-card-container' href={`/recipes/${recipe.recipe_id}`}>
+                                <RecipeCard recipe={recipe}/>
+                            </a>
+                        </li>
+                        ))}
+                    </ul>
+                </div>
+            ) : (
+                <h2>Log in to view your recipes and your favourites!</h2>
+            )}
+
         </div>
     );
 }

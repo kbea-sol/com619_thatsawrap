@@ -11,7 +11,7 @@
 
 .recipe-image-container {
     flex: 8;
-    height: 70%;
+    height: 60%;
     display: flex;
     flex-direction: row;
     justify-content: center;
@@ -26,12 +26,13 @@
 }
 
 .recipe-title-row{
-    height: 30%;
+    height: 40%;
     flex: 1;
     display: flex;
     flex-direction: row;
     justify-content: flex-start;
     align-items: center;
+    color: var(--md-tertiary);
 }
 
 .recipe-author-row{
@@ -40,6 +41,8 @@
     flex-direction: row;
     justify-content: flex-end;
     align-items: center;
+    color: var(--md-secondary);
+    text-decoration: none;
 }
 
 .recipe-title {

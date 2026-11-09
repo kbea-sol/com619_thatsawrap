@@ -13,3 +13,28 @@ export async function getAllRecipes() {
 
   return data;
 }
+
+export async function getCurrentUser() {
+
+  try{
+    const data = await callApi(`/api/users/me`,
+      {
+        method: 'GET',
+          headers: {
+              'Content-Type': 'application/x-www-form-urlencoded'
+          }
+      }
+    );
+
+    return data;
+
+  } catch (error) {
+
+    return null
+
+  }
+}
+
+
+  // TODO make method to fetch user's recipes
+  // TODO make method to fetch user's favourite recipes

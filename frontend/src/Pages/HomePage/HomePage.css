@@ -10,6 +10,7 @@
     background-color: var(--md-surface-container-low);
     overflow-y: scroll;
     box-sizing: border-box;
+    padding-bottom: 40px;
 }
 
 .banner-image-container {
@@ -36,7 +37,7 @@
     transform: translate(-50%, -50%);
     color: var(--md-secondary-container);
     margin: 0;
-    font-size: clamp(10px, 10vw, 72px);
+    font-size: clamp(10px, 50vw, 72px);
 }
 
 .recipe-card-container {
@@ -44,6 +45,12 @@
     box-sizing: border-box;
     display: flex;
     height: 100%;
+    text-decoration: none;
+}
+
+.recipe-card-container:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--md-tertiary);
 }
 
 .recipe-card-carousel {
@@ -62,6 +69,7 @@
     columns: 1;
     column-gap: 20px;
     text-align: center;
+    padding: 0;
 
     scroll-marker-group: after;
 }

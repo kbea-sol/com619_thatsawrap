@@ -55,9 +55,18 @@ class RecipeDao:
         # return all recipes from recipe table
         rows = self._conn.execute(
             """
-                SELECT *
+                SELECT 
+                    recipe.recipe_id,
+                    recipe.created_by_account,
+                    recipe.title,
+                    recipe.recipe_image,
+                    recipe.is_private,
+                    account.username,
+                    account.account_id
                 FROM recipe
-                WHERE is_private = False
+                INNER JOIN account
+                    ON recipe.created_by_account = account.account_id
+                WHERE is_private = False;
             """
         ).fetchall()
 
@@ -66,12 +75,14 @@ class RecipeDao:
         else:
             returned_recipes = []
             for row in rows:
-                recipe_id = row[0]
-                comments = self.commentDao.get_comments_for_recipe(recipe_id)
-                ingredients = self.ingredientDao.get_ingredients_for_recipe(recipe_id)
-                steps = self.stepDao.get_steps_for_recipe(recipe_id)
-                nb_likes = self.likeDao.get_nb_likes_for_recipe(recipe_id)
-                recipe = Recipe(*row, comments, ingredients, steps, nb_likes)
+                recipe = {
+                    "recipe_id": row[0],
+                    "recipe_account_id": row[1],
+                    "recipe_title": row[2],
+                    "recipe_image_blob": row[3],
+                    "recipe_is_private": row[4],
+                    "username": row[5]
+                }
                 returned_recipes.append(recipe)
         
         return returned_recipes
