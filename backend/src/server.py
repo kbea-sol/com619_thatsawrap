@@ -173,10 +173,12 @@ def update_recipe(recipe_id: int): # pragma: no cover
 
 
 @app.delete("/api/recipes/{recipe_id}")
-def delete_recipe(recipe_id: int): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # implementation yet to be done
-    pass
+def delete_recipe(
+    recipe_id: int,
+    recipe_dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)]
+) -> CommonResponse: 
+    result = recipe_dao.delete_recipe_by_id(recipe_id)
+    return CommonResponse(success=result, message="")
 
 
 @app.post("/api/recipes/{recipe_id}/photo")

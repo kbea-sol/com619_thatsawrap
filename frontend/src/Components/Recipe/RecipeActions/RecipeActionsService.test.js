@@ -23,7 +23,7 @@ describe('RecipeActionsService', () => {
       const response = { success: true };
       callApi.mockResolvedValue(response);
 
-      const result = await interactWithRecipe(1, 'PUT', 'like');
+      const result = await interactWithRecipe(1, 'PUT', '/like');
 
       expect(callApi).toHaveBeenCalledOnce();
       expect(callApi).toHaveBeenCalledWith('/api/recipes/1/like', {
@@ -41,7 +41,7 @@ describe('RecipeActionsService', () => {
 
       const requestBody = { comment_text: 'Really tasty!' };
 
-      await interactWithRecipe(1, 'POST', 'comments', requestBody);
+      await interactWithRecipe(1, 'POST', '/comments', requestBody);
 
       expect(callApi).toHaveBeenCalledWith(
         '/api/recipes/1/comments',
@@ -59,7 +59,7 @@ describe('RecipeActionsService', () => {
     it('does not include a request body when null is supplied', async () => {
       callApi.mockResolvedValue({ success: true });
 
-      await interactWithRecipe(1, 'PUT', 'like', null);
+      await interactWithRecipe(1, 'PUT', '/like', null);
 
       expect(callApi.mock.calls[0][1]).not.toHaveProperty('body');
     });
@@ -68,7 +68,7 @@ describe('RecipeActionsService', () => {
       callApi.mockResolvedValue({ success: false });
 
       await expect(
-        interactWithRecipe(1, 'PUT', 'like'),
+        interactWithRecipe(1, 'PUT', '/like'),
       ).rejects.toThrow('Failed to like recipe:');
     });
 
@@ -76,7 +76,7 @@ describe('RecipeActionsService', () => {
       callApi.mockRejectedValue(new Error('Network error'));
 
       await expect(
-        interactWithRecipe(1, 'PUT', 'like'),
+        interactWithRecipe(1, 'PUT', '/like'),
       ).rejects.toThrow('Network error');
     });
 
@@ -84,7 +84,7 @@ describe('RecipeActionsService', () => {
       const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
       callApi.mockResolvedValue({ success: true });
 
-      await interactWithRecipe(1, 'PUT', 'like');
+      await interactWithRecipe(1, 'PUT', '/like');
 
       expect(consoleSpy).toHaveBeenCalledWith('PUT /api/recipes/1/like');
 

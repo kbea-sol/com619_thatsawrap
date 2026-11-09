@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 import RecipeDetails from './RecipeDetails';
+import { MemoryRouter } from 'react-router-dom';
 
 const mockRecipeResponse = {
   recipe: {
@@ -25,10 +26,12 @@ const mockRecipeResponse = {
 describe('RecipeDetails', () => {
   it('displays the recipe title', () => {
     render(
-      <RecipeDetails
-        recipe_response={mockRecipeResponse}
-        handleRecipeAction={vi.fn()}
-      />,
+      <MemoryRouter>
+        <RecipeDetails
+          recipe_response={mockRecipeResponse}
+          handleRecipeAction={vi.fn()}
+        />
+      </MemoryRouter>,
     );
 
     expect(
@@ -38,10 +41,12 @@ describe('RecipeDetails', () => {
 
   it('displays the action buttons', () => {
     render(
-      <RecipeDetails
-        recipe_response={mockRecipeResponse}
-        handleRecipeAction={vi.fn()}
-      />,
+      <MemoryRouter>
+        <RecipeDetails
+          recipe_response={mockRecipeResponse}
+          handleRecipeAction={vi.fn()}
+        />
+      </MemoryRouter>,
     );
 
     expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
@@ -51,10 +56,12 @@ describe('RecipeDetails', () => {
 
   it('displays all ingredients', () => {
     render(
-      <RecipeDetails
-        recipe_response={mockRecipeResponse}
-        handleRecipeAction={vi.fn()}
-      />,
+      <MemoryRouter>
+        <RecipeDetails
+          recipe_response={mockRecipeResponse}
+          handleRecipeAction={vi.fn()}
+        />
+      </MemoryRouter>,
     );
 
     mockRecipeResponse.recipe.ingredients.forEach((ingredient) => {
@@ -64,10 +71,12 @@ describe('RecipeDetails', () => {
 
   it('displays all method steps', () => {
     render(
-      <RecipeDetails
-        recipe_response={mockRecipeResponse}
-        handleRecipeAction={vi.fn()}
-      />,
+      <MemoryRouter>
+        <RecipeDetails
+          recipe_response={mockRecipeResponse}
+          handleRecipeAction={vi.fn()}
+        />
+      </MemoryRouter>,
     );
 
     mockRecipeResponse.recipe.steps.forEach((step) => {
@@ -77,10 +86,12 @@ describe('RecipeDetails', () => {
 
   it('displays an unchecked checkbox for each ingredient', () => {
     render(
-      <RecipeDetails
-        recipe_response={mockRecipeResponse}
-        handleRecipeAction={vi.fn()}
-      />,
+      <MemoryRouter>
+        <RecipeDetails
+          recipe_response={mockRecipeResponse}
+          handleRecipeAction={vi.fn()}
+        />
+      </MemoryRouter>,
     );
 
     const checkboxes = screen.getAllByRole('checkbox');
@@ -96,10 +107,12 @@ describe('RecipeDetails', () => {
 
   it('displays the Ingredients and Method headings', () => {
     render(
-      <RecipeDetails
-        recipe_response={mockRecipeResponse}
-        handleRecipeAction={vi.fn()}
-      />,
+      <MemoryRouter>
+        <RecipeDetails
+          recipe_response={mockRecipeResponse}
+          handleRecipeAction={vi.fn()}
+        />
+      </MemoryRouter>,
     );
 
     expect(screen.getByRole('heading', { name: 'Ingredients' })).toBeInTheDocument();

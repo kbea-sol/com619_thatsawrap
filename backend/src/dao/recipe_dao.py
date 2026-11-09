@@ -49,3 +49,19 @@ class RecipeDao:
         # Create and return the recipe object
         recipe = Recipe(*row, comments, ingredients, steps, nb_likes)
         return recipe
+
+    def delete_recipe_by_id(self, recipe_id: int) -> bool:
+        try:
+            cursor = self._conn.execute(
+                """
+                DELETE FROM recipe
+                WHERE recipe_id = %s;
+                """,
+                (recipe_id,)
+            )
+            self._conn.commit()
+
+            return cursor.rowcount > 0
+
+        except Exception:
+            self._conn.rollback()

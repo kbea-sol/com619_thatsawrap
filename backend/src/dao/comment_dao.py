@@ -36,7 +36,7 @@ class CommentDao:
 
     def add_comment(self, recipe_id: int, account_id: int, comment_text: str) -> bool:
 
-        # Add a like into recipe_likes
+        # Add a comment into recipe_comments
         cursor = self._conn.execute(
             """
             INSERT INTO comment 
@@ -52,7 +52,7 @@ class CommentDao:
 
     def delete_comment(self, comment_id: int) -> bool:
 
-        # Add a like into recipe_likes
+        # Delete a comment
         cursor = self._conn.execute(
             """
             DELETE FROM comment 
@@ -66,7 +66,7 @@ class CommentDao:
 
     def edit_comment(self, comment_id: int, new_text: str) -> bool:
 
-        # Add a like into recipe_likes
+        # Edit a commentS
         cursor = self._conn.execute(
             """
             UPDATE comment

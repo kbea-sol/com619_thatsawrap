@@ -19,7 +19,7 @@ describe('addComment', () => {
         expect(interactWithRecipe).toHaveBeenCalledWith(
             1,
             'POST',
-            'comments',
+            '/comments',
             { comment_text: 'Really tasty!' }
         );
     });
@@ -55,7 +55,7 @@ describe('addComment', () => {
             expect(interactWithRecipe).toHaveBeenCalledWith(
                 recipe_id,
                 'POST',
-                'comments',
+                '/comments',
                 { comment_text }
             );
         }
