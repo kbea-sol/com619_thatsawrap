@@ -26,13 +26,13 @@ CREATE TABLE ingredient (
     ingredient_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     ingredient_name TEXT NOT NULL UNIQUE,
     measurement_id INTEGER NOT NULL
-        REFERENCES measurement_unit (measurement_id)
+    REFERENCES measurement_unit (measurement_id)
 );
 
 CREATE TABLE recipe (
     recipe_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     created_by_account INTEGER NOT NULL
-        REFERENCES account (account_id),
+    REFERENCES account (account_id),
     title TEXT NOT NULL,
     recipe_image BYTEA,
     is_private BOOLEAN NOT NULL
@@ -42,9 +42,9 @@ CREATE TABLE recipe (
 
 CREATE TABLE recipe_ingredient (
     recipe_id INTEGER NOT NULL
-        REFERENCES recipe (recipe_id) ON DELETE CASCADE,
+    REFERENCES recipe (recipe_id) ON DELETE CASCADE,
     ingredient_id INTEGER NOT NULL
-        REFERENCES ingredient (ingredient_id),
+    REFERENCES ingredient (ingredient_id),
     quantity INTEGER NOT NULL CHECK (quantity > 0),
     sort_order INTEGER NOT NULL CHECK (sort_order > 0),
     PRIMARY KEY (recipe_id, ingredient_id)
@@ -52,7 +52,7 @@ CREATE TABLE recipe_ingredient (
 
 CREATE TABLE recipe_step (
     recipe_id INTEGER NOT NULL
-        REFERENCES recipe (recipe_id) ON DELETE CASCADE,
+    REFERENCES recipe (recipe_id) ON DELETE CASCADE,
     step_number INTEGER NOT NULL CHECK (step_number > 0),
     instruction TEXT,
     PRIMARY KEY (recipe_id, step_number)
@@ -60,18 +60,18 @@ CREATE TABLE recipe_step (
 
 CREATE TABLE favourite (
     recipe_id INTEGER NOT NULL
-        REFERENCES recipe (recipe_id) ON DELETE CASCADE,
+    REFERENCES recipe (recipe_id) ON DELETE CASCADE,
     account_id INTEGER NOT NULL
-        REFERENCES account (account_id),
+    REFERENCES account (account_id),
     favourited_at TIMESTAMP NOT NULL,
     PRIMARY KEY (recipe_id, account_id)
 );
 
 CREATE TABLE recipe_like (
     recipe_id INTEGER NOT NULL
-        REFERENCES recipe (recipe_id) ON DELETE CASCADE,
+    REFERENCES recipe (recipe_id) ON DELETE CASCADE,
     account_id INTEGER NOT NULL
-        REFERENCES account (account_id),
+    REFERENCES account (account_id),
     liked_at TIMESTAMP NOT NULL,
     PRIMARY KEY (recipe_id, account_id)
 );
@@ -79,9 +79,9 @@ CREATE TABLE recipe_like (
 CREATE TABLE comment (
     comment_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     recipe_id INTEGER NOT NULL
-        REFERENCES recipe (recipe_id) ON DELETE CASCADE,
+    REFERENCES recipe (recipe_id) ON DELETE CASCADE,
     account_id INTEGER NOT NULL
-        REFERENCES account (account_id),
+    REFERENCES account (account_id),
     comment_text TEXT NOT NULL,
     created_at TIMESTAMP NOT NULL
 );

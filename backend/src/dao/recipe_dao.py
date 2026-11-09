@@ -65,3 +65,4 @@ class RecipeDao:
 
         except Exception:
             self._conn.rollback()
+            raise

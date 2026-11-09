@@ -51,6 +51,9 @@ class FakeDatabase:
     def mock_rollback(self):
         self.connection.rollback.return_value = None
 
+    def mock_execute(self, value):
+        self.connection.execute.return_value = value
+
     def mock_rowcount(self, count: int):
         self.mock_cursor_other("rowcount", count)
 

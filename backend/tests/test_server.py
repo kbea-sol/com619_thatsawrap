@@ -304,6 +304,12 @@ def test_get_recipe_none_found():
         mock_recipe_dao = RecipeDao(db.get_connection())
         server.app.dependency_overrides[daos.get_recipe_dao] = lambda: mock_recipe_dao
 
+        # Override the dependencies which are only needed to unblock the method
+        server.app.dependency_overrides[session_auth.get_current_user_or_guest] = lambda: None
+        server.app.dependency_overrides[daos.get_like_dao] = lambda: MagicMock()
+        server.app.dependency_overrides[daos.get_favourite_dao] = lambda: MagicMock()
+
+
         # Create the client
         client = TestClient(server.app)
 
@@ -511,26 +517,108 @@ def test_add_comment(dao_result):
         server.app.dependency_overrides.pop(daos.get_comment_dao, None)
         server.app.dependency_overrides.pop(session_auth.get_current_user, None)
 
-@pytest.mark.parametrize("dao_result", [True, False])
-def test_delete_comment(dao_result):
+@pytest.mark.parametrize(
+    "recipe_id, delete_result",
+    [
+        (1, True),
+        (25, True),
+        (100, False)
+    ]
+)
+def test_delete_recipe(recipe_id, delete_result):
     try:
-        comment_id = 5
-
-        mock_dao = MagicMock()
-        mock_dao.delete_comment.return_value = dao_result
-
-        server.app.dependency_overrides[daos.get_comment_dao] = lambda: mock_dao
-
         client = TestClient(server.app)
-        response = client.delete(f"/api/comments/{comment_id}")
 
-        mock_dao.delete_comment.assert_called_once_with(comment_id)
+        # Create the magic mock (delete_recipe_by_id is tested elsewhere)
+        mock_recipe_dao = MagicMock()
+        mock_recipe_dao.delete_recipe_by_id.return_value = delete_result
 
+        server.app.dependency_overrides[daos.get_recipe_dao] = lambda: mock_recipe_dao
+
+        # Call the method under test
+        response = client.delete(f"/api/recipes/{recipe_id}")
+
+        # Check the result
         assert response.status_code == 200
         assert response.json() == {
-            "success": dao_result,
+            "success": delete_result,
             "message": ""
         }
 
+        mock_recipe_dao.delete_recipe_by_id.assert_called_once_with(recipe_id)
+
+    finally:  # clear the dependencies
+        server.app.dependency_overrides.clear()
+
+@pytest.mark.parametrize(
+    "comment_id, comment_text, edit_result",
+    [
+        (1, "Updated comment", True),
+        (25, "Another updated comment", True),
+        (100, "Comment doesn't exist", False)
+    ]
+)
+def test_edit_comment(comment_id, comment_text, edit_result):
+    try:
+        mock_comment_dao = MagicMock()
+        mock_comment_dao.edit_comment.return_value = edit_result
+
+        # Override the comment DAO dependency with our mock
+        server.app.dependency_overrides[daos.get_comment_dao] = lambda: mock_comment_dao
+
+        client = TestClient(server.app)
+        response = client.put(
+            f"/api/comments/{comment_id}",
+            json={"comment_text": comment_text}
+        )
+
+        # Check the API response
+        assert response.status_code == 200
+        assert response.json() == {
+            "success": edit_result,
+            "message": ""
+        }
+
+        # Check the DAO was called with the correct arguments
+        mock_comment_dao.edit_comment.assert_called_once_with(
+            comment_id,
+            comment_text
+        )
+
     finally:
-        server.app.dependency_overrides.pop(daos.get_comment_dao, None)
+        # Always clear dependency overrides, even if an assertion fails
+        server.app.dependency_overrides.clear()
+
+@pytest.mark.parametrize(
+    "comment_id, delete_result",
+    [
+        (1, True),
+        (25, True),
+        (100, False)
+    ]
+)
+def test_delete_comment(comment_id, delete_result):
+    client = TestClient(server.app)
+
+    mock_comment_dao = MagicMock()
+    mock_comment_dao.delete_comment.return_value = delete_result
+
+    # Override the comment DAO dependency with our mock
+    server.app.dependency_overrides[daos.get_comment_dao] = lambda: mock_comment_dao
+
+    try:
+        response = client.delete(f"/api/comments/{comment_id}")
+
+        # Check the API response
+        assert response.status_code == 200
+        assert response.json() == {
+            "success": delete_result,
+            "message": ""
+        }
+
+        # Check the DAO was called with the correct comment ID
+        mock_comment_dao.delete_comment.assert_called_once_with(comment_id)
+
+    finally:
+        # Always clear dependency overrides, even if an assertion fails
+        server.app.dependency_overrides.clear()
