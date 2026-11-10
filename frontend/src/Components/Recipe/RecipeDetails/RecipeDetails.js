@@ -1,7 +1,7 @@
 import './RecipeDetails.css';
 import RecipeActions from '../RecipeActions/RecipeActions'
 
-function RecipeDetails({ recipe_response, handleRecipeAction }) {
+function RecipeDetails({ recipe_response, handleRecipeAction, unit_type }) {
 
   return (
     <div className="RecipeDetails">
@@ -23,8 +23,10 @@ function RecipeDetails({ recipe_response, handleRecipeAction }) {
         <ul>
           {recipe_response.recipe.ingredients.map((ingredient) => (
             <li key={ingredient.ingredient_id}>
-              <input type="checkbox" />
-              {ingredient.name}
+              <label>
+                <input type="checkbox" />
+                {formatIngredientString(ingredient, unit_type)} 
+              </label>
             </li>
           ))}
         </ul>
@@ -45,3 +47,17 @@ function RecipeDetails({ recipe_response, handleRecipeAction }) {
 }
 
 export default RecipeDetails;
+
+function formatIngredientString(ingredient, unit_type) {
+
+  var unit = ""
+  if (unit_type == "metric") {
+    unit = ingredient.metric_unit
+  }
+  else if (unit_type == "imperial") {
+    unit = ingredient.imperial_unit
+  }
+
+  return `${ingredient.quantity}${unit} ${ingredient.ingredient_name}`
+
+}

@@ -48,17 +48,19 @@ def test_get_recipe_by_id():
     expected_ingredients = [
         {
             "ingredient_id" : 5,
-            "name" : "flour",
+            "ingredient_name" : "flour",
             "quantity" : 500,
             "sort_order" : 1,
-            "measurement_id" : 1,
+            "metric_unit" : "g",
+            "imperial_unit" : "oz",
         },
         {
             "ingredient_id" : 666,
-            "name" : "wrap",
+            "ingredient_name" : "wrap",
             "quantity" : 2,
             "sort_order" : 3,
-            "measurement_id" : 2,
+            "metric_unit" : "",
+            "imperial_unit" : "",
         },
     ]
     ingredient_tuples = [tuple(ingredient.values()) for ingredient in expected_ingredients]

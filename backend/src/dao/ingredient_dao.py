@@ -17,10 +17,13 @@ class IngredientDao:
                 i.ingredient_name,
                 ri.quantity,
                 ri.sort_order,
-                i.measurement_id
+                m.metric_unit,
+                m.imperial_unit
             FROM recipe_ingredient ri
             JOIN ingredient i
                 ON ri.ingredient_id = i.ingredient_id
+            JOIN measurement_unit m
+                ON i.measurement_id = m.measurement_id
             WHERE ri.recipe_id = %s;
             """,
             (recipe_id,),

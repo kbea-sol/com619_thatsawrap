@@ -337,7 +337,8 @@ def test_get_recipe_successful(user_account_bool):
                 ingredient_name="Ketchup",
                 quantity=1,
                 sort_order=5,
-                measurement_id=1
+                metric_unit="ml",
+                imperial_unit="dollop"
             )],
             steps=[Step(
                 step_number=1,

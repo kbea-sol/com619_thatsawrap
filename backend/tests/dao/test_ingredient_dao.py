@@ -10,14 +10,16 @@ def test_get_ingredients_for_recipe_successful():
             "ingredient_name" : "flour",
             "quantity" : 500,
             "sort_order" : 1,
-            "measurement_id" : 1,
+            "metric_unit" : "g",
+            "imperial_unit" : "oz",
         },
         {
             "ingredient_id" : 666,
             "ingredient_name" : "wrap",
             "quantity" : 2,
             "sort_order" : 3,
-            "measurement_id" : 2,
+            "metric_unit" : "",
+            "imperial_unit" : "",
         },
     ]
     ingredient_tuples = [tuple(ingredient.values()) for ingredient in expected_ingredients]

@@ -6,4 +6,5 @@ class Ingredient:
     ingredient_name: str
     quantity: int
     sort_order: int
-    measurement_id : int
+    metric_unit : str
+    imperial_unit : str
