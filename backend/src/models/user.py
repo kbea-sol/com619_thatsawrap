@@ -13,11 +13,6 @@ class User:
     dark_mode : bool
     units : str
 
-# Very simple return model
-class UserPD(BaseModel):
-    account_id : int
-    username : str
-
 # User profile information
 class UserProfile(BaseModel):
     user_id : int
