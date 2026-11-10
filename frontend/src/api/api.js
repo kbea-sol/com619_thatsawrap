@@ -36,8 +36,17 @@ async function realApi(path, options = {}) {
   }
 
   if (response.status === 204) {
+    console.log('received error 204');
     return null;
   }
 
-  return JSON.parse(responseBody);
+  const data = await response.json();
+
+  console.log('API response:', data);
+
+  if (!response.ok) {
+    throw new Error(data.detail || `API request failed: ${response.status}`)
+  }
+
+  return data;
 }

@@ -9,13 +9,13 @@ import { useAuthContext } from '../../api/auth/AuthContext';
 
 function DisplayRecipe() {
   const { recipe_id } = useParams();
-  const [recipe_response, setRecipe] = useState(null);
+  const [recipe_response, set_recipe_response] = useState(null);
   const navigate = useNavigate();
   const { user } = useAuthContext();
 
   useEffect(() => {
     getRecipe(recipe_id)
-      .then((data) => setRecipe(data))
+      .then((data) => set_recipe_response(data))
       .catch((error) => console.error(error));
   }, [recipe_id]);
 
@@ -32,7 +32,7 @@ function DisplayRecipe() {
 
         const updatedRecipe = await getRecipe(recipe_id);
 
-        setRecipe(updatedRecipe);
+        set_recipe_response(updatedRecipe);
         return true;
 
       } catch (error) {
