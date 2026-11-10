@@ -16,7 +16,7 @@ from src.models.responses.common_response import CommonResponse
 from src.models.responses.recipe_response import RecipeResponse
 from src.dao.like_dao import LikeDao
 from src.dao.favourite_dao import FavouriteDao
-from src.models.user import UserPD, User
+from src.models.user import User
 from src.models.recipe import Recipe
 from src.models.user import UserProfile, User, UserProfileUpdate, PasswordUpdate
 from src.models.login import LoginResponse
@@ -94,7 +94,7 @@ def logout(
     return {"message" : "Logged out successfully"}
 
 #https://fastapi.tiangolo.com/tutorial/response-model/#add-an-output-model
-# We don't want to put the password in the response, so use UserPD
+# We don't want to put the password in the response, so use
 @app.get("/api/users/me", response_model=UserProfile)
 def get_me(
     user: Annotated[User, Depends(session_auth.get_current_user)],
