@@ -79,3 +79,31 @@ class UserDao:
 
         #and return the retrieved values to the caller
         return User(*row)
+
+    #update a user's information based on supplied object
+    def update_user(self, user : User) -> bool:
+        #update fields based 
+        cursor = self._conn.execute(
+            """
+            UPDATE account
+            SET
+                username = %s,
+                password_hash = %s,
+                pfp_blob = %s,
+                dark_mode = %s,
+                units = %s
+            WHERE account_id = %s
+            """,
+            (
+                user.username,
+                user.password_hash,
+                user.pfp_blob,
+                user.dark_mode,
+                user.units,
+                user.account_id
+            )
+        )
+        #commit entry
+        self._conn.commit()
+        #if update successful, return true. Else false.
+        return cursor.rowcount > 0
