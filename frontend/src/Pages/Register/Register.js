@@ -1,21 +1,40 @@
 import RegisterForm from '../../Components/RegisterForm/RegisterForm';
 import { useNavigate } from 'react-router-dom';
-import './Register.css';
+import { useState } from 'react';
 
-function Register() {
-  const navigate = useNavigate();
+function Register(){
+    const navigate = useNavigate()
+    const [error, setError] = useState(null);
+    
+    //redirect on success
+    function handleRegistrationSuccess(){
+        navigate('/')
+    }
 
-  function handleRegistrationSuccess() {
-    navigate('/');
-  }
+    function handleRegistrationError(message){
+        setError(message)
+    }
 
-  return (
-    <div className="register-page">
-      <h1 className="message">Create Account</h1>
+    function handleRegistrationAttempt(){
+        setError(null)
+    }
 
-      <RegisterForm onSuccess={handleRegistrationSuccess} />
-    </div>
-  );
+    return(
+        <div className="auth-page">
+            <h1 className="auth-message">Create Account</h1>
+
+            <RegisterForm 
+              onSuccess={handleRegistrationSuccess}
+              onError={handleRegistrationError}
+              onAttempt={handleRegistrationAttempt}
+            />
+
+            <p className="auth-error">
+                {/* reserve space */}
+                {error || '\u00A0'}
+            </p>
+        </div>
+    )
 }
 
-export default Register;
+export default Register

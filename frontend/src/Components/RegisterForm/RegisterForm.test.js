@@ -21,6 +21,8 @@ vi.mock('../../validation/Validator', () => ({
 
 let mockRegister;
 let mockOnSuccess;
+let mockOnError;
+let mockOnAttempt;
 
 // Reset mocks before each test
 beforeEach(() => {
@@ -28,6 +30,8 @@ beforeEach(() => {
 
   mockRegister = vi.fn().mockResolvedValue({});
   mockOnSuccess = vi.fn();
+  mockOnError = vi.fn();
+  mockOnAttempt = vi.fn();
 
   useAuthContext.mockReturnValue({
     register: mockRegister,
@@ -39,92 +43,109 @@ beforeEach(() => {
   Validator.validateMatch.mockReturnValue(null);
 });
 
+// Shared render helper
+function renderRegisterForm() {
+  return render(
+    <RegisterForm
+      onSuccess={mockOnSuccess}
+      onError={mockOnError}
+      onAttempt={mockOnAttempt}
+    />
+  );
+}
+
+// Shared form submission helper
+function fillAndSubmit({
+  username = 'testuser',
+  password = 'password123',
+  confirmPassword = 'password123',
+} = {}) {
+  fireEvent.change(screen.getByPlaceholderText('Enter your username'), {
+    target: { value: username },
+  });
+
+  fireEvent.change(screen.getByPlaceholderText('Enter your password'), {
+    target: { value: password },
+  });
+
+  fireEvent.change(screen.getByPlaceholderText('Confirm Password'), {
+    target: { value: confirmPassword },
+  });
+
+  fireEvent.click(screen.getByRole('button', { name: /sign up/i }));
+}
+
 // RENDERING
 
 test('renders registration form', () => {
-  render(<RegisterForm onSuccess={mockOnSuccess} />);
+  renderRegisterForm();
 
   expect(screen.getByPlaceholderText('Enter your username')).toBeInTheDocument();
-
   expect(screen.getByPlaceholderText('Enter your password')).toBeInTheDocument();
-
   expect(screen.getByPlaceholderText('Confirm Password')).toBeInTheDocument();
 
   expect(screen.getByRole('button', { name: 'Sign Up' })).toBeInTheDocument();
 });
 
-// VALIDATION
+// SUBMISSION CALLBACKS
 
-test('rejects invalid username', async () => {
+test('calls onAttempt when registration is submitted', async () => {
+  renderRegisterForm();
+
+  fillAndSubmit();
+
+  expect(mockOnAttempt).toHaveBeenCalledOnce();
+});
+
+test('calls onAttempt before validation', () => {
   Validator.validateUsername.mockReturnValue('Invalid username');
 
-  render(<RegisterForm onSuccess={mockOnSuccess} />);
+  renderRegisterForm();
 
-  fireEvent.change(screen.getByPlaceholderText('Enter your username'), {
-    target: { value: 'bad username' },
-  });
+  fillAndSubmit();
 
-  fireEvent.change(screen.getByPlaceholderText('Enter your password'), {
-    target: { value: 'password123' },
-  });
+  expect(mockOnAttempt).toHaveBeenCalledOnce();
+  expect(mockOnError).toHaveBeenCalledWith('Invalid username');
+});
 
-  fireEvent.change(screen.getByPlaceholderText('Confirm Password'), {
-    target: { value: 'password123' },
-  });
+// VALIDATION
 
-  fireEvent.click(screen.getByRole('button', { name: 'Sign Up' }));
+test('rejects invalid username', () => {
+  Validator.validateUsername.mockReturnValue('Invalid username');
 
-  expect(await screen.findByText('Invalid username')).toBeInTheDocument();
+  renderRegisterForm();
 
+  fillAndSubmit({ username: 'bad username' });
+
+  expect(mockOnError).toHaveBeenCalledWith('Invalid username');
   expect(mockRegister).not.toHaveBeenCalled();
   expect(mockOnSuccess).not.toHaveBeenCalled();
 });
 
-test('rejects invalid password', async () => {
+test('rejects invalid password', () => {
   Validator.validatePassword.mockReturnValue('Invalid password');
 
-  render(<RegisterForm onSuccess={mockOnSuccess} />);
+  renderRegisterForm();
 
-  fireEvent.change(screen.getByPlaceholderText('Enter your username'), {
-    target: { value: 'testuser' },
-  });
+  fillAndSubmit({ password: 'bad', confirmPassword: 'bad' });
 
-  fireEvent.change(screen.getByPlaceholderText('Enter your password'), {
-    target: { value: 'bad' },
-  });
-
-  fireEvent.change(screen.getByPlaceholderText('Confirm Password'), {
-    target: { value: 'bad' },
-  });
-
-  fireEvent.click(screen.getByRole('button', { name: 'Sign Up' }));
-
-  expect(await screen.findByText('Invalid password')).toBeInTheDocument();
-
+  expect(mockOnError).toHaveBeenCalledWith('Invalid password');
   expect(mockRegister).not.toHaveBeenCalled();
   expect(mockOnSuccess).not.toHaveBeenCalled();
 });
 
-test('rejects passwords that do not match', async () => {
-  Validator.validateMatch.mockReturnValue('Please ensure required fields match');
+test('rejects passwords that do not match', () => {
+  Validator.validateMatch.mockReturnValue(
+    'Please ensure required fields match'
+  );
 
-  render(<RegisterForm onSuccess={mockOnSuccess} />);
+  renderRegisterForm();
 
-  fireEvent.change(screen.getByPlaceholderText('Enter your username'), {
-    target: { value: 'testuser' },
-  });
+  fillAndSubmit({ confirmPassword: 'differentpassword' });
 
-  fireEvent.change(screen.getByPlaceholderText('Enter your password'), {
-    target: { value: 'password123' },
-  });
-
-  fireEvent.change(screen.getByPlaceholderText('Confirm Password'), {
-    target: { value: 'differentpassword' },
-  });
-
-  fireEvent.click(screen.getByRole('button', { name: 'Sign Up' }));
-
-  expect(await screen.findByText('Please ensure required fields match')).toBeInTheDocument();
+  expect(mockOnError).toHaveBeenCalledWith(
+    'Please ensure required fields match'
+  );
 
   expect(mockRegister).not.toHaveBeenCalled();
   expect(mockOnSuccess).not.toHaveBeenCalled();
@@ -133,49 +154,30 @@ test('rejects passwords that do not match', async () => {
 // REGISTRATION
 
 test('successfully registers and invokes onSuccess', async () => {
-  render(<RegisterForm onSuccess={mockOnSuccess} />);
+  renderRegisterForm();
 
-  fireEvent.change(screen.getByPlaceholderText('Enter your username'), {
-    target: { value: 'testuser' },
-  });
-
-  fireEvent.change(screen.getByPlaceholderText('Enter your password'), {
-    target: { value: 'password123' },
-  });
-
-  fireEvent.change(screen.getByPlaceholderText('Confirm Password'), {
-    target: { value: 'password123' },
-  });
-
-  fireEvent.click(screen.getByRole('button', { name: 'Sign Up' }));
+  fillAndSubmit();
 
   await waitFor(() => {
     expect(mockRegister).toHaveBeenCalledWith('testuser', 'password123');
-
     expect(mockOnSuccess).toHaveBeenCalledOnce();
   });
+
+  expect(mockOnError).not.toHaveBeenCalled();
 });
 
-test('displays error when registration fails', async () => {
-  mockRegister.mockRejectedValue(new Error('Username already exists'));
+test('propagates registration errors through onError', async () => {
+  mockRegister.mockRejectedValue(
+    new Error('Username already exists')
+  );
 
-  render(<RegisterForm onSuccess={mockOnSuccess} />);
+  renderRegisterForm();
 
-  fireEvent.change(screen.getByPlaceholderText('Enter your username'), {
-    target: { value: 'testuser' },
+  fillAndSubmit();
+
+  await waitFor(() => {
+    expect(mockOnError).toHaveBeenCalledWith('Username already exists');
   });
-
-  fireEvent.change(screen.getByPlaceholderText('Enter your password'), {
-    target: { value: 'password123' },
-  });
-
-  fireEvent.change(screen.getByPlaceholderText('Confirm Password'), {
-    target: { value: 'password123' },
-  });
-
-  fireEvent.click(screen.getByRole('button', { name: 'Sign Up' }));
-
-  expect(await screen.findByText('Username already exists')).toBeInTheDocument();
 
   expect(mockOnSuccess).not.toHaveBeenCalled();
 });
@@ -189,26 +191,16 @@ test('disables registration button while registration is processing', async () =
     () =>
       new Promise((resolve) => {
         resolveRegistration = resolve;
-      }),
+      })
   );
 
-  render(<RegisterForm onSuccess={mockOnSuccess} />);
+  renderRegisterForm();
 
-  fireEvent.change(screen.getByPlaceholderText('Enter your username'), {
-    target: { value: 'testuser' },
+  fillAndSubmit();
+
+  const button = screen.getByRole('button', {
+    name: /registering|sign up/i,
   });
-
-  fireEvent.change(screen.getByPlaceholderText('Enter your password'), {
-    target: { value: 'password123' },
-  });
-
-  fireEvent.change(screen.getByPlaceholderText('Confirm Password'), {
-    target: { value: 'password123' },
-  });
-
-  const button = screen.getByRole('button', { name: 'Sign Up' });
-
-  fireEvent.click(button);
 
   await waitFor(() => {
     expect(button).toBeDisabled();
@@ -219,4 +211,6 @@ test('disables registration button while registration is processing', async () =
   await waitFor(() => {
     expect(button).not.toBeDisabled();
   });
+
+  expect(mockOnSuccess).toHaveBeenCalledOnce();
 });

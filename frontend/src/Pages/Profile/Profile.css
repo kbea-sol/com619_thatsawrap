@@ -1,0 +1,4 @@
+.profile-page{
+    width: min(95%, 900px);
+    gap: clamp(16px, 3vw, 32px);
+}

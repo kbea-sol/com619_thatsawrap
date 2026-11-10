@@ -1,0 +1,57 @@
+.profile-form-layout {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: clamp(16px, 3vw, 40px);
+
+    width: 100%;
+    min-width: 0;
+}
+
+/* Image placeholder */
+.profile-form-layout .profile-image {
+    flex: 1 1 40%;
+    max-width: 300px;
+    min-width: 0;
+    aspect-ratio: 1;
+}
+
+/* Button container */
+.profile-actions {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 12px;
+    width: 100%;
+}
+
+/* Form */
+.profile-form-layout form {
+    display: flex;
+    flex: 1 1 60%;
+    flex-direction: column;
+    gap: 1rem;
+
+    width: 100%;
+    min-width: 0;
+}
+
+.profile-form-layout .submit {
+    width: 50%;
+    align-self: center;
+}
+
+.profile-form-layout .error-message {
+    color: var(--md-error);
+    text-align: center;
+    width: 100%;
+}
+
+.profile-form-layout .selection-box-wrapper {
+    width: 100%;
+    max-width: none;
+}
+
+.profile-form-layout .selection-box-select {
+    width: 100%;
+}

@@ -1,7 +1,7 @@
 .AppHeader {
   height: 70px;
   width: 100%;
-  background-color: var(--md-surface-tint);
+  background-color: var(--md-primary);
   display: flex;
   flex-direction: row;
   align-items: center;

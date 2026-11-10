@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 from src.dao import daos
 from src.controller.login_controller import LoginController
+from src.controller.profile_controller import ProfileController
 from src.dao.recipe_dao import RecipeDao
 from src.models.recipe import Recipe
 from src.models.comment import Comment
@@ -27,35 +28,160 @@ import src.controller.controllers as controllers
 def test_app_exists():
     assert server.app is not None
 
+
 def test_get_me(user_dict):
-    #initialise user details
+    # Initialise user details
     user_id = user_dict["account_id"]
     username = user_dict["username"]
-    pass_hash = user_dict["password_hash"]
 
-    #fake authenticated user
+    db = FakeDatabase()
+    db.mock_fetchone(tuple(user_dict.values()))
+
+    dao = UserDao(db.get_connection())
+
+    controller = ProfileController(dao)
+
+    expected_profile = {
+        "user_id": user_id,
+        "username": user_dict["username"],
+        "units": user_dict["units"],
+        "dark_mode": user_dict["dark_mode"]
+    }
+
+    # Fake authenticated user
     server.app.dependency_overrides[session_auth.get_current_user] = lambda: User(
         **user_dict
     )
 
-    #simulate a GET response with the overridden dependencies in place
+    server.app.dependency_overrides[
+        controllers.get_profile_controller
+    ] = lambda: controller
+
     try:
         client = TestClient(server.app)
         response = client.get("/api/users/me")
 
-        print(response.json())        
-
-        #ensure successful response
+        # Ensure successful response
         assert response.status_code == HTTPStatus.OK
-        #serialises the returned object automatically
-        #response uses UserPD model, so the password hash will not be included
-        assert response.json() == {
-            "account_id" : user_id,
-            "username" : username
-        }
+
+        # Check returned profile information
+        assert response.json() == expected_profile
+
+        assert "password_hash" not in response.json()
 
     finally:
         server.app.dependency_overrides.clear()
+
+def test_update_me(user_dict):
+    uid = user_dict["account_id"]
+
+    db = FakeDatabase()
+
+    db.mock_fetchone(
+        [
+            tuple(user_dict.values()),  # get_user_by_id
+            None                        # get_user_by_username
+        ],
+        is_multiple_stubs=True
+    )
+    db.mock_rowcount(1)
+
+    dao = UserDao(db.get_connection())
+    controller = ProfileController(dao)
+
+    updated_username = "updateduser"
+    updated_dark_mode = True
+    updated_units = "imperial"
+
+    # Fake authenticated user
+    server.app.dependency_overrides[
+        session_auth.get_current_user
+    ] = lambda: User(**user_dict)
+
+    server.app.dependency_overrides[
+        controllers.get_profile_controller
+    ] = lambda: controller
+
+    try:
+        client = TestClient(server.app)
+
+        response = client.patch(
+            "/api/users/me",
+            json={
+                "username": updated_username,
+                "dark_mode": updated_dark_mode,
+                "units": updated_units
+            }
+        )
+
+        assert response.status_code == HTTPStatus.OK
+
+        assert response.json() == {
+            "user_id": uid,
+            "username": updated_username,
+            "dark_mode": updated_dark_mode,
+            "units": updated_units
+        }
+
+        assert "password_hash" not in response.json()
+
+    finally:
+        server.app.dependency_overrides.clear()
+
+def test_update_password(user_dict):
+    uid = user_dict["account_id"]
+
+    db = FakeDatabase()
+    db.mock_fetchone(tuple(user_dict.values()))
+    db.mock_rowcount(1)
+
+    dao = UserDao(db.get_connection())
+
+    # Mock password authentication
+    mock_pauth = MagicMock(spec=PasswordAuth)
+    mock_pauth.verify_password.return_value = True
+    mock_pauth.hash_password.return_value = "new_fake_hash"
+
+    controller = ProfileController(dao, mock_pauth)
+
+    # Fake authenticated user
+    server.app.dependency_overrides[
+        session_auth.get_current_user
+    ] = lambda: User(**user_dict)
+
+    server.app.dependency_overrides[
+        controllers.get_profile_controller
+    ] = lambda: controller
+
+    try:
+        client = TestClient(server.app)
+
+        response = client.patch(
+            "/api/users/me/password",
+            json={
+                "current_password": "old-password",
+                "new_password": "new-password"
+            }
+        )
+
+        assert response.status_code == HTTPStatus.OK
+
+        assert response.json() == {
+            "detail": "Password updated successfully"
+        }
+
+        mock_pauth.verify_password.assert_called_once_with(
+            "old-password",
+            user_dict["password_hash"]
+        )
+
+        mock_pauth.hash_password.assert_called_once_with(
+            "new-password"
+        )
+
+    finally:
+        server.app.dependency_overrides.clear()
+
 
 def test_login(user_dict):
     #initialise user details
