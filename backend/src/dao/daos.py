@@ -2,6 +2,7 @@ from src.dao.user_dao import UserDao
 from src.dao.comment_dao import CommentDao
 from src.dao.ingredient_dao import IngredientDao
 from src.dao.like_dao import LikeDao
+from src.dao.favourite_dao import FavouriteDao
 from src.dao.recipe_dao import RecipeDao
 from src.dao.step_dao import StepDao
 from src.dal import get_db
@@ -28,6 +29,9 @@ def get_ingredient_dao(conn : Annotated[Connection, Depends(get_db)]) -> Ingredi
 
 def get_like_dao(conn : Annotated[Connection, Depends(get_db)]) -> LikeDao:
     return LikeDao(conn)
+
+def get_favourite_dao(conn : Annotated[Connection, Depends(get_db)]) -> FavouriteDao:
+    return FavouriteDao(conn)
 
 def get_recipe_dao(conn : Annotated[Connection, Depends(get_db)]) -> RecipeDao:
     return RecipeDao(conn)

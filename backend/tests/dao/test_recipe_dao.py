@@ -1,3 +1,5 @@
+import pytest
+
 from src.dao.daos import RecipeDao
 from src.models.ingredient import Ingredient
 from src.models.recipe import Recipe
@@ -98,3 +100,53 @@ def test_get_recipe_by_id():
     )
 
     assert actual_recipe == expected_recipe
+
+
+@pytest.mark.parametrize(
+    "rowcount, expected_result",
+    [
+        (1, True),
+        (3, True),
+        (0, False)
+    ]
+)
+def test_delete_recipe_by_id(rowcount, expected_result):
+    fake_db = FakeDatabase()
+    fake_db.mock_rowcount(rowcount)
+
+    recipe_dao = RecipeDao(fake_db.get_connection())
+
+    # Delete the recipe
+    result = recipe_dao.delete_recipe_by_id(1)
+
+    # Check the SQL query and parameters
+    fake_db.connection.execute.assert_called_once_with(
+        """
+                DELETE FROM recipe
+                WHERE recipe_id = %s;
+                """,
+        (1,)
+    )
+
+    # Check the transaction was committed
+    fake_db.connection.commit.assert_called_once()
+
+    # Check the returned result
+    assert result is expected_result
+
+
+def test_delete_recipe_by_id_database_error():
+    fake_db = FakeDatabase()
+    fake_db.connection.execute.side_effect = Exception("Database error")
+
+    recipe_dao = RecipeDao(fake_db.get_connection())
+
+    # Attempt to delete the recipe and check the exception is raised
+    with pytest.raises(Exception, match="Database error"):
+        recipe_dao.delete_recipe_by_id(1)
+
+    # Check the transaction was rolled back
+    fake_db.connection.rollback.assert_called_once()
+
+    # Check no commit occurred
+    fake_db.connection.commit.assert_not_called()

@@ -4,31 +4,56 @@ import RecipeImage from '../../Components/Recipe/RecipeImage/RecipeImage';
 import CommentsSection from '../../Components/Recipe/CommentsSection/CommentsSection';
 import { getRecipe } from './DisplayRecipeService';
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
+import { useAuthContext } from '../../api/auth/AuthContext';
 
 function DisplayRecipe() {
   const { recipe_id } = useParams();
-  const [recipe, setRecipe] = useState(null);
+  const [recipe_response, setRecipe_response] = useState(null);
+  const navigate = useNavigate();
+  const { user } = useAuthContext();
 
   useEffect(() => {
     getRecipe(recipe_id)
-      .then((data) => setRecipe(data))
+      .then((data) => setRecipe_response(data))
       .catch((error) => console.error(error));
   }, [recipe_id]);
 
-  if (recipe == null) {
+  async function handleRecipeAction(actionFunction, id=recipe_response.recipe.recipe_id, ...args) {
+
+      if (!user) {
+          navigate("/login");
+          return false;
+      }
+      
+      try {
+        
+        await actionFunction(id, ...args);
+
+        const updatedRecipe = await getRecipe(recipe_id);
+
+        setRecipe_response(updatedRecipe);
+        return true;
+
+      } catch (error) {
+          console.error("Failed to update recipe:", error);
+          return false;
+      }
+  }
+
+  if (recipe_response == null) {
     return <p>Loading recipe...</p>;
   }
 
   return (
     <main className="RecipePage">
       <section className="RecipeContent">
-        <RecipeImage imageBlob={recipe.image_blob} title={recipe.title} />
-        <RecipeDetails recipe={recipe} />
+        <RecipeImage imageBlob={recipe_response.recipe.image_blob} title={recipe_response.recipe.title} />
+        <RecipeDetails recipe_response={recipe_response} handleRecipeAction={handleRecipeAction} />
       </section>
 
       <section className="CommentsSection">
-        <CommentsSection comments={recipe.comments} />
+        <CommentsSection user={user} comments={recipe_response.recipe.comments} handleRecipeAction={handleRecipeAction} />
       </section>
     </main>
   );

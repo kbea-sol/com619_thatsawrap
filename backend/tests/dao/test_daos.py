@@ -1,3 +1,4 @@
+from src.dao.favourite_dao import FavouriteDao
 from src.dao.user_dao import UserDao
 from src.dao.comment_dao import CommentDao
 from src.dao.ingredient_dao import IngredientDao
@@ -16,6 +17,7 @@ import pytest
     (daos.get_comment_dao, CommentDao),
     (daos.get_ingredient_dao, IngredientDao),
     (daos.get_like_dao, LikeDao),
+    (daos.get_favourite_dao, FavouriteDao),
     (daos.get_recipe_dao, RecipeDao),
     (daos.get_step_dao, StepDao),
 ])

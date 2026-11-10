@@ -1,7 +1,11 @@
 import './CommentsSection.css';
 import Comment from '../Comment/Comment';
+import { useState } from 'react';
+import { addComment } from './CommentSectionService';
 
-function CommentsSection({ comments }) {
+function CommentsSection({ user, comments, handleRecipeAction }) {
+  const [commentText, setCommentText] = useState("");
+
   return (
     <section className="CommentsSection">
       <div className="CommentsSectionHeading">
@@ -13,7 +17,7 @@ function CommentsSection({ comments }) {
           <ul>
             {comments.map((comment) => (
               <li key={comment.comment_id}>
-                <Comment commenter={comment.account_username} text={comment.comment_text} />
+                <Comment id={comment.comment_id} user={user} commenter={comment.account_username} text={comment.comment_text} handleRecipeAction={handleRecipeAction} />
               </li>
             ))}
           </ul>
@@ -25,9 +29,25 @@ function CommentsSection({ comments }) {
         <h2>Add Comment</h2>
       </div>
       <div className="CommentInput">
-        <textarea placeholder="Add your comment here..." rows={4} />
+        <textarea 
+          placeholder="Add your comment here..." rows={4}
+          value={commentText}
+          onChange={(event) => setCommentText(event.target.value)} 
+        />
+        
+        <button 
+          className="SubmitComment"
+          onClick={async () => {
+            const success = await handleRecipeAction(addComment, undefined, commentText);
 
-        <button className="SubmitComment">Post</button>
+            if (success) {
+                setCommentText("");
+            }
+          }}
+          disabled={!commentText.trim()}
+        >
+          Post
+        </button>
       </div>
     </section>
   );

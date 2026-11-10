@@ -5,7 +5,7 @@ import src.http_exceptions as cexcpt
 from src.dao.user_dao import UserDao
 from src.models.user import User
 from tests.fakes.fake_database import FakeDatabase
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 from datetime import timedelta, datetime
 from pytest import MonkeyPatch
 import jwt
@@ -238,3 +238,57 @@ def test_decode_token_bad_user(monkeypatch : MonkeyPatch):
     payload = auth.decode_token(token)
     assert payload == None
 
+
+def test_get_current_user_or_guest_returns_user():
+    mock_dao = MagicMock()
+    mock_session = MagicMock()
+    mock_user = MagicMock()
+
+    with patch(
+        "src.auth.session_auth.get_current_user",
+        return_value=mock_user
+    ) as mock_get_user:
+
+        # Retrieve the current user
+        result = session.get_current_user_or_guest(
+            mock_dao,
+            mock_session,
+            "valid_token"
+        )
+
+        # Check the correct arguments were passed
+        mock_get_user.assert_called_once_with(
+            "valid_token",
+            mock_dao,
+            mock_session
+        )
+
+        # Check the user was returned
+        assert result is mock_user
+
+
+def test_get_current_user_or_guest_returns_none_for_guest():
+    mock_dao = MagicMock()
+    mock_session = MagicMock()
+
+    with patch(
+        "src.auth.session_auth.get_current_user",
+        side_effect=HTTPException(status_code=401)
+    ) as mock_get_user:
+
+        # Attempt to retrieve the current user
+        result = session.get_current_user_or_guest(
+            mock_dao,
+            mock_session,
+            "invalid_token"
+        )
+
+        # Check the correct arguments were passed
+        mock_get_user.assert_called_once_with(
+            "invalid_token",
+            mock_dao,
+            mock_session
+        )
+
+        # Check the guest result
+        assert result is None

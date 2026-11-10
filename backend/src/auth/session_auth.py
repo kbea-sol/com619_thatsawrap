@@ -1,5 +1,5 @@
 from src.models.user import User
-from fastapi import Depends, Cookie
+from fastapi import Depends, Cookie, HTTPException
 import src.http_exceptions as http_exceptions
 from fastapi.security import OAuth2PasswordBearer
 from typing import Annotated
@@ -81,3 +81,14 @@ def get_current_user(
         raise http_exceptions.CREDENTIALS_EXCEPTION
     #Finally, return the user's information
     return user
+
+def get_current_user_or_guest(
+        dao : Annotated[UserDao, Depends(daos.get_user_dao)],
+        session: Annotated[SessionAuth, Depends(get_session)],
+        token : Annotated[str | None, Cookie(alias="access_token")] = None
+    ) -> User:
+    
+    try:
+        return get_current_user(token, dao, session)
+    except HTTPException:
+        return None

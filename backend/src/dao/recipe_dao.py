@@ -18,7 +18,7 @@ class RecipeDao:
         self.stepDao = daos.get_step_dao(conn)
         self.likeDao = daos.get_like_dao(conn)
 
-    def get_recipe_by_id(self, recipe_id: int) -> Recipe|None:
+    def get_recipe_by_id(self, recipe_id: int) -> Recipe:
 
         # Get the row from the recipe table
         row = self._conn.execute(
@@ -49,3 +49,20 @@ class RecipeDao:
         # Create and return the recipe object
         recipe = Recipe(*row, comments, ingredients, steps, nb_likes)
         return recipe
+
+    def delete_recipe_by_id(self, recipe_id: int) -> bool:
+        try:
+            cursor = self._conn.execute(
+                """
+                DELETE FROM recipe
+                WHERE recipe_id = %s;
+                """,
+                (recipe_id,)
+            )
+            self._conn.commit()
+
+            return cursor.rowcount > 0
+
+        except Exception:
+            self._conn.rollback()
+            raise
