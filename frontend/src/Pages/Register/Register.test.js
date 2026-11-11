@@ -13,7 +13,21 @@ vi.mock('react-router-dom', () => ({
 
 // Mock RegisterForm
 vi.mock('../../Components/RegisterForm/RegisterForm', () => ({
-  default: ({ onSuccess }) => <button onClick={onSuccess}>Test Registration Success</button>,
+  default: ({ onSuccess, onError, onAttempt }) => (
+    <div>
+      <button onClick={onSuccess}>
+        Test Registration Success
+      </button>
+
+      <button onClick={() => onError('Registration failed')}>
+        Test Registration Error
+      </button>
+
+      <button onClick={onAttempt}>
+        Test Registration Attempt
+      </button>
+    </div>
+  ),
 }));
 
 beforeEach(() => {
@@ -56,4 +70,41 @@ test('navigates home after successful registration', () => {
 
   expect(mockNavigate).toHaveBeenCalledWith('/');
   expect(mockNavigate).toHaveBeenCalledOnce();
+});
+
+// ERROR HANDLING
+
+test('displays registration errors', () => {
+  render(<Register />);
+
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: 'Test Registration Error',
+    }),
+  );
+
+  expect(screen.getByText('Registration failed')).toBeInTheDocument();
+});
+
+test('clears registration errors when another attempt starts', () => {
+  render(<Register />);
+
+  // Trigger an error
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: 'Test Registration Error',
+    }),
+  );
+
+  expect(screen.getByText('Registration failed')).toBeInTheDocument();
+
+  // Start another attempt
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: 'Test Registration Attempt',
+    }),
+  );
+
+  // Error should be cleared
+  expect(screen.queryByText('Registration failed')).not.toBeInTheDocument();
 });

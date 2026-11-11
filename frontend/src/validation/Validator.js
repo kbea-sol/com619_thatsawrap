@@ -41,6 +41,21 @@ class Validator {
 
     return null;
   }
+
+  //validate that the selected unit is accepted
+  static validateUnits(unit) {
+      if (!['metric', 'imperial'].includes(unit)) {
+          return 'Invalid unit selection.';
+      }
+      return null
+  }
+
+  static validateTheme(theme){
+    if (typeof theme !== 'boolean') {
+      return 'Invalid theme selection.';
+    }
+    return null
+  }
 }
 
 export default Validator;

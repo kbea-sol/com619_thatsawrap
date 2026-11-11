@@ -1,0 +1,92 @@
+
+import ProfileForm from '../../Components/Profile/ProfileForm/ProfileForm'
+import PasswordForm from '../../Components/Profile/PasswordForm/PasswordForm'
+import ProfileView from '../../Components/Profile/ProfileView/ProfileView'
+import './Profile.css'
+import { useAuthContext } from '../../api/auth/AuthContext';
+import { useState } from 'react'
+
+function Profile(){
+    const { user, loading, updateUser } = useAuthContext()
+    const [error, setError] = useState(null);
+
+    //Handle context switches
+    const [activeSection, setActiveSection] = useState('view')
+
+    if (loading) {
+        return <p>Loading...</p>
+    }
+
+    if (!user) {
+        return <p>Unable to load profile</p>
+    }
+
+    //update auth context, set active view and clear any errors
+    function handleUpdatedUser(updatedUser){
+        updateUser(updatedUser)
+        setActiveSection('view')
+        clearError()
+    }
+
+    function handlePasswordUpdated(){
+        setActiveSection('view')
+        clearError()
+    }
+
+    function handleCancel(){
+        setActiveSection('view')
+        clearError()
+    }
+
+    function handleError(msg){
+        setError(msg)
+    }
+
+    function clearError(){
+        setError(null)
+    }
+
+    return(
+        <div className="auth-page profile-page">
+            <h1>My Profile</h1>
+            {/**Display while active section is view */}
+            {activeSection === 'view' && (
+                <ProfileView 
+                    user={user}
+                    onUpdateProfile={() => setActiveSection('profile')}
+                    onUpdatePassword={() => setActiveSection('password')}
+                    onUpdateAvatar={() => setActiveSection('avatar')}
+                />
+            )}
+            {/**Display while active section is update profile */}
+            {activeSection === 'profile' && (
+                <ProfileForm 
+                    user={user}
+                    onSuccess={handleUpdatedUser}
+                    onCancel={handleCancel}
+                    onAttempt={clearError}
+                    onError={handleError}
+                />
+            )}
+            {/**Display while active section is update password */}
+            {activeSection === 'password' && (
+                <PasswordForm 
+                    onSuccess={handlePasswordUpdated}
+                    onCancel={handleCancel}
+                    onAttempt={clearError}
+                    onError={handleError}
+                />
+            )}
+            {/**Display while active section is update avatar */}
+            {activeSection === 'avatar' && (
+                <p>Avatar form</p>
+            )}
+            <p className="auth-error">
+                {/* reserve space */}
+                {error || '\u00A0'}
+            </p>
+        </div>
+    )
+}
+
+export default Profile

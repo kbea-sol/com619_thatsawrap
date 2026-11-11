@@ -1,25 +1,32 @@
 import './App.css';
-import Header from './Components/Header/Header';
-import DisplayRecipe from './Pages/DisplayRecipe/DisplayRecipe';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import GuestRoute from './Routes/GuestRoute/GuestRoute';
-import HomePage from './Pages/Home/HomePage';
+import Navbar from './Components/Navbar/Navbar';
+import DisplayRecipe from "./Pages/DisplayRecipe/DisplayRecipe";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import HomePage from "./Pages/Home/HomePage";
 import Login from './Pages/Login/Login';
 import Register from './Pages/Register/Register';
 import CreateRecipe from './Pages/CreateRecipe/CreateRecipe';
+import Profile from './Pages/Profile/Profile';
+import GuestRoute from './Routes/GuestRoute/GuestRoute';
+import UserRoute from './Routes/UserRoute/UserRoute';
 
 function App() {
   return (
     <BrowserRouter>
-      <Header />
+      <Navbar />
       <main className="app-main">
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/recipes/:recipe_id" element={<DisplayRecipe />} />
           <Route path="/recipes" element={<CreateRecipe />} />
+          {/* Ensure only guests can access these pages */}
           <Route element={<GuestRoute/>}>
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+          </Route>
+          {/* Ensure only users can access these pages */}
+          <Route element={<UserRoute/>}>
+            <Route path="/profile" element={<Profile />} />
           </Route>
         </Routes>
       </main>

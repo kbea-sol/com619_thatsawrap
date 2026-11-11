@@ -4,9 +4,8 @@ import { useState } from 'react';
 import './LoginForm.css';
 
 // Placeholder login form component
-function LoginForm({ onSuccess = () => {} }) {
+function LoginForm({ onSuccess = () => {}, onError = () => {}, onAttempt = () => {} }) {
   // https://react.dev/learn/managing-state
-  const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
 
   const { login } = useAuthContext();
@@ -14,8 +13,10 @@ function LoginForm({ onSuccess = () => {} }) {
   async function handleSubmit(event) {
     //stop the browser taking control. Handle the form from here.
     event.preventDefault();
-    //cleanup any previous error messages
-    setError(null);
+
+    //let caller know an attempt has started
+    onAttempt()
+
     //and disable the login button
     setLoading(true);
     try {
@@ -29,7 +30,7 @@ function LoginForm({ onSuccess = () => {} }) {
       //perform validation, if there are errors return these to the caller.
       const err = validate(username, password);
       if (err !== null) {
-        setError(err);
+        onError(err);
         console.log(err);
         return;
       }
@@ -42,7 +43,7 @@ function LoginForm({ onSuccess = () => {} }) {
       onSuccess();
     } catch (err) {
       console.log(err.message);
-      setError(err.message);
+      onError(err.message);
     } finally {
       setLoading(false);
     }
@@ -76,9 +77,6 @@ function LoginForm({ onSuccess = () => {} }) {
         <button className="submit" type="submit" disabled={loading}>
           Login
         </button>
-
-        {/* Conditionally displayed.*/}
-        {error && <p className="error-message">{error}</p>}
       </form>
     </div>
   );
