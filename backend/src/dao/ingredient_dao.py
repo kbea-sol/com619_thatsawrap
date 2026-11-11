@@ -30,5 +30,7 @@ class IngredientDao:
         if rows is not None:
             ingredients = [Ingredient(*row) for row in rows]
             return ingredients
-        else:
+
+        # Defensive programming, rows should never be None
+        else: # pragma: no cover
             return []  # Return an empty list if there are no ingredients

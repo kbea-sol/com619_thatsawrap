@@ -11,21 +11,24 @@ const mockRecipeResponse = {
             {
                 ingredient_id: 1,
                 ingredient_name: 'Chicken breast',
-                quantity: 200,
+                metric_quantity: 200,
+                imperial_quantity: 7,
                 metric_unit: 'g',
                 imperial_unit: 'oz',
             },
             {
                 ingredient_id: 2,
                 ingredient_name: 'Cheddar cheese',
-                quantity: 100,
+                metric_quantity: 100,
+                imperial_quantity: 4,
                 metric_unit: 'g',
                 imperial_unit: 'oz',
             },
             {
                 ingredient_id: 3,
                 ingredient_name: 'Tortilla wraps',
-                quantity: 4,
+                metric_quantity: 4,
+                imperial_quantity: 4,
                 metric_unit: '',
                 imperial_unit: '',
             },
@@ -81,8 +84,8 @@ describe('RecipeDetails', () => {
     it('displays ingredients using imperial units', () => {
         renderRecipeDetails('imperial');
 
-        expect(screen.getByText('200oz Chicken breast')).toBeInTheDocument();
-        expect(screen.getByText('100oz Cheddar cheese')).toBeInTheDocument();
+        expect(screen.getByText('7oz Chicken breast')).toBeInTheDocument();
+        expect(screen.getByText('4oz Cheddar cheese')).toBeInTheDocument();
         expect(screen.getByText('4 Tortilla wraps')).toBeInTheDocument();
     });
 

@@ -34,14 +34,16 @@ const mockRecipe = {
       {
         ingredient_id: 1,
         ingredient_name: 'Chicken breast',
-        quantity: 200,
+        metric_quantity: 200,
+        imperial_quantity: 7,
         metric_unit: 'g',
         imperial_unit: 'oz',
       },
       {
         ingredient_id: 2,
         ingredient_name: 'Cheddar cheese',
-        quantity: 100,
+        metric_quantity: 100,
+        imperial_quantity: 4,
         metric_unit: 'g',
         imperial_unit: 'oz',
       },
