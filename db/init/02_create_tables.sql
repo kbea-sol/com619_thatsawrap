@@ -16,7 +16,8 @@ CREATE TABLE measurement_unit (
     measurement_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     measurement_name TEXT NOT NULL UNIQUE,
     metric_unit TEXT NOT NULL,
-    imperial_unit TEXT NOT NULL
+    imperial_unit TEXT NOT NULL,
+    metric_to_imperial REAL NOT NULL
 );
 
 -- 1FK
@@ -45,7 +46,7 @@ CREATE TABLE recipe_ingredient (
     REFERENCES recipe (recipe_id) ON DELETE CASCADE,
     ingredient_id INTEGER NOT NULL
     REFERENCES ingredient (ingredient_id),
-    quantity INTEGER NOT NULL CHECK (quantity > 0),
+    metric_quantity INTEGER NOT NULL CHECK (metric_quantity > 0),
     sort_order INTEGER NOT NULL CHECK (sort_order > 0),
     PRIMARY KEY (recipe_id, ingredient_id)
 );

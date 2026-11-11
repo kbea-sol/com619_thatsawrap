@@ -51,13 +51,16 @@ export default RecipeDetails;
 function formatIngredientString(ingredient, unit_type) {
 
   var unit = ""
+  var quantity = ""
   if (unit_type == "metric") {
     unit = ingredient.metric_unit
+    quantity = ingredient.metric_quantity
   }
   else if (unit_type == "imperial") {
     unit = ingredient.imperial_unit
+    quantity = ingredient.imperial_quantity
   }
 
-  return `${ingredient.quantity}${unit} ${ingredient.ingredient_name}`
+  return `${quantity}${unit} ${ingredient.ingredient_name}`
 
 }
