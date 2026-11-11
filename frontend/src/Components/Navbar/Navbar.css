@@ -1,0 +1,69 @@
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--md-primary);
+    padding: var(--spacing-2) var(--spacing-4);
+    position: relative;
+}
+
+.navbar-brand h2 {
+    color: var(--md-on-primary);
+    font-family: var(--font-family-heading);
+    margin: 0;
+}
+
+.navbar-toggle {
+    background: none;
+    border: none;
+    color: var(--md-on-primary);
+    font-size: var(--font-size-2xl);
+    cursor: pointer;
+}
+
+.navbar-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    background-color: var(--md-primary);
+    list-style: none;
+    margin: 0;
+    padding: var(--spacing-2) 0;
+}
+
+.navbar-menu li a {
+    display: block;
+    text-align: right;
+    color: var(--md-primary-fixed);
+    text-decoration: none;
+    padding: var(--spacing-3) var(--spacing-4);
+    font-size: var(--font-size-lg);
+}
+
+.navbar-menu li a:hover {
+    text-decoration: underline;
+}
+
+.navbar-user {
+    text-align: right;
+    color: var(--md-on-primary);
+    padding: var(--spacing-3) var(--spacing-4);
+    font-size: var(--font-size-lg);
+    font-weight: bold;
+}
+
+.navbar-menu li button {
+    display: block;
+    text-align: right;
+    width: 100%;
+    background: none;
+    border: none;
+    color: var(--md-primary-fixed);
+    padding: var(--spacing-3) var(--spacing-4);
+    font-size: var(--font-size-lg);
+    cursor: pointer;
+}
+
+.navbar-menu li button:hover {
+    text-decoration: underline;
+}

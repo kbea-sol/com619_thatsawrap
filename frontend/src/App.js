@@ -1,18 +1,18 @@
 import './App.css';
-import { BrowserRouter, Routes, Route} from 'react-router-dom';
-import GuestRoute from './Routes/GuestRoute/GuestRoute';
-import UserRoute from './Routes/UserRoute/UserRoute';
-import Header from './Components/Header/Header';
-import HomePage from './Pages/Home/HomePage';
+import Navbar from './Components/Navbar/Navbar';
+import DisplayRecipe from "./Pages/DisplayRecipe/DisplayRecipe";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import HomePage from "./Pages/Home/HomePage";
 import Login from './Pages/Login/Login';
 import Register from './Pages/Register/Register';
 import Profile from './Pages/Profile/Profile';
-import DisplayRecipe from './Pages/DisplayRecipe/DisplayRecipe';
+import GuestRoute from './Routes/GuestRoute/GuestRoute';
+import UserRoute from './Routes/UserRoute/UserRoute';
 
 function App() {
   return (
     <BrowserRouter>
-      <Header />
+      <Navbar />
       <main className="app-main">
         <Routes>
           <Route path="/" element={<HomePage />} />
