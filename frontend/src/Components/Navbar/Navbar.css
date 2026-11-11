@@ -43,3 +43,27 @@
 .navbar-menu li a:hover {
     text-decoration: underline;
 }
+
+.navbar-user {
+    text-align: right;
+    color: var(--md-on-primary);
+    padding: var(--spacing-3) var(--spacing-4);
+    font-size: var(--font-size-lg);
+    font-weight: bold;
+}
+
+.navbar-menu li button {
+    display: block;
+    text-align: right;
+    width: 100%;
+    background: none;
+    border: none;
+    color: var(--md-primary-fixed);
+    padding: var(--spacing-3) var(--spacing-4);
+    font-size: var(--font-size-lg);
+    cursor: pointer;
+}
+
+.navbar-menu li button:hover {
+    text-decoration: underline;
+}
