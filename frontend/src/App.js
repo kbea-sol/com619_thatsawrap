@@ -6,6 +6,7 @@ import GuestRoute from './Routes/GuestRoute/GuestRoute';
 import HomePage from './Pages/Home/HomePage';
 import Login from './Pages/Login/Login';
 import Register from './Pages/Register/Register';
+import CreateRecipe from './Pages/CreateRecipe/CreateRecipe';
 
 function App() {
   return (
@@ -15,6 +16,7 @@ function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/recipes/:recipe_id" element={<DisplayRecipe />} />
+          <Route path="/recipes" element={<CreateRecipe />} />
           <Route element={<GuestRoute/>}>
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
