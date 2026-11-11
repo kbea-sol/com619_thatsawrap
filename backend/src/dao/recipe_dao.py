@@ -1,14 +1,20 @@
-<<<<<<< HEAD
-
 import psycopg
 from psycopg import Connection
+import os
 
-from src.models.recipe import Recipe, RecipeStep, RecipeIngredient
-
+import src.http_exceptions as http_exceptions
+from src.models.user import User
+from datetime import datetime, timezone
+from src.models.recipe import Recipe
 
 class RecipeDao:
     def __init__(self, conn: Connection):
+        import src.dao.daos as daos
         self._conn = conn
+        self.commentDao = daos.get_comment_dao(conn)
+        self.ingredientDao = daos.get_ingredient_dao(conn)
+        self.stepDao = daos.get_step_dao(conn)
+        self.likeDao = daos.get_like_dao(conn)
 
     def get_or_create_ingredient(self, name: str) -> int:
         # Find an existing ingredient by name or create it.
@@ -75,28 +81,8 @@ class RecipeDao:
         recipe.recipe_id = recipe_id
 
         return recipe_id
-=======
-import os
-import psycopg
-from psycopg import Connection
 
-import src.http_exceptions as http_exceptions
-from src.models.user import User
-from datetime import datetime, timezone
-from src.models.recipe import Recipe
-
-#returns a basic user model from the database
-#relies on a connection, which isn't handed directly back from psycopg. 
-class RecipeDao:
-    def __init__(self, conn : Connection):
-        import src.dao.daos as daos
-        self._conn = conn
-        self.commentDao = daos.get_comment_dao(conn)
-        self.ingredientDao = daos.get_ingredient_dao(conn)
-        self.stepDao = daos.get_step_dao(conn)
-        self.likeDao = daos.get_like_dao(conn)
-
-    def get_recipe_by_id(self, recipe_id: int) -> Recipe:
+    def get_recipe_by_id(self, recipe_id: int) -> Recipe|None:
 
         # Get the row from the recipe table
         row = self._conn.execute(
@@ -127,24 +113,3 @@ class RecipeDao:
         # Create and return the recipe object
         recipe = Recipe(*row, comments, ingredients, steps, nb_likes)
         return recipe
-<<<<<<< HEAD
->>>>>>> 83495787d2d26b76b9e1ef85fb8ac6d559bfc5e6
-=======
-
-    def delete_recipe_by_id(self, recipe_id: int) -> bool:
-        try:
-            cursor = self._conn.execute(
-                """
-                DELETE FROM recipe
-                WHERE recipe_id = %s;
-                """,
-                (recipe_id,)
-            )
-            self._conn.commit()
-
-            return cursor.rowcount > 0
-
-        except Exception:
-            self._conn.rollback()
-            raise
->>>>>>> ac70982ca5f2ff11338ee281f44c34a6ce978a94
