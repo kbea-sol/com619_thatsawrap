@@ -1,7 +1,33 @@
 import { callApi } from '../../api/api';
+/**
+ * Creates a recipe.
+ *
+ * Assumed backend contract:
+ * POST /api/recipes
+ * multipart/form-data fields:
+ *   title, visibility, ingredients (JSON array), steps (JSON array), image (optional file)
+ *
+ * If your API uses different field names or a different endpoint, change them here.
+ */
+export async function createRecipe(recipe) {
+  const formData = new FormData();
+
+  formData.append('title', recipe.title);
+  formData.append('visibility', recipe.visibility);
+  formData.append('ingredients', JSON.stringify(recipe.ingredients));
+  formData.append('steps', JSON.stringify(recipe.steps));
+  if (recipe.image) {
+    formData.append('image', recipe.image);
+  }
+
+  return callApi('/api/recipes', {
+    method: 'POST',
+    body: formData,
+    });
+  }
 
 // Update an ingredient field
-function updateIngredient(index, field, value) {
+export function updateIngredient(index, field, value, setIngredients) {
   setIngredients((currentIngredients) =>
     currentIngredients.map((ingredient, itemIndex) =>
       itemIndex === index
@@ -12,7 +38,7 @@ function updateIngredient(index, field, value) {
 }
 
 // Add a new ingredient
-function addIngredient() {
+export function addIngredient(setIngredients) {
   setIngredients((currentIngredients) => [
     ...currentIngredients,
     {
@@ -24,7 +50,7 @@ function addIngredient() {
 }
 
 // Remove an ingredient
-function removeIngredient(index) {
+export function removeIngredient(index, setIngredients) {
   setIngredients((currentIngredients) =>
     currentIngredients.filter(
       (_, itemIndex) => itemIndex !== index
@@ -33,7 +59,7 @@ function removeIngredient(index) {
 }
 
 // Update a method step
-function updateStep(index, value) {
+export function updateStep(index, value, setSteps) {
   setSteps((currentSteps) =>
     currentSteps.map((step, itemIndex) =>
       itemIndex === index ? value : step
@@ -42,19 +68,19 @@ function updateStep(index, value) {
 }
 
 // Add a method step
-function addStep() {
+export function addStep(setSteps) {
   setSteps((currentSteps) => [...currentSteps, '']);
 }
 
 // Remove a method step
-function removeStep(index) {
+export function removeStep(index, setSteps) {
   setSteps((currentSteps) =>
     currentSteps.filter((_, itemIndex) => itemIndex !== index)
   );
 }
 
 // Submit the recipe
-async function handleSubmit(event) {
+export async function handleSubmit(event, setError, setSuccess, setSubmitting, setTitle, setPrivacy, setImage, setIngredients, setSteps) {
   event.preventDefault();
 
   setError('');

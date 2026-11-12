@@ -1,7 +1,7 @@
 
 import './CreateRecipe.css';
 import { useEffect, useRef, useState } from 'react';
-import { createRecipe } from './CreateRecipeService';
+import { addIngredient, addStep,  createRecipe, handleSubmit, removeIngredient, removeStep, updateIngredient, updateStep } from './CreateRecipeService';
 
 function CreateRecipe() {
   const [title, setTitle] = useState('');
@@ -33,7 +33,7 @@ function CreateRecipe() {
     <main className="CreateRecipePage">
       <form
         className="CreateRecipeContent"
-        onSubmit={handleSubmit}
+        onSubmit={()=>handleSubmit(setError, setSuccess, setSubmitting, setTitle, setPrivacy, setImage, setIngredients, setSteps)}
       >
         {/* Recipe image */}
         <section className="CreateRecipeImageSection">
@@ -140,7 +140,8 @@ function CreateRecipe() {
                       updateIngredient(
                         index,
                         'name',
-                        event.target.value
+                        event.target.value,
+                        setIngredients
                       )
                     }
                   />
@@ -156,7 +157,8 @@ function CreateRecipe() {
                       updateIngredient(
                         index,
                         'quantity',
-                        event.target.value
+                        event.target.value,
+                        setIngredients
                       )
                     }
                   />
@@ -168,7 +170,8 @@ function CreateRecipe() {
                       updateIngredient(
                         index,
                         'measurement',
-                        event.target.value
+                        event.target.value,
+                        setIngredients
                       )
                     }
                   >
@@ -182,7 +185,7 @@ function CreateRecipe() {
                   <button
                     type="button"
                     className="CreateRecipeRemoveButton"
-                    onClick={() => removeIngredient(index)}
+                    onClick={() => removeIngredient(index, setIngredients)}
                     aria-label={`Remove ingredient ${index + 1}`}
                   >
                     ×
@@ -194,7 +197,7 @@ function CreateRecipe() {
             <button
               type="button"
               className="CreateRecipeAddButton"
-              onClick={addIngredient}
+              onClick={()=>addIngredient(setIngredients)}
             >
               + Add ingredient
             </button>
@@ -216,14 +219,14 @@ function CreateRecipe() {
                     rows={2}
                     value={step}
                     onChange={(event) =>
-                      updateStep(index, event.target.value)
+                      updateStep(index, event.target.value, setSteps)
                     }
                   />
 
                   <button
                     type="button"
                     className="CreateRecipeRemoveButton"
-                    onClick={() => removeStep(index)}
+                    onClick={() => removeStep(index, setSteps)}
                     aria-label={`Remove method step ${index + 1}`}
                   >
                     ×
@@ -235,7 +238,7 @@ function CreateRecipe() {
             <button
               type="button"
               className="CreateRecipeAddButton"
-              onClick={addStep}
+              onClick={()=>addStep(setSteps)}
             >
               + Add step
             </button>
