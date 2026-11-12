@@ -31,7 +31,10 @@ fi
 # Recreate the database schema
 "${DB_COMMAND[@]}" < "${INIT_PATH}/02_create_tables.sql"
 
+# Create the views
+"${DB_COMMAND[@]}" < "${INIT_PATH}/03_create_views.sql"
+
 # Populate the database
-"${DB_COMMAND[@]}" < "${INIT_PATH}/03_populate_tables.sql"
+"${DB_COMMAND[@]}" < "${INIT_PATH}/04_populate_tables.sql"
 
 echo "Database reset complete."

@@ -4,6 +4,8 @@ from dataclasses import dataclass
 class Ingredient:
     ingredient_id : int
     ingredient_name: str
-    quantity: int
     sort_order: int
-    measurement_id : int
+    metric_unit : str
+    imperial_unit : str
+    metric_quantity: int
+    imperial_quantity: int

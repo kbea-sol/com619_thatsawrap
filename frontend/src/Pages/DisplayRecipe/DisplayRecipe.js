@@ -21,24 +21,26 @@ function DisplayRecipe() {
 
   async function handleRecipeAction(actionFunction, id=recipe_response.recipe.recipe_id, ...args) {
 
-      if (!user) {
-          navigate("/login");
-          return false;
-      }
+    console.log(user);
+
+    if (!user) {
+        navigate("/login");
+        return false;
+    }
+    
+    try {
       
-      try {
-        
-        await actionFunction(id, ...args);
+      await actionFunction(id, ...args);
 
-        const updatedRecipe = await getRecipe(recipe_id);
+      const updatedRecipe = await getRecipe(recipe_id);
 
-        setRecipe_response(updatedRecipe);
-        return true;
+      setRecipe_response(updatedRecipe);
+      return true;
 
-      } catch (error) {
-          console.error("Failed to update recipe:", error);
-          return false;
-      }
+    } catch (error) {
+        console.error("Failed to update recipe:", error);
+        return false;
+    }
   }
 
   if (recipe_response == null) {
@@ -49,7 +51,7 @@ function DisplayRecipe() {
     <main className="RecipePage">
       <section className="RecipeContent">
         <RecipeImage imageBlob={recipe_response.recipe.image_blob} title={recipe_response.recipe.title} />
-        <RecipeDetails recipe_response={recipe_response} handleRecipeAction={handleRecipeAction} />
+        <RecipeDetails recipe_response={recipe_response} handleRecipeAction={handleRecipeAction} unit_type={user?.units ?? "metric"} />
       </section>
 
       <section className="CommentsSection">
