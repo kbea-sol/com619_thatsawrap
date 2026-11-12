@@ -31,8 +31,22 @@ const mockRecipe = {
     image_blob: 'base64,abc123',
     nb_likes: 12,
     ingredients: [
-      { ingredient_id: 1, name: 'Chicken breast' },
-      { ingredient_id: 2, name: 'Cheddar cheese' },
+      {
+        ingredient_id: 1,
+        ingredient_name: 'Chicken breast',
+        metric_quantity: 200,
+        imperial_quantity: 7,
+        metric_unit: 'g',
+        imperial_unit: 'oz',
+      },
+      {
+        ingredient_id: 2,
+        ingredient_name: 'Cheddar cheese',
+        metric_quantity: 100,
+        imperial_quantity: 4,
+        metric_unit: 'g',
+        imperial_unit: 'oz',
+      },
     ],
     steps: [
       { step_number: 1, instruction: 'Cook the chicken.' },
@@ -127,14 +141,13 @@ describe('DisplayRecipe', () => {
   it('displays the recipe ingredients and method', async () => {
     renderDisplayRecipe();
 
-    for (const ingredient of mockRecipe.recipe.ingredients) {
-      expect(await screen.findByText(ingredient.name)).toBeInTheDocument();
-    }
+    expect(await screen.findByText('200g Chicken breast')).toBeInTheDocument();
+    expect(await screen.findByText('100g Cheddar cheese')).toBeInTheDocument();
 
     for (const step of mockRecipe.recipe.steps) {
-      expect(await screen.findByText(step.instruction)).toBeInTheDocument();
+        expect(await screen.findByText(step.instruction)).toBeInTheDocument();
     }
-  });
+});
 
   it('displays the recipe comments', async () => {
     renderDisplayRecipe();

@@ -332,13 +332,17 @@ def test_get_recipe_successful(user_account_bool):
                 comment_text="VeryMiniIndeed",
                 created_at=datetime.now()
             )],
-            ingredients=[Ingredient(
-                ingredient_id=10,
-                ingredient_name="Ketchup",
-                quantity=1,
-                sort_order=5,
-                measurement_id=1
-            )],
+            ingredients=[
+                Ingredient(
+                    ingredient_id=10,
+                    ingredient_name="Ketchup",
+                    sort_order=5,
+                    metric_unit="ml",
+                    imperial_unit="dollop",
+                    metric_quantity=1,
+                    imperial_quantity=1
+                )
+            ],
             steps=[Step(
                 step_number=1,
                 instruction="Put Ketchup On It"

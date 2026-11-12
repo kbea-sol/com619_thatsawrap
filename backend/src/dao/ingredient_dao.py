@@ -3,8 +3,6 @@ from psycopg import Connection
 from datetime import datetime, timezone
 from src.models.ingredient import Ingredient
 
-#returns a basic user model from the database
-#relies on a connection, which isn't handed directly back from psycopg. 
 class IngredientDao:
     def __init__(self, conn : Connection):
         self._conn = conn
@@ -12,23 +10,27 @@ class IngredientDao:
     def get_ingredients_for_recipe(self, recipe_id: int) -> list[Ingredient]:
         # Query the database
         rows = self._conn.execute(
-            """SELECT
-                i.ingredient_id,
-                i.ingredient_name,
-                ri.quantity,
-                ri.sort_order,
-                i.measurement_id
-            FROM recipe_ingredient ri
-            JOIN ingredient i
-                ON ri.ingredient_id = i.ingredient_id
-            WHERE ri.recipe_id = %s;
+            """
+            SELECT
+                ingredient_id,
+                ingredient_name,
+                sort_order,
+                metric_unit,
+                imperial_unit,
+                metric_quantity,
+                imperial_quantity
+            FROM recipe_ingredients_view
+            WHERE recipe_id = %s
+            ORDER BY sort_order;
             """,
-            (recipe_id,),
+        (recipe_id,),
         ).fetchall()
 
         # Transform the rows into Ingredient objects and return the list
         if rows is not None:
             ingredients = [Ingredient(*row) for row in rows]
             return ingredients
-        else:
-            return []  # Return an empty list if there are no comments
+
+        # Defensive programming, rows should never be None
+        else: # pragma: no cover
+            return []  # Return an empty list if there are no ingredients
