@@ -1,0 +1,146 @@
+import { callApi } from '../../api/api';
+/**
+ * Creates a recipe.
+ *
+ * Assumed backend contract:
+ * POST /api/recipes
+ * multipart/form-data fields:
+ *   title, visibility, ingredients (JSON array), steps (JSON array), image (optional file)
+ *
+ * If your API uses different field names or a different endpoint, change them here.
+ */
+export async function createRecipe(recipe) {
+  const formData = new FormData();
+
+  formData.append('title', recipe.title);
+  formData.append('visibility', recipe.visibility);
+  formData.append('ingredients', JSON.stringify(recipe.ingredients));
+  formData.append('steps', JSON.stringify(recipe.steps));
+  if (recipe.image) {
+    formData.append('image', recipe.image);
+  }
+
+  return callApi('/api/recipes', {
+    method: 'POST',
+    body: formData,
+    });
+  }
+
+// Update an ingredient field
+export function updateIngredient(index, field, value, setIngredients) {
+  setIngredients((currentIngredients) =>
+    currentIngredients.map((ingredient, itemIndex) =>
+      itemIndex === index
+        ? { ...ingredient, [field]: value }
+        : ingredient
+    )
+  );
+}
+
+// Add a new ingredient
+export function addIngredient(setIngredients) {
+  setIngredients((currentIngredients) => [
+    ...currentIngredients,
+    {
+      name: '',
+      quantity: '',
+      measurement: '',
+    },
+  ]);
+}
+
+// Remove an ingredient
+export function removeIngredient(index, setIngredients) {
+  setIngredients((currentIngredients) =>
+    currentIngredients.filter(
+      (_, itemIndex) => itemIndex !== index
+    )
+  );
+}
+
+// Update a method step
+export function updateStep(index, value, setSteps) {
+  setSteps((currentSteps) =>
+    currentSteps.map((step, itemIndex) =>
+      itemIndex === index ? value : step
+    )
+  );
+}
+
+// Add a method step
+export function addStep(setSteps) {
+  setSteps((currentSteps) => [...currentSteps, '']);
+}
+
+// Remove a method step
+export function removeStep(index, setSteps) {
+  setSteps((currentSteps) =>
+    currentSteps.filter((_, itemIndex) => itemIndex !== index)
+  );
+}
+
+// Submit the recipe
+export async function handleSubmit(event, setError, setSuccess, setSubmitting, setTitle, setPrivacy, setImage, setIngredients, setSteps) {
+  event.preventDefault();
+
+  setError('');
+  setSuccess('');
+
+  const cleanedIngredients = ingredients
+    .map((ingredient) => ({
+      name: ingredient.name.trim(),
+      quantity: ingredient.quantity.trim(),
+      measurement: ingredient.measurement,
+    }))
+    .filter((ingredient) => ingredient.name);
+
+  const cleanedSteps = steps
+    .map((step) => step.trim())
+    .filter(Boolean);
+
+  if (!title.trim()) {
+    setError('Please enter a recipe title.');
+    return;
+  }
+
+  if (cleanedIngredients.length === 0) {
+    setError('Please add at least one ingredient.');
+    return;
+  }
+
+  if (cleanedSteps.length === 0) {
+    setError('Please add at least one method step.');
+    return;
+  }
+
+  setSubmitting(true);
+
+  try {
+    await createRecipe({
+      title: title.trim(),
+      privacy,
+      image,
+      ingredients: cleanedIngredients,
+      steps: cleanedSteps,
+    });
+
+    setSuccess('Your recipe has been created.');
+
+    setTitle('');
+    setPrivacy('private');
+    setImage(null);
+    setIngredients([]);
+    setSteps([]);
+
+    if (imageInputRef.current) {
+      imageInputRef.current.value = '';
+    }
+  } catch (submitError) {
+    setError(
+      submitError.message ||
+      'There was a problem creating your recipe.'
+    );
+  } finally {
+    setSubmitting(false);
+  }
+}

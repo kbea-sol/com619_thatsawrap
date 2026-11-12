@@ -22,10 +22,12 @@ from src.models.user import UserProfile, User, UserProfileUpdate, PasswordUpdate
 from src.models.login import LoginResponse
 from src.controller.login_controller import LoginController
 from src.controller.profile_controller import ProfileController
+from src.controller.recipe_controller import RecipeController
 from src.dao import daos
 import src.controller.controllers as controllers
 import src.auth.session_auth as session_auth
 import src.http_exceptions as http_exceptions
+
 
 
 DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
@@ -155,10 +157,8 @@ def list_recipes(privacy: str = "public", is_favourite: bool = False): # pragma:
 
 
 @app.post("/api/recipes")
-def create_recipe(): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # implementation yet to be done
-    pass
+def create_recipe(controller: Annotated[RecipeController, Depends(controllers.get_recipe_controller)]):
+    return controller.create_recipe("""recipe""")
 
 
 @app.get("/api/recipes/{recipe_id}")
