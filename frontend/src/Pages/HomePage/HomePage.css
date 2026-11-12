@@ -57,6 +57,14 @@
     anchor-name: --recipe-card-carousel;
 }
 
+.recipe-title-container {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
 .recipe-card-list {
     box-sizing: border-box;
     width: 100%;
@@ -64,7 +72,7 @@
     
     overflow-x: hidden;
     overflow-y: hidden;
-    scroll-snap-type: mandatory;
+    scroll-snap-type: x mandatory;
 
     columns: 1;
     column-gap: 20px;

@@ -265,3 +265,128 @@ def test_get_recipe_none_found():
 
     assert response.status_code == 404
 
+def test_get_all_recipes():
+    # Define the test return value
+
+    image = base64.b64encode(b"SeCrEtEnCoDeDwRaP").decode("utf-8")
+    test_recipes = [
+        {
+            "recipe_id": 1,
+            "created_by_account": 10,
+            "title": "Wow! Really Awesome Purrito",
+            "image": image,
+            "is_private": False,
+            "username": "aidanwilliams67",
+        },
+        {
+            "recipe_id": 2,
+            "created_by_account": 5,
+            "title": "Caesar and Desist!",
+            "image": image,
+            "is_private": False,
+            "username": "lanadelrey2",
+        }
+    ]
+
+    # Create the client
+    client = TestClient(server.app)
+
+    # Mock the method get_recipe_by_id (it is already tested in test_get_recipe_by_id)
+    mock_recipe_dao = MagicMock()
+    mock_recipe_dao.get_all_public_recipes.return_value = test_recipes
+    server.app.dependency_overrides[daos.get_recipe_dao] = lambda: mock_recipe_dao
+
+    # Check the response is OK
+    response = client.get(f"/api/recipes")
+
+    assert response.status_code == 200
+    assert response.json() == test_recipes
+    mock_recipe_dao.get_all_public_recipes.assert_called_once()
+    server.app.dependency_overrides.pop(daos.get_recipe_dao, None)
+
+def test_get_all_user_recipes():
+    # Define the test return value
+
+    image = base64.b64encode(b"SeCrEtEnCoDeDwRaP").decode("utf-8")
+    test_recipes = [
+        {
+            "recipe_id": 1,
+            "created_by_account": 10,
+            "title": "Wow! Really Awesome Purrito",
+            "image": image,
+            "is_private": False,
+            "username": "aidanwilliams67",
+        },
+        {
+            "recipe_id": 2,
+            "created_by_account": 10,
+            "title": "Caesar and Desist!",
+            "image": image,
+            "is_private": False,
+            "username": "aidanwilliams67",
+        }
+    ]
+
+    # Create the client
+    client = TestClient(server.app)
+
+    # Mock the method get_recipe_by_id (it is already tested in test_get_recipe_by_id)
+    mock_recipe_dao = MagicMock()
+    mock_recipe_dao.get_all_user_recipes.return_value = test_recipes
+    server.app.dependency_overrides[daos.get_recipe_dao] = lambda: mock_recipe_dao
+    server.app.dependency_overrides[session_auth.get_current_user] = lambda: User(account_id=10,username="aidanwilliams67", password_hash="PASSWORDHASH", pfp_blob=b"SeCrEtEnCoDeDwRaP", created_at=datetime(2026, 11, 11, 14, 30, 0), dark_mode=False, units="g")
+
+    # Check the response is OK
+    response = client.get(f"/api/user/recipes")
+
+    assert response.status_code == 200
+    assert response.json() == test_recipes
+    mock_recipe_dao.get_all_user_recipes.assert_called_once()
+    server.app.dependency_overrides.pop(daos.get_recipe_dao, None)
+
+
+def test_get_all_user_favourite_recipes():
+    # Define the test return value
+
+    image = base64.b64encode(b"SeCrEtEnCoDeDwRaP").decode("utf-8")
+    test_recipes = [
+        {
+            "recipe_id": 1,
+            "created_by_account": 10,
+            "title": "Wow! Really Awesome Purrito",
+            "image": image,
+            "is_private": False,
+            "username": "aidanwilliams67",
+        },
+        {
+            "recipe_id": 2,
+            "created_by_account": 10,
+            "title": "Caesar and Desist!",
+            "image": image,
+            "is_private": False,
+            "username": "aidanwilliams67",
+        }
+    ]
+
+    # Create the client
+    client = TestClient(server.app)
+
+    # Mock the method get_recipe_by_id (it is already tested in test_get_recipe_by_id)
+    mock_recipe_dao = MagicMock()
+    mock_recipe_dao.get_users_favourite_recipes.return_value = test_recipes
+    server.app.dependency_overrides[daos.get_recipe_dao] = lambda: mock_recipe_dao
+    server.app.dependency_overrides[session_auth.get_current_user] = lambda: User(account_id=10,
+                                                                                  username="aidanwilliams67",
+                                                                                  password_hash="PASSWORDHASH",
+                                                                                  pfp_blob=b"SeCrEtEnCoDeDwRaP",
+                                                                                  created_at=datetime(2026, 11, 11,
+                                                                                                      14, 30, 0),
+                                                                                  dark_mode=False, units="g")
+
+    # Check the response is OK
+    response = client.get(f"/api/user/favourite/recipes")
+
+    assert response.status_code == 200
+    assert response.json() == test_recipes
+    mock_recipe_dao.get_users_favourite_recipes.assert_called_once()
+    server.app.dependency_overrides.pop(daos.get_recipe_dao, None)

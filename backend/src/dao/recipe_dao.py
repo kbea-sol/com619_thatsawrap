@@ -50,7 +50,8 @@ class RecipeDao:
         recipe = Recipe(*row, comments, ingredients, steps, nb_likes)
         return recipe
     
-    def get_all_public_recipes(self) -> list[Recipe]|None:
+
+    def get_all_public_recipes(self):
         
         # return all recipes from recipe table
         rows = self._conn.execute(
@@ -61,8 +62,7 @@ class RecipeDao:
                     recipe.title,
                     recipe.recipe_image,
                     recipe.is_private,
-                    account.username,
-                    account.account_id
+                    account.username
                 FROM recipe
                 INNER JOIN account
                     ON recipe.created_by_account = account.account_id
@@ -82,6 +82,82 @@ class RecipeDao:
                     "recipe_image_blob": row[3],
                     "recipe_is_private": row[4],
                     "username": row[5]
+                }
+                returned_recipes.append(recipe)
+        
+        return returned_recipes
+
+
+    def get_all_user_recipes(self, user_id):
+
+        rows = self._conn.execute(
+            """
+                SELECT 
+                    recipe.recipe_id,
+                    recipe.created_by_account,
+                    recipe.title,
+                    recipe.recipe_image,
+                    recipe.is_private,
+                    account.username
+                FROM recipe
+                INNER JOIN account
+                    ON recipe.created_by_account = account.account_id
+                WHERE account_id = %s;
+            """,
+            (user_id,),
+        ).fetchall()
+
+        if rows is None:
+            return None
+        else:
+            returned_recipes = []
+            for row in rows:
+                recipe = {
+                    "recipe_id": row[0],
+                    "recipe_account_id": row[1],
+                    "recipe_title": row[2],
+                    "recipe_image_blob": row[3],
+                    "recipe_is_private": row[4],
+                    "username": row[5]
+                }
+                returned_recipes.append(recipe)
+        
+        return returned_recipes
+
+
+    def get_users_favourite_recipes(self, user_id):
+        rows = self._conn.execute(
+            """
+                SELECT 
+                    recipe.recipe_id,
+                    recipe.created_by_account,
+                    recipe.title,
+                    recipe.recipe_image,
+                    recipe.is_private,
+                    account.username
+                FROM recipe
+                INNER JOIN account
+                    ON recipe.created_by_account = account.account_id
+                INNER JOIN favourite 
+                    ON favourite.recipe_id = recipe.recipe_id
+                WHERE recipe.is_private = False AND
+                favourite.account_id = %s;
+            """,
+            (user_id,),
+        ).fetchall()
+
+        if rows is None:
+            return None
+        else:
+            returned_recipes = []
+            for row in rows:
+                recipe = {
+                    "recipe_id": row[0],
+                    "recipe_account_id": row[1],
+                    "recipe_title": row[2],
+                    "recipe_image_blob": row[3],
+                    "recipe_is_private": row[4],
+                    "recipe_author_username": row[5],
                 }
                 returned_recipes.append(recipe)
         
