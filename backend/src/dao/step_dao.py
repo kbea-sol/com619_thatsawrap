@@ -26,3 +26,14 @@ class StepDao:
             return steps
         else:
             return []  # Return an empty list if there are no comments
+
+    def write_steps_from_recipe(self, recipe_id, steps):
+        # Save recipe steps
+        for step in recipe.steps:
+            self._conn.execute(
+                """
+                INSERT INTO recipe_step (recipe_id, step_number, instruction)
+                VALUES (%s, %s, %s)
+                """,
+                (recipe_id, step.step_number, step.instruction)
+            )

@@ -156,9 +156,9 @@ def list_recipes(privacy: str = "public", is_favourite: bool = False): # pragma:
     pass
 
 
-@app.post("/api/recipes")
+@app.post("/api/recipes/{recipe}")
 def create_recipe(controller: Annotated[RecipeController, Depends(controllers.get_recipe_controller)]):
-    return controller.create_recipe("""recipe""")
+    return controller.create_recipe(recipe)
 
 
 @app.get("/api/recipes/{recipe_id}")

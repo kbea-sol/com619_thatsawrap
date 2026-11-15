@@ -13,7 +13,7 @@ export async function createRecipe(recipe) {
   const formData = new FormData();
 
   formData.append('title', recipe.title);
-  formData.append('visibility', recipe.visibility);
+  formData.append('is_private', recipe.is_private);
   formData.append('ingredients', JSON.stringify(recipe.ingredients));
   formData.append('steps', JSON.stringify(recipe.steps));
   if (recipe.image) {
@@ -80,7 +80,7 @@ export function removeStep(index, setSteps) {
 }
 
 // Submit the recipe
-export async function handleSubmit(event, setError, setSuccess, setSubmitting, setTitle, setPrivacy, setImage, setIngredients, setSteps) {
+export async function handleSubmit(event, setError, setSuccess, setSubmitting, setTitle, setPrivacy, setImage, setIngredients, setSteps, imageInputRef) {
   event.preventDefault();
 
   setError('');
@@ -95,8 +95,11 @@ export async function handleSubmit(event, setError, setSuccess, setSubmitting, s
     .filter((ingredient) => ingredient.name);
 
   const cleanedSteps = steps
-    .map((step) => step.trim())
-    .filter(Boolean);
+  .map((step, index) => ({
+    step_number: index + 1,
+    instruction: step.trim(),
+  }))
+  .filter((step) => step.instruction);
 
   if (!title.trim()) {
     setError('Please enter a recipe title.');
@@ -118,7 +121,7 @@ export async function handleSubmit(event, setError, setSuccess, setSubmitting, s
   try {
     await createRecipe({
       title: title.trim(),
-      privacy,
+      is_private: privacy == "private",
       image,
       ingredients: cleanedIngredients,
       steps: cleanedSteps,

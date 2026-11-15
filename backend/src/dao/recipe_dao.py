@@ -119,14 +119,7 @@ class RecipeDao:
                 ingredient.ingredient_id = ingredient_id
 
             # Save recipe steps
-            for step in recipe.steps:
-                self._conn.execute(
-                    """
-                    INSERT INTO recipe_step (recipe_id, step_number, instruction)
-                    VALUES (%s, %s, %s)
-                    """,
-                    (recipe_id, step.step_number, step.instruction)
-                )
+            self.step_dao.write_steps_from_recipe(recipe_id, recipe.steps)
 
         # Update the recipe object and return its ID
         recipe.recipe_id = recipe_id
