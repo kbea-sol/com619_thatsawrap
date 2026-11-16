@@ -4,7 +4,8 @@ import base64
 
 
 import uvicorn
-from fastapi import FastAPI, Depends, Response
+import json
+from fastapi import FastAPI, Depends, Response, Form, File, UploadFile
 from fastapi.security import OAuth2PasswordRequestForm
 from fastapi.encoders import jsonable_encoder
 from typing import Annotated
@@ -14,6 +15,8 @@ from src.dao.recipe_dao import RecipeDao
 from src.models.requests.CommentRequest import CommentRequest
 from src.models.responses.common_response import CommonResponse
 from src.models.responses.recipe_response import RecipeResponse
+from src.models.ingredient import Ingredient
+from src.models.step import Step
 from src.dao.like_dao import LikeDao
 from src.dao.favourite_dao import FavouriteDao
 from src.models.user import User
@@ -156,8 +159,33 @@ def list_recipes(privacy: str = "public", is_favourite: bool = False): # pragma:
     pass
 
 
-@app.post("/api/recipes/{recipe}")
-def create_recipe(controller: Annotated[RecipeController, Depends(controllers.get_recipe_controller)]):
+@app.post("/api/create-recipe")
+async def create_recipe(
+    controller: Annotated[RecipeController, Depends(controllers.get_recipe_controller)],
+    user: Annotated[User|None, Depends(session_auth.get_current_user_or_guest)],
+    title: str = Form(...),
+    is_private: bool = Form(...),
+    ingredients: str = Form(...),
+    steps: str = Form(...),
+    image: UploadFile = File(...)
+):
+
+    ingredients_data = json.loads(ingredients)
+    steps_data = json.loads(steps)
+    image_data = await image.read()
+
+    recipe = Recipe(
+        recipe_id=-1,
+        created_by_account = user.account_id,
+        title = title,
+        image_blob = image_data,
+        is_private = is_private,
+        comments = [],
+        ingredients = [Ingredient(**ingredient) for ingredient in ingredients_data],
+        steps = [Step(**step) for step in steps_data],
+        nb_likes = 0
+    )
+
     return controller.create_recipe(recipe)
 
 

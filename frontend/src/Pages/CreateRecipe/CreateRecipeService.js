@@ -20,7 +20,7 @@ export async function createRecipe(recipe) {
     formData.append('image', recipe.image);
   }
 
-  return callApi('/api/recipes', {
+  return callApi('/api/create-recipe', {
     method: 'POST',
     body: formData,
     });
@@ -42,7 +42,7 @@ export function addIngredient(setIngredients) {
   setIngredients((currentIngredients) => [
     ...currentIngredients,
     {
-      name: '',
+      ingredient_name: '',
       quantity: '',
       measurement: '',
     },
@@ -80,11 +80,17 @@ export function removeStep(index, setSteps) {
 }
 
 // Submit the recipe
-export async function handleSubmit(event, setError, setSuccess, setSubmitting, setTitle, setPrivacy, setImage, setIngredients, setSteps, imageInputRef) {
+export async function handleSubmit(event, setError, setSuccess, setSubmitting, title, privacy, image, ingredients, steps, imageInputRef) {
   event.preventDefault();
 
   setError('');
   setSuccess('');
+
+  console.log("title: " + title)
+  console.log("privacy: " + privacy)
+  console.log("image: " + image)
+  console.log("ingredients: " + ingredients)
+  console.log("steps: " + steps)
 
   const cleanedIngredients = ingredients
     .map((ingredient) => ({
