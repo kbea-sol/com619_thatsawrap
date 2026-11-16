@@ -42,7 +42,7 @@ export function addIngredient(setIngredients) {
   setIngredients((currentIngredients) => [
     ...currentIngredients,
     {
-      ingredient_name: '',
+      name: '',
       quantity: '',
       measurement: '',
     },

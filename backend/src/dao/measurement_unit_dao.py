@@ -29,3 +29,28 @@ class MeasurementUnitDao:
         except Exception:
             self._conn.rollback()
             raise
+
+    # Gets the value required to convert the given unit into metric
+    def get_conversion_to_metric(self, unit: str):
+
+        try:
+            # Query the database
+            multiplier_reciprical = self._conn.execute(
+                """
+                SELECT metric_to_imperial
+                FROM measurement_unit
+                WHERE imperial_unit %s;
+                """,
+            (unit,),
+            ).fetchone()
+
+            self._conn.commit()
+
+            if multiplier_reciprical:
+                return 1/multiplier_reciprical[0]
+            else:
+                return 1
+        
+        except Exception:
+            self._conn.rollback()
+            raise
