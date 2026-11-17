@@ -18,7 +18,6 @@ function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/recipes/:recipe_id" element={<DisplayRecipe />} />
-          <Route path="/create-recipe" element={<CreateRecipe />} />
           {/* Ensure only guests can access these pages */}
           <Route element={<GuestRoute/>}>
             <Route path="/login" element={<Login />} />
@@ -26,6 +25,7 @@ function App() {
           </Route>
           {/* Ensure only users can access these pages */}
           <Route element={<UserRoute/>}>
+            <Route path="/create-recipe" element={<CreateRecipe />} />
             <Route path="/profile" element={<Profile />} />
           </Route>
         </Routes>
