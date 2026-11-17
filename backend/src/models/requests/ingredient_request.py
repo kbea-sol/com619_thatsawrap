@@ -1,8 +1,8 @@
 from dataclasses import dataclass
-from src.models.recipe import Recipe
 
 @dataclass
 class IngredientRequest:
-    name: str
-    quantity: int
+    ingredient_name: str
+    quantity: int|None
     unit: str
+    sort_order: int|None

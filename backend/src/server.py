@@ -12,7 +12,9 @@ from typing import Annotated
 
 from src.dao.comment_dao import CommentDao
 from src.dao.recipe_dao import RecipeDao
-from src.models.requests.CommentRequest import CommentRequest
+from src.models.requests.comment_request import CommentRequest
+from src.models.requests.recipe_request import RecipeRequest
+from src.models.requests.ingredient_request import IngredientRequest
 from src.models.responses.common_response import CommonResponse
 from src.models.responses.recipe_response import RecipeResponse
 from src.models.ingredient import Ingredient
@@ -160,33 +162,31 @@ def list_recipes(privacy: str = "public", is_favourite: bool = False): # pragma:
 
 
 @app.post("/api/create-recipe")
-async def create_recipe(
-    controller: Annotated[RecipeController, Depends(controllers.get_recipe_controller)],
-    user: Annotated[User|None, Depends(session_auth.get_current_user_or_guest)],
-    title: str = Form(...),
-    is_private: bool = Form(...),
-    ingredients: str = Form(...),
-    steps: str = Form(...),
-    image: UploadFile = File(...)
+async def create_recipe( 
+    user: Annotated[User, Depends(session_auth.get_current_user)],
+    recipe_dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)],
+    title_in: str = Form(...),
+    is_private_in: bool = Form(...),
+    ingredients_in: str = Form(...),
+    steps_in: str = Form(...),
+    image_in: UploadFile|None = File(None)
 ):
+    
+    ingredients_data = json.loads(ingredients_in)
+    steps_data = json.loads(steps_in)
+    image_data = await image_in.read() if image_in else None
 
-    ingredients_data = json.loads(ingredients)
-    steps_data = json.loads(steps)
-    image_data = await image.read()
-
-    recipe = Recipe(
-        recipe_id=-1,
-        created_by_account = user.account_id,
-        title = title,
-        image_blob = image_data,
-        is_private = is_private,
-        comments = [],
-        ingredients = [Ingredient(**ingredient) for ingredient in ingredients_data],
-        steps = [Step(**step) for step in steps_data],
-        nb_likes = 0
+    recipe = RecipeRequest(
+        title=title_in,
+        image_blob=image_data,
+        is_private=is_private_in,
+        ingredients=[IngredientRequest(**ingredient) for ingredient in ingredients_data],
+        steps=[Step(**step) for step in steps_data],
     )
 
-    return controller.create_recipe(recipe)
+    created_recipe_id = recipe_dao.create_recipe(recipe, user.account_id)
+
+    return created_recipe_id
 
 
 @app.get("/api/recipes/{recipe_id}")

@@ -6,6 +6,8 @@ import src.http_exceptions as http_exceptions
 from src.models.user import User
 from datetime import datetime, timezone
 from src.models.recipe import Recipe
+from src.models.requests.recipe_request import RecipeRequest
+from src.models.requests.ingredient_request import IngredientRequest
 
 #returns a basic user model from the database
 #relies on a connection, which isn't handed directly back from psycopg. 
@@ -17,6 +19,7 @@ class RecipeDao:
         self.ingredientDao = daos.get_ingredient_dao(conn)
         self.stepDao = daos.get_step_dao(conn)
         self.likeDao = daos.get_like_dao(conn)
+        self.measurementUnitDao = daos.get_measurement_unit_dao(conn)
 
     def get_recipe_by_id(self, recipe_id: int) -> Recipe:
 
@@ -67,24 +70,7 @@ class RecipeDao:
             self._conn.rollback()
             raise
 
-    def get_or_create_ingredient(self, name: str) -> int:
-        # Find an existing ingredient by name or create it.
-        # Returns the ingredient ID.
-
-        row = self._conn.execute(
-            """
-            INSERT INTO ingredient (name)
-            VALUES (%s)
-            ON CONFLICT (name)
-            DO UPDATE SET name = EXCLUDED.name
-            RETURNING ingredient_id
-            """,
-            (name.strip().capitalize(),)
-        ).fetchone()
-
-        return row[0] # returns ingredient ID
-
-    def create_recipe(self, recipe: Recipe) -> int:
+    def create_recipe(self, recipe: RecipeRequest, created_by_account_id: int) -> int:
         # Save a recipe, its ingredients and its steps.
         # Returns the newly created recipe ID.
 
@@ -95,33 +81,41 @@ class RecipeDao:
             # Create the main recipe
             row = self._conn.execute(
                 """
-                INSERT INTO recipe (created_by_account, title, image, is_private)
+                INSERT INTO recipe (created_by_account, title, recipe_image, is_private)
                 VALUES (%s, %s, %s, %s)
                 RETURNING recipe_id
                 """,
-                (recipe.created_by_account, recipe.title, recipe.image, recipe.is_private)
+                (created_by_account_id, recipe.title, recipe.image_blob, recipe.is_private)
             ).fetchone()
 
             recipe_id = row[0]
 
             # Save ingredients and link them to the recipe
             for ingredient in recipe.ingredients:
-                ingredient_id = self.get_or_create_ingredient(ingredient.name)
+                # Get the ingredient if it exists in the database, otherwise add it
+                meas_id = self.measurementUnitDao.get_measurement_id(ingredient.unit)
+                ingredient_id = self.ingredientDao.get_or_create_ingredient(ingredient.ingredient_name, meas_id)
 
-                self._conn.execute(
-                    """
-                    INSERT INTO recipe_ingredient (recipe_id, ingredient_id, quantity, sort_order)
-                    VALUES (%s, %s, %s, %s)
-                    """,
-                    (recipe_id, ingredient_id, ingredient.quantity, ingredient.sort_order)
-                )
-
-                ingredient.ingredient_id = ingredient_id
+                # Add the ingredient/recipe to the link table
+                metric_quantity = int(ingredient.quantity) * self.measurementUnitDao.get_conversion_to_metric(ingredient.unit)
+                self.add_ingredient_to_recipe(recipe_id, ingredient_id, metric_quantity, ingredient.sort_order)
 
             # Save recipe steps
-            self.step_dao.write_steps_from_recipe(recipe_id, recipe.steps)
+            for step in recipe.steps:
+                self.stepDao.add_step_to_recipe(recipe_id, step)
 
-        # Update the recipe object and return its ID
-        recipe.recipe_id = recipe_id
+        self._conn.commit()
+        print(f"transaction status: {self._conn.info.transaction_status}")
 
+        # Return ID of the newly added recipe
         return recipe_id
+
+    def add_ingredient_to_recipe(self, recipe_id: int, ingredient_id: int, metric_quantity: int, sort_order: int):
+        with self._conn.transaction():
+            self._conn.execute(
+                """
+                INSERT INTO recipe_ingredient (recipe_id, ingredient_id, metric_quantity, sort_order)
+                VALUES (%s, %s, %s, %s)
+                """,
+                (recipe_id, ingredient_id, metric_quantity, sort_order)
+            )

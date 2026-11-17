@@ -12,12 +12,12 @@ import { callApi } from '../../api/api';
 export async function createRecipe(recipe) {
   const formData = new FormData();
 
-  formData.append('title', recipe.title);
-  formData.append('is_private', recipe.is_private);
-  formData.append('ingredients', JSON.stringify(recipe.ingredients));
-  formData.append('steps', JSON.stringify(recipe.steps));
+  formData.append('title_in', recipe.title);
+  formData.append('is_private_in', recipe.is_private);
+  formData.append('ingredients_in', JSON.stringify(recipe.ingredients));
+  formData.append('steps_in', JSON.stringify(recipe.steps));
   if (recipe.image) {
-    formData.append('image', recipe.image);
+    formData.append('image_in', recipe.image);
   }
 
   return callApi('/api/create-recipe', {
@@ -92,14 +92,15 @@ export async function handleSubmit(event, setError, setSuccess, setSubmitting, t
   console.log("ingredients: " + ingredients)
   console.log("steps: " + steps)
 
-  const cleanedIngredients = ingredients
-    .map((ingredient) => ({
-      name: ingredient.name.trim(),
+const cleanedIngredients = ingredients
+    .map((ingredient, index) => ({
+      ingredient_name: ingredient.name.trim(),
       quantity: ingredient.quantity.trim(),
-      measurement: ingredient.measurement,
+      unit: ingredient.measurement,
+      sort_order: index + 1
     }))
-    .filter((ingredient) => ingredient.name);
-
+    .filter((ingredient) => ingredient.ingredient_name)
+    
   const cleanedSteps = steps
   .map((step, index) => ({
     step_number: index + 1,

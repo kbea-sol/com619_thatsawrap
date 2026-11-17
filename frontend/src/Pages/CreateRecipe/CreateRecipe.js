@@ -175,10 +175,12 @@ function CreateRecipe() {
                     }
                   >
                     <option value="">Measurement</option>
-                    <option value="gram">Gram</option>
-                    <option value="ml">ml</option>
+                    <option value="g">g</option>
                     <option value="oz">oz</option>
-                    <option value="fluid oz">Fluid oz</option>
+                    <option value="ml">ml</option>
+                    <option value="fl oz">fl oz</option>
+                    <option value="cm">cm</option>
+                    <option value="in">in</option>
                   </select>
 
                   <button
