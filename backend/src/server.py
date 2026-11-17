@@ -184,7 +184,11 @@ async def create_recipe(
         steps=[Step(**step) for step in steps_data],
     )
 
-    created_recipe_id = recipe_dao.create_recipe(recipe, user.account_id)
+    try:
+        created_recipe_id = recipe_dao.create_recipe(recipe, user.account_id)
+    except Exception as e:
+        print(f"Exception: {e}")
+        raise http_exceptions.INVALID_RECIPE_DETAILS
 
     return created_recipe_id
 

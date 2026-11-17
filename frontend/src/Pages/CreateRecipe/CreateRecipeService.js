@@ -80,7 +80,7 @@ export function removeStep(index, setSteps) {
 }
 
 // Submit the recipe
-export async function handleSubmit(event, setError, setSuccess, setSubmitting, title, privacy, image, ingredients, steps, imageInputRef) {
+export async function handleSubmit(event, setError, setSuccess, setSubmitting, title, privacy, image, ingredients, steps, navigate) {
   event.preventDefault();
 
   setError('');
@@ -126,7 +126,7 @@ const cleanedIngredients = ingredients
   setSubmitting(true);
 
   try {
-    await createRecipe({
+    let new_recipe_id = await createRecipe({
       title: title.trim(),
       is_private: privacy == "private",
       image,
@@ -136,15 +136,8 @@ const cleanedIngredients = ingredients
 
     setSuccess('Your recipe has been created.');
 
-    setTitle('');
-    setPrivacy('private');
-    setImage(null);
-    setIngredients([]);
-    setSteps([]);
-
-    if (imageInputRef.current) {
-      imageInputRef.current.value = '';
-    }
+    navigate(`/recipes/${new_recipe_id}`)
+    
   } catch (submitError) {
     setError(
       submitError.message ||
