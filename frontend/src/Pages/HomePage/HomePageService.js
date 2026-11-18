@@ -9,8 +9,6 @@ export async function getAllRecipes() {
         }
     });
 
-  //console.log('Recipe data:', data);
-
   return data;
 }
 
@@ -79,7 +77,3 @@ export async function getUsersFavouriteRecipes() {
 
   }
 }
-
-
-  // TODO fix css of carousel headings
-  // TODO make method to fetch user's favourite recipes
