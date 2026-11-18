@@ -422,7 +422,6 @@ def test_get_recipe_successful(user_account_bool):
         server.app.dependency_overrides.pop(daos.get_favourite_dao, None)
         server.app.dependency_overrides.pop(session_auth.get_current_user_or_guest, None)
 
-
 def test_get_recipe_none_found():
     try:
         recipe_id = 99
@@ -449,6 +448,73 @@ def test_get_recipe_none_found():
         assert response.status_code == 404
     finally:
         server.app.dependency_overrides.pop(daos.get_recipe_dao, None)
+
+@pytest.mark.parametrize("logged_in_user", [
+    None, 
+    User(
+        1, "username", "password_hash", None, datetime.now(), False, "metric"
+    )
+])
+def test_get_recipe_private(logged_in_user):
+
+    try:
+        # Define the test recipe
+        recipe_id = 0
+        account_id = 3
+        test_recipe = Recipe(
+            recipe_id=recipe_id,
+            created_by_account=account_id,
+            title="superPrivate",
+            image_blob=None,
+            is_private = True,
+            comments=[Comment(
+                comment_id=2,
+                recipe_id=recipe_id,
+                account_username="alisha",
+                comment_text="VeryMiniIndeed",
+                created_at=datetime.now()
+            )],
+            ingredients=[],
+            steps=[],
+            nb_likes=0
+        )
+
+        # Create the client
+        client = TestClient(server.app)
+
+        # Create a MagicMock for the DAOs
+        mock_dao = MagicMock()
+
+        # Mock the DAO methods as they all have dedicated unit tests
+        mock_dao.get_recipe_by_id.return_value = test_recipe
+
+        # Override the DAOs in server.get_recipe with the mockdao
+        server.app.dependency_overrides[daos.get_recipe_dao] = lambda: mock_dao
+        server.app.dependency_overrides[daos.get_like_dao] = lambda: mock_dao
+        server.app.dependency_overrides[daos.get_favourite_dao] = lambda: mock_dao
+
+        # Override the user with the parameterised user
+        server.app.dependency_overrides[session_auth.get_current_user_or_guest] = lambda: logged_in_user
+
+        # Check the response is the correct exception
+        response = client.get(f"/api/recipes/{recipe_id}")
+
+        # Check the result of the API call is correct
+        assert response.status_code == 403
+        assert response.json() == {"detail": "Insufficient permissions to access content"}
+
+        # Check the mocks are called the correct number of times
+        mock_dao.get_recipe_by_id.assert_called_once()
+
+    
+
+    finally:
+        # Pop the patches
+        server.app.dependency_overrides.pop(daos.get_recipe_dao, None)
+        server.app.dependency_overrides.pop(daos.get_like_dao, None)
+        server.app.dependency_overrides.pop(daos.get_favourite_dao, None)
+        server.app.dependency_overrides.pop(session_auth.get_current_user_or_guest, None)
+
 
 @pytest.mark.parametrize("dao_result", [True, False])
 def test_like_recipe(dao_result):

@@ -66,6 +66,15 @@ VALUES (
     'The Ultimate Chicken Caesar Wrap',
     pg_read_binary_file('/images/Cheesy-Chicken-Wraps1.jpg'),
     FALSE
+),
+(
+    (
+        SELECT account_id FROM account
+        WHERE username = 'Aidan Williams'
+    ),
+    'The Super SecretUltimate Chicken Caesar Wrap',
+    pg_read_binary_file('/images/chicken-fajita-wraps-01.jpg'),
+    TRUE
 );
 
 -- RECIPE_INGREDIENT
