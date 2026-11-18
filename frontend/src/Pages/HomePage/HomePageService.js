@@ -28,7 +28,7 @@ export async function getCurrentUser() {
 
     return data;
 
-  } catch (error) {
+  } catch {
 
     return null
 
@@ -51,7 +51,7 @@ export async function getUsersRecipes() {
 
     return data
 
-  } catch (error) {
+  } catch {
 
     return null
 
@@ -73,7 +73,7 @@ export async function getUsersFavouriteRecipes() {
 
     return data
 
-  } catch (error) {
+  } catch {
 
     return null
 

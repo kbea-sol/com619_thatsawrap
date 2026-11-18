@@ -1,4 +1,3 @@
-
 -- ==========================================
 -- 02_SEED_DATA.SQL
 -- Complete recipe application test data
@@ -87,33 +86,56 @@ INSERT INTO ingredient (
 VALUES
 
 -- Weight
-('Chicken', (SELECT measurement_id FROM measurement_unit WHERE measurement_name = 'Weight')),
-('Lettuce', (SELECT measurement_id FROM measurement_unit WHERE measurement_name = 'Weight')),
-('Parmesan', (SELECT measurement_id FROM measurement_unit WHERE measurement_name = 'Weight')),
-('Spinach', (SELECT measurement_id FROM measurement_unit WHERE measurement_name = 'Weight')),
-('Tomatoes', (SELECT measurement_id FROM measurement_unit WHERE measurement_name = 'Weight')),
-('Halloumi', (SELECT measurement_id FROM measurement_unit WHERE measurement_name = 'Weight')),
-('Feta Cheese', (SELECT measurement_id FROM measurement_unit WHERE measurement_name = 'Weight')),
-('Cheddar Cheese', (SELECT measurement_id FROM measurement_unit WHERE measurement_name = 'Weight')),
-('Beef Mince', (SELECT measurement_id FROM measurement_unit WHERE measurement_name = 'Weight')),
-('Rice', (SELECT measurement_id FROM measurement_unit WHERE measurement_name = 'Weight')),
-('Salmon', (SELECT measurement_id FROM measurement_unit WHERE measurement_name = 'Weight')),
-('Falafel', (SELECT measurement_id FROM measurement_unit WHERE measurement_name = 'Weight')),
-('Cucumber', (SELECT measurement_id FROM measurement_unit WHERE measurement_name = 'Weight')),
+('Chicken', (SELECT measurement_id FROM measurement_unit 
+    WHERE measurement_name = 'Weight')),
+('Lettuce', (SELECT measurement_id FROM measurement_unit 
+    WHERE measurement_name = 'Weight')),
+('Parmesan', (SELECT measurement_id FROM measurement_unit 
+    WHERE measurement_name = 'Weight')),
+('Spinach', (SELECT measurement_id FROM measurement_unit 
+    WHERE measurement_name = 'Weight')),
+('Tomatoes', (SELECT measurement_id FROM measurement_unit 
+    WHERE measurement_name = 'Weight')),
+('Halloumi', (SELECT measurement_id FROM measurement_unit 
+    WHERE measurement_name = 'Weight')),
+('Feta Cheese', (SELECT measurement_id FROM measurement_unit 
+    WHERE measurement_name = 'Weight')),
+('Cheddar Cheese', (SELECT measurement_id FROM measurement_unit 
+    WHERE measurement_name = 'Weight')),
+('Beef Mince', (SELECT measurement_id FROM measurement_unit 
+    WHERE measurement_name = 'Weight')),
+('Rice', (SELECT measurement_id FROM measurement_unit 
+    WHERE measurement_name = 'Weight')),
+('Salmon', (SELECT measurement_id FROM measurement_unit 
+    WHERE measurement_name = 'Weight')),
+('Falafel', (SELECT measurement_id FROM measurement_unit 
+    WHERE measurement_name = 'Weight')),
+('Cucumber', (SELECT measurement_id FROM measurement_unit 
+    WHERE measurement_name = 'Weight')),
 
 -- Volume
-('Caesar Dressing', (SELECT measurement_id FROM measurement_unit WHERE measurement_name = 'Volume')),
-('Honey', (SELECT measurement_id FROM measurement_unit WHERE measurement_name = 'Volume')),
-('BBQ Sauce', (SELECT measurement_id FROM measurement_unit WHERE measurement_name = 'Volume')),
-('Salsa', (SELECT measurement_id FROM measurement_unit WHERE measurement_name = 'Volume')),
-('Hummus', (SELECT measurement_id FROM measurement_unit WHERE measurement_name = 'Volume')),
-('Olive Oil', (SELECT measurement_id FROM measurement_unit WHERE measurement_name = 'Volume')),
+('Caesar Dressing', (SELECT measurement_id FROM measurement_unit 
+    WHERE measurement_name = 'Volume')),
+('Honey', (SELECT measurement_id FROM measurement_unit 
+    WHERE measurement_name = 'Volume')),
+('BBQ Sauce', (SELECT measurement_id FROM measurement_unit 
+    WHERE measurement_name = 'Volume')),
+('Salsa', (SELECT measurement_id FROM measurement_unit 
+    WHERE measurement_name = 'Volume')),
+('Hummus', (SELECT measurement_id FROM measurement_unit 
+    WHERE measurement_name = 'Volume')),
+('Olive Oil', (SELECT measurement_id FROM measurement_unit 
+    WHERE measurement_name = 'Volume')),
 
 -- Count
-('Tortilla Wraps', (SELECT measurement_id FROM measurement_unit WHERE measurement_name = 'Count')),
-('Avocado', (SELECT measurement_id FROM measurement_unit WHERE measurement_name = 'Count')),
-('Garlic', (SELECT measurement_id FROM measurement_unit WHERE measurement_name = 'Count')),
-('Lemon', (SELECT measurement_id FROM measurement_unit WHERE measurement_name = 'Count'));
+('Tortilla Wraps', (SELECT measurement_id FROM measurement_unit 
+    WHERE measurement_name = 'Count')),
+('Avocado', (SELECT measurement_id FROM measurement_unit 
+    WHERE measurement_name = 'Count')),
+('Garlic', (SELECT measurement_id FROM measurement_unit 
+    WHERE measurement_name = 'Count')),
+('Lemon', (SELECT measurement_id FROM measurement_unit 
+    WHERE measurement_name = 'Count'));
 
 
 -- ==========================================
@@ -130,7 +152,8 @@ VALUES
 
 -- Aidan
 (
-    (SELECT account_id FROM account WHERE username = 'Aidan Williams'),
+    (SELECT account_id FROM account 
+        WHERE username = 'Aidan Williams'),
     'The Ultimate Chicken Caesar Wrap',
     pg_read_binary_file('/images/Cheesy-Chicken-Wraps1.jpg'),
     FALSE
@@ -138,13 +161,15 @@ VALUES
 
 -- Sophie
 (
-    (SELECT account_id FROM account WHERE username = 'sophie_martin'),
+    (SELECT account_id FROM account 
+        WHERE username = 'sophie_martin'),
     'Honey Garlic Chicken Wrap',
     pg_read_binary_file('/images/chicken-fajita-wraps-01.jpg'),
     FALSE
 ),
 (
-    (SELECT account_id FROM account WHERE username = 'sophie_martin'),
+    (SELECT account_id FROM account 
+        WHERE username = 'sophie_martin'),
     'Mediterranean Halloumi Wrap',
     pg_read_binary_file('/images/mediterranean-halloumi.jpg'),
     FALSE
@@ -152,13 +177,15 @@ VALUES
 
 -- James
 (
-    (SELECT account_id FROM account WHERE username = 'james_carter'),
+    (SELECT account_id FROM account 
+        WHERE username = 'james_carter'),
     'BBQ Chicken Crunch Wrap',
     pg_read_binary_file('/images/bbq-chicken-crunch-wrap.jpg'),
     FALSE
 ),
 (
-    (SELECT account_id FROM account WHERE username = 'james_carter'),
+    (SELECT account_id FROM account 
+        WHERE username = 'james_carter'),
     'Cheesy Beef Burrito Wrap',
     pg_read_binary_file('/images/Grilled-Cheese-Burrito-feature.jpg'),
     FALSE
@@ -166,13 +193,15 @@ VALUES
 
 -- Emma
 (
-    (SELECT account_id FROM account WHERE username = 'emma_thompson'),
+    (SELECT account_id FROM account 
+        WHERE username = 'emma_thompson'),
     'Spicy Salmon Avocado Wrap',
     pg_read_binary_file('/images/salmon-avocado-wrap.jpg'),
     FALSE
 ),
 (
-    (SELECT account_id FROM account WHERE username = 'emma_thompson'),
+    (SELECT account_id FROM account 
+        WHERE username = 'emma_thompson'),
     'Crispy Falafel Salad Wrap',
     pg_read_binary_file('/images/falafel-wrap.jpg'),
     FALSE
