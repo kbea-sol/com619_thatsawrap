@@ -21,7 +21,8 @@ class CommentDao:
             FROM comment c
             JOIN account a
                 ON c.account_id = a.account_id
-            WHERE c.recipe_id = %s;
+            WHERE c.recipe_id = %s
+            ORDER BY c.created_at DESC;
             """,
             (recipe_id,),
         ).fetchall()
@@ -32,3 +33,48 @@ class CommentDao:
             return comments
         else:
             return []  # Return an empty list if there are no comments
+
+    def add_comment(self, recipe_id: int, account_id: int, comment_text: str) -> bool:
+
+        # Add a comment into recipe_comments
+        cursor = self._conn.execute(
+            """
+            INSERT INTO comment 
+                (recipe_id, account_id, comment_text, created_at)
+            VALUES
+                (%s, %s, %s, NOW());
+            """,
+            (recipe_id, account_id, comment_text)
+        )
+        self._conn.commit()
+
+        return cursor.rowcount > 0
+
+    def delete_comment(self, comment_id: int) -> bool:
+
+        # Delete a comment
+        cursor = self._conn.execute(
+            """
+            DELETE FROM comment 
+            WHERE comment_id = %s;
+            """,
+            (comment_id,)
+        )
+        self._conn.commit()
+
+        return cursor.rowcount > 0
+
+    def edit_comment(self, comment_id: int, new_text: str) -> bool:
+
+        # Edit a commentS
+        cursor = self._conn.execute(
+            """
+            UPDATE comment
+            SET comment_text = %s
+            WHERE comment_id = %s;
+            """,
+            (new_text, comment_id)
+        )
+        self._conn.commit()
+
+        return cursor.rowcount > 0

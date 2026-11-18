@@ -15,14 +15,14 @@
 INSERT INTO measurement_unit (
     measurement_name,
     metric_unit,
-    imperial_unit
+    imperial_unit,
+    metric_to_imperial
 )
 VALUES
-('Weight', 'g', 'oz'),
-('Volume', 'ml', 'fl oz'),
-('Length', 'cm', 'in'),
-('Temperature', '°C', '°F'),
-('Count', 'whole', 'whole');
+('Weight', 'g', 'oz', 0.035274),
+('Volume', 'ml', 'fl oz', 0.033814),
+('Length', 'cm', 'in', 0.393701),
+('Count', '', '', 1);
 
 
 -- ==========================================
@@ -186,7 +186,7 @@ VALUES
 INSERT INTO recipe_ingredient (
     recipe_id,
     ingredient_id,
-    quantity,
+    metric_quantity,
     sort_order
 )
 SELECT

@@ -2,18 +2,29 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #ffdbd1;
-  border: 1px solid #723523;
-  border-radius: 15px;
-  box-shadow: 0 4px 4px 0 rgb(0 0 0 / 25%);
-  width: 241px;
-  height: 80px;
-  font-family: 'Irish Grover', sans-serif;
+  background-color: var(--md-secondary-container);
+  border: var(--border-width) solid var(--md-outline);
+  border-radius: clamp(8px, 1.1vw, 15px);
+  box-shadow: var(--shadow-md);
+
+  width: 100%;
+  max-width: 241px;
+  min-height: clamp(48px, 6.1vw, 80px);
+  height: auto;
+
+  padding: clamp(8px, 1vw, 12px);
+  font-family: var(--font-family-heading);
   font-style: normal;
-  font-size: 40px;
-  color: #723523;
+  font-size: clamp(22px, 3vw, 40px);
+  color: var(--md-on-secondary-container);
   text-align: center;
-  white-space: nowrap;
-  line-height: normal;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: var(--line-height-tight);
   cursor: pointer;
+  box-sizing: border-box;
+}
+
+.submit:hover {
+  box-shadow: var(--shadow-lg);
 }

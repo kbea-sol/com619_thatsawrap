@@ -13,6 +13,20 @@ class User:
     dark_mode : bool
     units : str
 
-class UserPD(BaseModel):
-    account_id : int
+# User profile information
+class UserProfile(BaseModel):
+    user_id : int
     username : str
+    dark_mode : bool
+    units : str
+
+class UserProfileUpdate(BaseModel):
+    username: str | None = None
+    dark_mode: bool | None = None
+    units: str | None = None
+
+# Password update information
+class PasswordUpdate(BaseModel):
+    #require auth when updating password
+    current_password : str
+    new_password : str

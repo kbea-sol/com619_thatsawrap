@@ -1,0 +1,29 @@
+.image-frame {
+  width: 100%;
+  height: 100%;
+  padding: 10px;
+  box-sizing: border-box;
+  overflow: hidden;
+
+  background-color: var(--md-secondary-container);
+  border: 2px solid var(--md-on-secondary-container);
+  border-radius: 2px;
+}
+
+.image-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.image-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background-color: var(--md-surface);
+  color: var(--md-on-surface);
+}

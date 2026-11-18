@@ -9,17 +9,23 @@ from fastapi.security import OAuth2PasswordRequestForm
 from fastapi.encoders import jsonable_encoder
 from typing import Annotated
 
+from src.dao.comment_dao import CommentDao
 from src.dao.recipe_dao import RecipeDao
+from src.models.requests.CommentRequest import CommentRequest
+from src.models.responses.common_response import CommonResponse
+from src.models.responses.recipe_response import RecipeResponse
+from src.dao.like_dao import LikeDao
+from src.dao.favourite_dao import FavouriteDao
+from src.models.user import User
 from src.models.recipe import Recipe
-from src.models.user import UserPD, User
+from src.models.user import UserProfile, User, UserProfileUpdate, PasswordUpdate
 from src.models.login import LoginResponse
 from src.controller.login_controller import LoginController
+from src.controller.profile_controller import ProfileController
 from src.dao import daos
 import src.controller.controllers as controllers
 import src.auth.session_auth as session_auth
-import psycopg
-
-import src.dal as dal
+import src.http_exceptions as http_exceptions
 
 
 DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
@@ -88,19 +94,41 @@ def logout(
     return {"message" : "Logged out successfully"}
 
 #https://fastapi.tiangolo.com/tutorial/response-model/#add-an-output-model
-# We don't want to put the password in the response, so use UserPD
-@app.get("/api/users/me", response_model=UserPD)
+# We don't want to put the password in the response, so use
+@app.get("/api/users/me", response_model=UserProfile)
 def get_me(
-    user: Annotated[User, Depends(session_auth.get_current_user)]
+    user: Annotated[User, Depends(session_auth.get_current_user)],
+    controller: Annotated[ProfileController, Depends(controllers.get_profile_controller)]
 ):
-    return user
+    return controller.get_profile(user.account_id)
 
 
 @app.patch("/api/users/me")
-def update_me(): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # implementation yet to be done
-    pass
+def update_me(
+    update: UserProfileUpdate,
+    current_user: Annotated[User, Depends(session_auth.get_current_user)],
+    controller: Annotated[ProfileController, Depends(controllers.get_profile_controller)]
+):
+    return controller.update_profile(
+        user_id=current_user.account_id,
+        username=update.username,
+        dark_mode=update.dark_mode,
+        units=update.units
+    )
+
+@app.patch("/api/users/me/password")
+def update_password(
+    update: PasswordUpdate,
+    current_user: Annotated[User, Depends(session_auth.get_current_user)],
+    controller: Annotated[ProfileController, Depends(controllers.get_profile_controller)]
+):
+    controller.update_password(
+        user_id=current_user.account_id,
+        current_password=update.current_password,
+        new_password=update.new_password
+    )
+
+    return {"detail" : "Password updated successfully"}
 
 
 @app.post("/api/users/me/avatar")
@@ -139,14 +167,27 @@ def create_recipe(): # pragma: no cover
 
 @app.get("/api/recipes/{recipe_id}")
 def get_recipe(
-        recipe_id: int, 
-        dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)]
-    ) -> Recipe:
-    recipe = dao.get_recipe_by_id(recipe_id)
+        recipe_id: int,
+        recipe_dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)],
+        user: Annotated[User|None, Depends(session_auth.get_current_user_or_guest)],
+        like_dao: Annotated[LikeDao, Depends(daos.get_like_dao)],
+        favourite_dao: Annotated[FavouriteDao, Depends(daos.get_favourite_dao)],
+    ) -> RecipeResponse:
 
+    account_id = None
+    if user:
+        account_id = user.account_id
+
+    recipe = recipe_dao.get_recipe_by_id(recipe_id)
+    recipe_response = RecipeResponse(
+        recipe = recipe,
+        is_liked_by_current_user = like_dao.is_recipe_liked_by_user(recipe_id, account_id),
+        is_favourited_by_current_user = favourite_dao.is_recipe_favourited_by_user(recipe_id, account_id),
+        is_owned_by_current_user = recipe.created_by_account == account_id
+    )
 
     return jsonable_encoder(
-        recipe,
+        recipe_response,
         custom_encoder={
             bytes: lambda value: base64.b64encode(value).decode("utf-8")
         }
@@ -188,10 +229,12 @@ def update_recipe(recipe_id: int): # pragma: no cover
 
 
 @app.delete("/api/recipes/{recipe_id}")
-def delete_recipe(recipe_id: int): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # implementation yet to be done
-    pass
+def delete_recipe(
+    recipe_id: int,
+    recipe_dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)]
+) -> CommonResponse: 
+    result = recipe_dao.delete_recipe_by_id(recipe_id)
+    return CommonResponse(success=result, message="")
 
 
 @app.post("/api/recipes/{recipe_id}/photo")
@@ -210,31 +253,61 @@ def get_recipe_photo(recipe_id: int): # pragma: no cover
 
 
 @app.put("/api/recipes/{recipe_id}/like")
-def like_recipe(recipe_id: int): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # implementation yet to be done
-    pass
+def like_recipe(
+        recipe_id: int,
+        user: Annotated[User, Depends(session_auth.get_current_user)],
+        like_dao: Annotated[LikeDao, Depends(daos.get_like_dao)]
+    ) -> CommonResponse:
+
+    result = like_dao.like_recipe(recipe_id, user.account_id)
+        
+    return CommonResponse(
+        success=result, 
+        message=""
+    )
 
 
 @app.delete("/api/recipes/{recipe_id}/like")
-def unlike_recipe(recipe_id: int): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # implementation yet to be done
-    pass
+def unlike_recipe(
+        recipe_id: int,
+        user: Annotated[User, Depends(session_auth.get_current_user)],
+        like_dao: Annotated[LikeDao, Depends(daos.get_like_dao)]
+    ) -> CommonResponse:
+
+    result = like_dao.unlike_recipe(recipe_id, user.account_id)
+        
+    return CommonResponse(
+        success=result, 
+        message=""
+    )
 
 
 @app.put("/api/recipes/{recipe_id}/favourite")
-def favourite_recipe(recipe_id: int): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # implementation yet to be done
-    pass
+def favourite_recipe(
+        recipe_id: int,
+        user: Annotated[User, Depends(session_auth.get_current_user)],
+        fav_dao: Annotated[FavouriteDao, Depends(daos.get_favourite_dao)]):
+
+    result = fav_dao.favourite_recipe(recipe_id, user.account_id)
+        
+    return CommonResponse(
+        success=result, 
+        message=""
+    )
 
 
 @app.delete("/api/recipes/{recipe_id}/favourite")
-def unfavourite_recipe(recipe_id: int): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # implementation yet to be done
-    pass
+def unfavourite_recipe(
+        recipe_id: int,
+        user: Annotated[User, Depends(session_auth.get_current_user)],
+        fav_dao: Annotated[FavouriteDao, Depends(daos.get_favourite_dao)]):
+
+    result = fav_dao.unfavourite_recipe(recipe_id, user.account_id)
+        
+    return CommonResponse(
+        success=result, 
+        message=""
+    )
 
 
 @app.get("/api/recipes/{recipe_id}/comments")
@@ -245,24 +318,45 @@ def list_comments(recipe_id: int): # pragma: no cover
 
 
 @app.post("/api/recipes/{recipe_id}/comments")
-def add_comment(recipe_id: int): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # implementation yet to be done
-    pass
+def add_comment(
+    recipe_id: int,
+    comment: CommentRequest,
+    user: Annotated[User, Depends(session_auth.get_current_user)],
+    comment_dao: Annotated[CommentDao, Depends(daos.get_comment_dao)]
+) -> CommonResponse:
+
+    result = comment_dao.add_comment(
+        recipe_id,
+        user.account_id,
+        comment.comment_text
+    )
+
+    return CommonResponse(
+        success=result,
+        message=""
+    )
 
 
 @app.put("/api/comments/{comment_id}")
-def edit_comment(comment_id: int): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # implementation yet to be done
-    pass
+def edit_comment(
+    comment_id: int,
+    comment: CommentRequest,
+    comment_dao: Annotated[CommentDao, Depends(daos.get_comment_dao)]#
+) -> CommonResponse:
+    
+    result = comment_dao.edit_comment(comment_id, comment.comment_text)
+    return CommonResponse(success=result, message="")
+    
 
 
 @app.delete("/api/comments/{comment_id}")
-def delete_comment(comment_id: int): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # implementation yet to be done
-    pass
+def delete_comment(
+        comment_id: int,
+        comment_dao: Annotated[CommentDao, Depends(daos.get_comment_dao)]
+    ) -> CommonResponse: 
+    
+    result = comment_dao.delete_comment(comment_id)
+    return CommonResponse(success=result, message="")
 
 
 def main(argv=sys.argv[1:]): # pragma: no cover 

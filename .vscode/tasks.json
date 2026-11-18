@@ -56,6 +56,15 @@
       "problemMatcher": []
     },
     {
+      "label": "Restart Compose",
+      "type": "shell",
+      "command": "docker compose -f compose.dev.yaml down -v; docker compose -f compose.dev.yaml up -d --build --remove-orphans",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
       "label": "Delete Environment",
       "type": "shell",
       "command": "docker compose -f compose.dev.yaml down -v",
