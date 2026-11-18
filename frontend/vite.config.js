@@ -43,6 +43,14 @@ export default defineConfig({
     },
   },
 
+  build: {
+    rolldownOptions: {
+      moduleTypes: {
+        '.js': 'jsx',
+      },
+    },
+  },
+
   server: {
     host: '0.0.0.0',
     port: 3000,
