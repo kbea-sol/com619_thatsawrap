@@ -179,3 +179,42 @@ def test_delete_recipe_by_id_database_error():
 
     # Check no commit occurred
     fake_db.connection.commit.assert_not_called()
+
+"""recipe_id : int
+    created_by_account : int
+    title : str
+    image_blob : bytes | None
+    is_private : bool
+    comments : list[Comment]
+    ingredients : list[Ingredient]
+    steps : list[Step]
+    nb_likes : int"""
+
+def test_create_recipe(rowcount, expected_result):
+    created_by_account_id = 67
+    title = "Yummy Wrap"
+    image_blob = b"fake-recipe-picture"
+    is_private = True
+
+    db = FakeDatabase()
+    db.mock_rowcount(rowcount)
+
+    dao = CommentDao(db.get_connection())
+    result = dao.add_comment(recipe_id, account_id, comment_text)
+
+    db.connection.execute.assert_called_once_with(
+        """
+            INSERT INTO recipe (
+                created_by_account,
+                title,
+                recipe_image,
+                is_private
+            )
+            VALUES (%s, %s, %s, %s)
+            RETURNING recipe_id
+        """,
+        (created_by_account_id, title, image_blob, is_private)
+    )
+    db.connection.commit.assert_called_once_with()
+
+    assert result is expected_result

@@ -79,3 +79,30 @@ def test_get_ingredients_for_recipe_none():
     # Check the results
     db._cursor.fetchall.assert_called_once()
     assert actual_ingredients == []
+
+def test_create_ingredients_for_recipe():
+    # Define the expected values
+    ingredient_name = "Tomato"
+    measurement_id = 2
+    expected_ingredient_id = 1
+
+    # Create the DB stub
+    db = FakeDatabase()
+    db.mock_fetchone((expected_ingredient_id,))
+
+    # Execute the method under test
+    dao = IngredientDao(db.get_connection())
+    ingredient_id = dao.get_or_create_ingredient(ingredient_name, measurement_id)
+
+    # Check the results
+    db._cursor.execute.assert_called_once_with(
+            """
+            INSERT INTO ingredient (ingredient_name, measurement_id)
+            VALUES (%s, %s)
+            ON CONFLICT ON CONSTRAINT unique_ingredient_measurement
+            DO UPDATE SET ingredient_name = EXCLUDED.ingredient_name
+            RETURNING ingredient_id
+            """,
+            (ingredient_name.strip().capitalize(), measurement_id)
+    )
+    assert ingredient_id == expected_ingredient_id
