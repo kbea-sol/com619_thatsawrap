@@ -2,23 +2,13 @@
 import ProfileForm from '../../Components/Profile/ProfileForm/ProfileForm'
 import PasswordForm from '../../Components/Profile/PasswordForm/PasswordForm'
 import ProfileView from '../../Components/Profile/ProfileView/ProfileView'
-import AvatarForm from '../../Components/Profile/AvatarForm/AvatarForm'
 import './Profile.css'
 import { useAuthContext } from '../../api/auth/AuthContext';
-import { useState, useEffect } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useState } from 'react'
 
 function Profile(){
     const { user, loading, updateUser } = useAuthContext()
     const [error, setError] = useState(null);
-    const location = useLocation()
-
-    // Reset profile page whenever the route changes
-    // E.g. clicking 'My Profile' while in a form will reset to the default view.
-    useEffect(() => {
-        setActiveSection('view')
-        setError(null)
-    }, [location.key])
 
     //Handle context switches
     const [activeSection, setActiveSection] = useState('view')
@@ -89,13 +79,7 @@ function Profile(){
             )}
             {/**Display while active section is update avatar */}
             {activeSection === 'avatar' && (
-                <AvatarForm
-                    user={user}
-                    onSuccess={handleUpdatedUser}
-                    onCancel={handleCancel}
-                    onError={handleError}
-                    onAttempt={clearError}
-                />
+                <p>Avatar form</p>
             )}
             <p className="auth-error">
                 {/* reserve space */}
