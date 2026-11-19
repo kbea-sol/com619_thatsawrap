@@ -1,7 +1,7 @@
 import './CreateRecipe.css';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { addIngredient, addStep,  createRecipe, handleSubmit, removeIngredient, removeStep, updateIngredient, updateStep } from './CreateRecipeService';
+import { addIngredient, addStep,  getMeasurementOptions, handleSubmit, removeIngredient, removeStep, updateIngredient, updateStep } from './CreateRecipeService';
 
 function CreateRecipe() {
   const navigate = useNavigate();
@@ -14,6 +14,14 @@ function CreateRecipe() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [imagePreview, setImagePreview] = useState('');
+
+  const [measurement_options, setMeasurement_options] = useState([]);
+  
+  useEffect(() => {
+    getMeasurementOptions()
+      .then((data) => setMeasurement_options(data))
+      .catch((error) => console.error(error));
+  }, []);
 
   const imageInputRef = useRef(null);
 
@@ -176,13 +184,15 @@ function CreateRecipe() {
                       )
                     }
                   >
-                    <option value="">Measurement</option>
-                    <option value="g">g</option>
-                    <option value="oz">oz</option>
-                    <option value="ml">ml</option>
-                    <option value="fl oz">fl oz</option>
-                    <option value="cm">cm</option>
-                    <option value="in">in</option>
+                  <option value="">Measurement</option>
+                    {measurement_options.map((unit) => (
+                      <option
+                        key={unit.measurement_id}
+                        value={unit.unit}
+                      >
+                        {unit.unit}
+                      </option>
+                    ))}
                   </select>
 
                   <button

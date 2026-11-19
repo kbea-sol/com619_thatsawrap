@@ -21,6 +21,7 @@ from src.models.ingredient import Ingredient
 from src.models.step import Step
 from src.dao.like_dao import LikeDao
 from src.dao.favourite_dao import FavouriteDao
+from src.dao.measurement_unit_dao import MeasurementUnitDao
 from src.models.user import User
 from src.models.recipe import Recipe
 from src.models.user import UserProfile, User, UserProfileUpdate, PasswordUpdate
@@ -359,6 +360,22 @@ def delete_comment(
     result = comment_dao.delete_comment(comment_id)
     return CommonResponse(success=result, message="")
 
+@app.get("/api/measurement-options")
+def get_measurement_options(
+    user: Annotated[User|None, Depends(session_auth.get_current_user_or_guest)],
+    meas_unit_dao: Annotated[MeasurementUnitDao, Depends(daos.get_measurement_unit_dao)]
+):
+    # Get the correct units (metric or imperial)
+    units = "metric"
+    if user is not None:
+        units = user.units
+
+    # Get the measurements for that unit type
+    measurement_options = meas_unit_dao.get_measurement_options(units)
+
+    # Return the result
+    return measurement_options
+    
 
 def main(argv=sys.argv[1:]): # pragma: no cover 
     # TODO Exclusion to be remove once implementation is done
