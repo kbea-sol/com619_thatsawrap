@@ -147,11 +147,15 @@ def get_user_avatar(user_id: int): # pragma: no cover
 
 
 @app.get("/api/recipes")
-def list_recipes(privacy: str = "public", is_favourite: bool = False): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # is_favourite might not be necessary but included for now
-    # implementation yet to be done
-    pass
+def list_recipes(dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)]):
+    recipe = dao.get_all_public_recipes()
+
+    return jsonable_encoder(
+        recipe,
+        custom_encoder={
+            bytes: lambda value: base64.b64encode(value).decode("utf-8")
+        }
+    )
 
 
 @app.post("/api/recipes")
@@ -189,6 +193,33 @@ def get_recipe(
         }
     )
 
+@app.get("/api/user/recipes") 
+def get_user_recipe(
+        user: Annotated[User, Depends(session_auth.get_current_user)],
+        dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)]
+    ):
+    recipe = dao.get_all_user_recipes(user.account_id)
+
+    return jsonable_encoder(
+        recipe,
+        custom_encoder={
+            bytes: lambda value: base64.b64encode(value).decode("utf-8")
+        }
+    )
+
+@app.get("/api/user/favourite/recipes") 
+def get_user_favourite_recipe(
+        user: Annotated[User, Depends(session_auth.get_current_user)],
+        dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)]
+    ):
+    recipe = dao.get_users_favourite_recipes(user.account_id)
+
+    return jsonable_encoder(
+        recipe,
+        custom_encoder={
+            bytes: lambda value: base64.b64encode(value).decode("utf-8")
+        }
+    )
 
 @app.put("/api/recipes/{recipe_id}")
 def update_recipe(recipe_id: int): # pragma: no cover 
