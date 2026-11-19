@@ -1,6 +1,7 @@
 
 import { useState } from 'react';
 import { resizeImage } from '../../../utils/resizeImage';
+import './AvatarForm.css'
 
 function AvatarForm({ user, onSuccess, onCancel, onError, onAttempt }) {
     const [image, setImage] = useState(null);
@@ -53,29 +54,38 @@ function AvatarForm({ user, onSuccess, onCancel, onError, onAttempt }) {
     }
 
     return (
-        <form onSubmit={handleSubmit}>
-            <h2>Update Profile Picture</h2>
+        <div className="profile-form-layout">
+            <form className="profile-form" onSubmit={handleSubmit}>
+                <h2>Update Profile Picture</h2>
 
-            {preview && (
-                <img
-                    src={preview}
-                    alt="Profile image preview"
-                    className="profile-avatar"
-                />
-            )}
-            {/*File select input. Only allow image types*/}
-            <input
-                type="file"
-                accept="image/*"
-                onChange={handleImageChange}
-            />
+                <div className="profile-image-layout">
+                    {preview && (
+                        <img
+                            src={preview}
+                            alt="Profile image preview"
+                            className="profile-image"
+                        />
+                    )}
+                    {/*File select input. Only allow image types*/}
+                    <input 
+                        type="file"
+                        accept="image/*"
+                        onChange={handleImageChange}
+                    />
+                </div>
 
-            <button type="submit">Save Picture</button>
-            <button type="button" onClick={onCancel}>
-                Cancel
-            </button>
-        </form>
+                <div className="profile-actions">
+                    <button type="submit" className="submit">Save Picture</button>
+                    <button type="button" className="submit" onClick={onCancel}>
+                        Cancel
+                    </button>
+                </div>
+
+            </form>
+        </div>
+        
     );
 }
 
 export default AvatarForm;
+
