@@ -61,7 +61,7 @@ def test_create_steps_for_recipe():
     dao.add_step_to_recipe(recipe_id, step)
 
     # Check the results
-    db._cursor.execute.assert_called_once_with(
+    db.connection.execute.assert_called_once_with(
         """
         INSERT INTO recipe_step (recipe_id, step_number, instruction)
         VALUES (%s, %s, %s)
