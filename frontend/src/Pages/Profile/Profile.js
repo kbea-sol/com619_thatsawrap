@@ -4,11 +4,20 @@ import PasswordForm from '../../Components/Profile/PasswordForm/PasswordForm'
 import ProfileView from '../../Components/Profile/ProfileView/ProfileView'
 import './Profile.css'
 import { useAuthContext } from '../../api/auth/AuthContext';
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
 
 function Profile(){
     const { user, loading, updateUser } = useAuthContext()
     const [error, setError] = useState(null);
+    const location = useLocation()
+
+    // Reset profile page whenever the route changes
+    // E.g. clicking 'My Profile' while in a form will reset to the default view.
+    useEffect(() => {
+        setActiveSection('view')
+        setError(null)
+    }, [location.key])
 
     //Handle context switches
     const [activeSection, setActiveSection] = useState('view')
