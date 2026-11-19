@@ -131,6 +131,230 @@ def test_get_recipe_by_id():
     assert actual_recipe == expected_recipe
 
 
+def test_get_all_recipes():
+
+    # create dummy recipe return
+
+    recipes = [
+        {
+            "recipe_id" : 1,
+            "created_by_account" : 10,
+            "title" : "Wow! Really Awesome Purrito",
+            "image" : b"SeCrEtEnCoDeDwRaP",
+            "is_private" : False,
+            "username" : "aidanwilliams67",
+        },
+        {
+            "recipe_id" : 2,
+            "created_by_account" : 5,
+            "title" : "Caesar and Desist!",
+            "image" : b"SeCrEtEnCoDeDwRaP",
+            "is_private" : False,
+            "username" : "lanadelrey2",
+        }
+    ]
+    recipe_tuples = [tuple(recipe.values()) for recipe in recipes]
+
+    # Create the database stub, and add the correct values for the expected calls
+    db = FakeDatabase()
+
+    expected_fetchall_rtn_values = [
+        recipe_tuples
+    ]
+    db.mock_fetchall(expected_fetchall_rtn_values, True)
+
+    dao = RecipeDao(db.get_connection())
+
+    actual_recipes = dao.get_all_public_recipes()
+    
+    expected_recipes = [
+        {
+            "recipe_id": 1,
+            "recipe_account_id": 10,
+            "recipe_title": "Wow! Really Awesome Purrito",
+            "recipe_image_blob": b"SeCrEtEnCoDeDwRaP",
+            "recipe_is_private": False,
+            "username": "aidanwilliams67"
+        },
+        {
+            "recipe_id": 2,
+            "recipe_account_id": 5,
+            "recipe_title": "Caesar and Desist!",
+            "recipe_image_blob": b"SeCrEtEnCoDeDwRaP",
+            "recipe_is_private": False,
+            "username": "lanadelrey2"
+        }
+    ]
+
+    assert actual_recipes == expected_recipes
+
+
+def test_get_all_recipes_no_recipes_exist():
+    recipes = None
+
+    # Create the database stub, and add the correct values for the expected calls
+    db = FakeDatabase()
+
+    expected_fetchall_rtn_values = None
+    db.mock_fetchall(expected_fetchall_rtn_values, False)
+
+    dao = RecipeDao(db.get_connection())
+
+    actual_recipes = dao.get_all_public_recipes()
+
+    expected_recipes = None
+
+    assert actual_recipes == expected_recipes
+
+
+def test_get_all_user_recipes():
+    # create dummy recipe return
+
+    recipes = [
+        {
+            "recipe_id": 1,
+            "created_by_account": 10,
+            "title": "Wow! Really Awesome Purrito",
+            "image": b"SeCrEtEnCoDeDwRaP",
+            "is_private": False,
+            "username": "aidanwilliams67",
+        },
+        {
+            "recipe_id": 2,
+            "created_by_account": 10,
+            "title": "Caesar and Desist!",
+            "image": b"SeCrEtEnCoDeDwRaP",
+            "is_private": False,
+            "username": "aidanwilliams67",
+        }
+    ]
+    recipe_tuples = [tuple(recipe.values()) for recipe in recipes]
+
+    # Create the database stub, and add the correct values for the expected calls
+    db = FakeDatabase()
+
+    expected_fetchall_rtn_values = [
+        recipe_tuples
+    ]
+    db.mock_fetchall(expected_fetchall_rtn_values, True)
+
+    dao = RecipeDao(db.get_connection())
+
+    actual_recipes = dao.get_all_user_recipes(10)
+
+    expected_recipes = [
+        {
+            "recipe_id": 1,
+            "recipe_account_id": 10,
+            "recipe_title": "Wow! Really Awesome Purrito",
+            "recipe_image_blob": b"SeCrEtEnCoDeDwRaP",
+            "recipe_is_private": False,
+            "username": "aidanwilliams67"
+        },
+        {
+            "recipe_id": 2,
+            "recipe_account_id": 10,
+            "recipe_title": "Caesar and Desist!",
+            "recipe_image_blob": b"SeCrEtEnCoDeDwRaP",
+            "recipe_is_private": False,
+            "username": "aidanwilliams67"
+        }
+    ]
+
+    assert actual_recipes == expected_recipes
+
+
+def test_get_all_user_recipes_no_recipes_exist():
+    recipes = None
+
+    # Create the database stub, and add the correct values for the expected calls
+    db = FakeDatabase()
+
+    expected_fetchall_rtn_values = None
+    db.mock_fetchall(expected_fetchall_rtn_values, False)
+
+    dao = RecipeDao(db.get_connection())
+
+    actual_recipes = dao.get_all_user_recipes(10)
+
+    expected_recipes = None
+
+    assert actual_recipes == expected_recipes
+
+
+def test_get_all_favourite_user_recipes():
+    # create dummy recipe return
+
+    recipes = [
+        {
+            "recipe_id": 1,
+            "created_by_account": 10,
+            "title": "Wow! Really Awesome Purrito",
+            "image": b"SeCrEtEnCoDeDwRaP",
+            "is_private": False,
+            "username": "aidanwilliams67",
+        },
+        {
+            "recipe_id": 2,
+            "created_by_account": 5,
+            "title": "Caesar and Desist!",
+            "image": b"SeCrEtEnCoDeDwRaP",
+            "is_private": False,
+            "username": "lanadelrey2",
+        }
+    ]
+    recipe_tuples = [tuple(recipe.values()) for recipe in recipes]
+
+    # Create the database stub, and add the correct values for the expected calls
+    db = FakeDatabase()
+
+    expected_fetchall_rtn_values = [
+        recipe_tuples
+    ]
+    db.mock_fetchall(expected_fetchall_rtn_values, True)
+
+    dao = RecipeDao(db.get_connection())
+
+    actual_recipes = dao.get_users_favourite_recipes(10)
+
+    expected_recipes = [
+        {
+            "recipe_id": 1,
+            "recipe_account_id": 10,
+            "recipe_title": "Wow! Really Awesome Purrito",
+            "recipe_image_blob": b"SeCrEtEnCoDeDwRaP",
+            "recipe_is_private": False,
+            "username": "aidanwilliams67"
+        },
+        {
+            "recipe_id": 2,
+            "recipe_account_id": 5,
+            "recipe_title": "Caesar and Desist!",
+            "recipe_image_blob": b"SeCrEtEnCoDeDwRaP",
+            "recipe_is_private": False,
+            "username": "lanadelrey2"
+        }
+    ]
+
+    assert actual_recipes == expected_recipes
+
+
+def test_get_all_user_default_recipes_no_recipes_exist():
+    recipes = None
+
+    # Create the database stub, and add the correct values for the expected calls
+    db = FakeDatabase()
+
+    expected_fetchall_rtn_values = None
+    db.mock_fetchall(expected_fetchall_rtn_values, False)
+
+    dao = RecipeDao(db.get_connection())
+
+    actual_recipes = dao.get_users_favourite_recipes(10)
+
+    expected_recipes = None
+
+    assert actual_recipes == expected_recipes
 @pytest.mark.parametrize(
     "rowcount, expected_result",
     [
