@@ -95,7 +95,7 @@ export async function handleSubmit(event, setError, setSuccess, setSubmitting, t
 const cleanedIngredients = ingredients
     .map((ingredient, index) => ({
       ingredient_name: ingredient.name.trim(),
-      quantity: ingredient.quantity.trim(),
+      quantity: ingredient.quantity.toString().trim(),
       unit: ingredient.measurement,
       sort_order: index + 1
     }))

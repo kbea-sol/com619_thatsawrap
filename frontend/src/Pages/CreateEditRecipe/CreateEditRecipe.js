@@ -1,10 +1,15 @@
-import './CreateRecipe.css';
+import './CreateEditRecipe.css';
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { addIngredient, addStep,  getMeasurementOptions, handleSubmit, removeIngredient, removeStep, updateIngredient, updateStep } from './CreateRecipeService';
+import { useNavigate, useParams } from 'react-router-dom';
+import { addIngredient, addStep,  getMeasurementOptions, handleSubmit, removeIngredient, removeStep, updateIngredient, updateStep } from './CreateEditRecipeService';
+import {getRecipe} from '../DisplayRecipe/DisplayRecipeService'
+import { useAuthContext } from '../../api/auth/AuthContext';
 
-function CreateRecipe() {
+function CreateEditRecipe() {
   const navigate = useNavigate();
+  const { user } = useAuthContext();
+
+  // Recipe Details
   const [title, setTitle] = useState('');
   const [privacy, setPrivacy] = useState('private');
   const [image, setImage] = useState(null);
@@ -16,6 +21,31 @@ function CreateRecipe() {
   const [imagePreview, setImagePreview] = useState('');
 
   const [measurement_options, setMeasurement_options] = useState([]);
+
+  // For Editing
+  const { recipe_id } = useParams();
+  const isEditing = Boolean(recipe_id);
+
+  useEffect(() => {
+    if (!isEditing || !user) return;
+
+    // Define the units
+    let is_imperial = user.units == "imperial"
+
+    getRecipe(recipe_id)
+      .then((data) => {
+        setTitle(data.recipe.title);
+        setPrivacy(data.recipe.is_private ? 'private' : 'public');
+        setIngredients(data.recipe.ingredients.map((ingredient) => ({
+          name: ingredient.ingredient_name,
+          quantity: is_imperial ? ingredient.imperial_quantity : ingredient.metric_quantity,
+          measurement: is_imperial ? ingredient.imperial_unit : ingredient.metric_unit
+        })));
+        setSteps(data.recipe.steps.map((step) => step.instruction));
+        // setImage(data.recipe.image_blob)
+      })
+      .catch((error) => console.error(error));
+  }, [recipe_id, isEditing]);
   
   useEffect(() => {
     getMeasurementOptions()
@@ -282,7 +312,9 @@ function CreateRecipe() {
             type="submit"
             disabled={submitting}
           >
-            {submitting ? 'Creating recipe...' : 'Create recipe'}
+            {isEditing 
+              ? submitting ? 'Editing recipe...' : 'Edit recipe'
+              : submitting ? 'Creating recipe...' : 'Create recipe'}
           </button>
 
         </section>
@@ -291,4 +323,4 @@ function CreateRecipe() {
   );
 }
 
-export default CreateRecipe;
+export default CreateEditRecipe;
