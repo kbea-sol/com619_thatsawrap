@@ -2,11 +2,14 @@
 import { useState } from 'react';
 import { resizeImage } from '../../../utils/resizeImage';
 
-function AvatarForm({ user, onSuccess, onCancel, onError }) {
+function AvatarForm({ user, onSuccess, onCancel, onError, onAttempt }) {
     const [image, setImage] = useState(null);
     const [preview, setPreview] = useState(user.avatar || null);
 
     async function handleImageChange(event) {
+        //clear previous error when image changes
+        onAttempt();
+
         //target is an array, always grab idx 0
         const file = event.target.files[0];
 
@@ -37,6 +40,9 @@ function AvatarForm({ user, onSuccess, onCancel, onError }) {
     //handle image submission
     async function handleSubmit(event) {
         event.preventDefault();
+
+        //clear previous error when submitting
+        onAttempt();
 
         if (!image) {
             onError('Please select an image');

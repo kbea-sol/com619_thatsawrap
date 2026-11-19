@@ -94,6 +94,7 @@ function Profile(){
                     onSuccess={handleUpdatedUser}
                     onCancel={handleCancel}
                     onError={handleError}
+                    onAttempt={clearError}
                 />
             )}
             <p className="auth-error">
