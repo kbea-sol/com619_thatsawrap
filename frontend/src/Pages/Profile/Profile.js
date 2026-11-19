@@ -2,6 +2,7 @@
 import ProfileForm from '../../Components/Profile/ProfileForm/ProfileForm'
 import PasswordForm from '../../Components/Profile/PasswordForm/PasswordForm'
 import ProfileView from '../../Components/Profile/ProfileView/ProfileView'
+import AvatarForm from '../../Components/Profile/AvatarForm/AvatarForm'
 import './Profile.css'
 import { useAuthContext } from '../../api/auth/AuthContext';
 import { useState, useEffect } from 'react'
@@ -88,7 +89,12 @@ function Profile(){
             )}
             {/**Display while active section is update avatar */}
             {activeSection === 'avatar' && (
-                <p>Avatar form</p>
+                <AvatarForm
+                    user={user}
+                    onSuccess={handleUpdatedUser}
+                    onCancel={handleCancel}
+                    onError={handleError}
+                />
             )}
             <p className="auth-error">
                 {/* reserve space */}
