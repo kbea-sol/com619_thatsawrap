@@ -34,15 +34,22 @@ function CreateEditRecipe() {
 
     getRecipe(recipe_id)
       .then((data) => {
+        // Set the primitive attributes
         setTitle(data.recipe.title);
         setPrivacy(data.recipe.is_private ? 'private' : 'public');
+
+        // Set the lists attributes
         setIngredients(data.recipe.ingredients.map((ingredient) => ({
           name: ingredient.ingredient_name,
           quantity: is_imperial ? ingredient.imperial_quantity : ingredient.metric_quantity,
           measurement: is_imperial ? ingredient.imperial_unit : ingredient.metric_unit
         })));
         setSteps(data.recipe.steps.map((step) => step.instruction));
-        // setImage(data.recipe.image_blob)
+
+        // Set the image
+        if (data.recipe.image_blob) {
+          setImagePreview(`data:image/webp;base64,${data.recipe.image_blob}`);
+        }
       })
       .catch((error) => console.error(error));
   }, [recipe_id, isEditing]);

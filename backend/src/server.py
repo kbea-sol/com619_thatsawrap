@@ -175,6 +175,7 @@ async def create_recipe(
     
     ingredients_data = json.loads(ingredients_in)
     steps_data = json.loads(steps_in)
+    
     image_data = await image_in.read() if image_in else None
 
     recipe = RecipeRequest(
@@ -237,14 +238,21 @@ async def update_recipe(
 
     account_id = user.account_id
 
+    # Get the current recipe
+    current_recipe = recipe_dao.get_recipe_by_id(recipe_id)
+
     # Check the privacy settings
-    if account_id != recipe_dao.get_recipe_by_id(recipe_id).created_by_account:
+    if account_id != current_recipe.created_by_account:
         raise http_exceptions.FORBIDDEN_EXCEPTION
 
     # Read the data for each json input
     ingredients_data = json.loads(ingredients_in)
     steps_data = json.loads(steps_in)
-    image_data = await image_in.read() if image_in else None
+
+    if image_in is not None:
+        image_data = await image_in.read() if image_in else None
+    else:
+        image_data = current_recipe.image_blob
 
     # Create the RecipeRequest
     recipe = RecipeRequest(
