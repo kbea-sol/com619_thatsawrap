@@ -324,7 +324,7 @@ def test_get_all_favourite_user_recipes():
             "recipe_title": "Wow! Really Awesome Purrito",
             "recipe_image_blob": b"SeCrEtEnCoDeDwRaP",
             "recipe_is_private": False,
-            "recipe_author_username": "aidanwilliams67"
+            "username": "aidanwilliams67"
         },
         {
             "recipe_id": 2,
@@ -332,7 +332,7 @@ def test_get_all_favourite_user_recipes():
             "recipe_title": "Caesar and Desist!",
             "recipe_image_blob": b"SeCrEtEnCoDeDwRaP",
             "recipe_is_private": False,
-            "recipe_author_username": "lanadelrey2"
+            "username": "lanadelrey2"
         }
     ]
 

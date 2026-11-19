@@ -174,11 +174,18 @@ def get_recipe(
         favourite_dao: Annotated[FavouriteDao, Depends(daos.get_favourite_dao)],
     ) -> RecipeResponse:
 
+    # Get the account ID
     account_id = None
     if user:
         account_id = user.account_id
 
+    # Get the recipe
     recipe = recipe_dao.get_recipe_by_id(recipe_id)
+
+    # Check the privacy settings
+    if recipe.is_private and account_id != recipe.created_by_account:
+        raise http_exceptions.FORBIDDEN_EXCEPTION
+
     recipe_response = RecipeResponse(
         recipe = recipe,
         is_liked_by_current_user = like_dao.is_recipe_liked_by_user(recipe_id, account_id),

@@ -172,7 +172,6 @@ VALUES
     pg_read_binary_file('/images/Cheesy-Chicken-Wraps1.jpg'),
     FALSE
 ),
-
 (
     (
         SELECT account_id FROM account
@@ -181,6 +180,24 @@ VALUES
     'Honey Garlic Chicken Wrap',
     pg_read_binary_file('/images/chicken-fajita-wraps-01.jpg'),
     FALSE
+),
+(
+    (
+        SELECT account_id FROM account
+        WHERE username = 'Aidan Williams'
+    ),
+    'The Super Secret Wrap',
+    pg_read_binary_file('/images/chicken-fajita-wraps-01.jpg'),
+    TRUE
+),
+(
+    (
+        SELECT account_id FROM account
+        WHERE username = 'Aidan Williams'
+    ),
+    'The Ultimate Sneaky Chicken Caesar Wrap',
+    pg_read_binary_file('/images/Cheesy-Chicken-Wraps1.jpg'),
+    TRUE
 ),
 (
     (

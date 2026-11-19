@@ -157,7 +157,7 @@ class RecipeDao:
                     "recipe_title": row[2],
                     "recipe_image_blob": row[3],
                     "recipe_is_private": row[4],
-                    "recipe_author_username": row[5],
+                    "username": row[5],
                 }
                 returned_recipes.append(recipe)
         
