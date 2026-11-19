@@ -142,7 +142,7 @@ class RecipeDao:
             ).fetchone()[0]
 
             # Remove all ingredients from the link table
-            self.remove_all_ingredient_from_recipe(recipe_id)
+            self.remove_all_ingredients_from_recipe(recipe_id)
 
             # Save ingredients and link them to the recipe
             for ingredient in recipe.ingredients:
@@ -166,13 +166,12 @@ class RecipeDao:
 
         return updated_recipe_id
 
-    def remove_all_ingredient_from_recipe(self, recipe_id):
+    def remove_all_ingredients_from_recipe(self, recipe_id):
         with self._conn.transaction():
-            cursor = self._conn.execute(
+            self._conn.execute(
                 """
                 DELETE FROM recipe_ingredient
                 WHERE recipe_id = %s
                 """,
                 (recipe_id,)
             )
-        return cursor.rowcount > 0

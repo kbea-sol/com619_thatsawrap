@@ -1,4 +1,3 @@
-import base64
 from datetime import datetime
 from dataclasses import asdict
 
@@ -752,3 +751,4 @@ def test_delete_comment(comment_id, delete_result):
     finally:
         # Always clear dependency overrides, even if an assertion fails
         server.app.dependency_overrides.clear()
+

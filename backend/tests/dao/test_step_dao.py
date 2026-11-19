@@ -68,3 +68,25 @@ def test_create_steps_for_recipe():
         """,
         (recipe_id, step.step_number, step.instruction)
     )
+
+def test_remove_all_steps_from_recipe():
+    recipe_id = 19
+    
+    # Set up the FakeDatabase
+    db = FakeDatabase()
+    db.mock_rowcount(1)
+
+    # Create the DAO
+    dao = StepDao(db.get_connection())
+
+    # Execute the method under test
+    dao.remove_all_steps_from_recipe(recipe_id)
+
+    # Assert the behaviour is as expected
+    db._cursor.execute.assert_called_once_with(
+                """
+                DELETE FROM recipe_step
+                WHERE recipe_id = %s
+                """,
+                (recipe_id,)
+    )
