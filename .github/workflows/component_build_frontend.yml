@@ -1,0 +1,16 @@
+# For each component of building, should have a separate workflow file defining this. See pull_request.yml for general structure
+
+name: Build Frontend
+on:
+  workflow_call:
+jobs:
+  build-frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Retrieve Frontend
+        run: echo "test"
+        #checkout repo
+        #run docker build -f frontend/dockerfile.prod -t frontend:<TAG>
+        #push result to registry
+
+        #Note: May be best to run this as a script (sourced)
