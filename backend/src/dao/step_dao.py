@@ -38,3 +38,14 @@ class StepDao:
                 """,
                 (recipe_id, step.step_number, step.instruction)
             )
+
+    def remove_all_steps_from_recipe(self, recipe_id):
+        with self._conn.transaction():
+            self._conn.execute(
+                """
+                DELETE FROM recipe_step
+                WHERE recipe_id = %s
+                """,
+                (recipe_id,)
+            )
+        

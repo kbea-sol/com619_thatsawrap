@@ -223,11 +223,46 @@ def get_recipe(
     )
 
 
-@app.put("/api/recipes/{recipe_id}")
-def update_recipe(recipe_id: int): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # implementation yet to be done
-    pass
+@app.put("/api/recipes/{recipe_id}/edit")
+async def update_recipe(
+    recipe_id: int,
+    recipe_dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)],
+    user: Annotated[User, Depends(session_auth.get_current_user)],
+    title_in: str = Form(...),
+    is_private_in: bool = Form(...),
+    ingredients_in: str = Form(...),
+    steps_in: str = Form(...),
+    image_in: UploadFile|None = File(None)
+    ):
+
+    account_id = user.account_id
+
+    # Check the privacy settings
+    if account_id != recipe_dao.get_recipe_by_id(recipe_id).created_by_account:
+        raise http_exceptions.FORBIDDEN_EXCEPTION
+
+    # Read the data for each json input
+    ingredients_data = json.loads(ingredients_in)
+    steps_data = json.loads(steps_in)
+    image_data = await image_in.read() if image_in else None
+
+    # Create the RecipeRequest
+    recipe = RecipeRequest(
+        title=title_in,
+        image_blob=image_data,
+        is_private=is_private_in,
+        ingredients=[IngredientRequest(**ingredient) for ingredient in ingredients_data],
+        steps=[Step(**step) for step in steps_data],
+    )
+
+    # Update the recipe
+    try:
+        updated_recipe_id = recipe_dao.edit_recipe(recipe, recipe_id)
+    except Exception as e:
+        print(f"Exception: {e}")
+        raise http_exceptions.INVALID_RECIPE_DETAILS
+
+    return updated_recipe_id
 
 
 @app.delete("/api/recipes/{recipe_id}")

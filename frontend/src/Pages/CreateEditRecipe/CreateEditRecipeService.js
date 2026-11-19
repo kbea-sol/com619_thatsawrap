@@ -38,7 +38,7 @@ export async function editRecipe(recipe, recipe_id) {
   }
 
   return callApi(`/api/recipes/${recipe_id}/edit`, {
-    method: 'POST',
+    method: 'PUT',
     body: formData,
   });
 }
@@ -145,13 +145,16 @@ const cleanedIngredients = ingredients
   try {
     let new_recipe_id = -1;
     if (isEditing) {
-      new_recipe_id = await editRecipe({
-        title: title.trim(),
-        is_private: privacy == "private",
-        image,
-        ingredients: cleanedIngredients,
-        steps: cleanedSteps,
-      });
+      new_recipe_id = await editRecipe(
+        {
+          title: title.trim(),
+          is_private: privacy == "private",
+          image,
+          ingredients: cleanedIngredients,
+          steps: cleanedSteps,
+        },
+        recipe_id
+      );
     }
     else {
       new_recipe_id = await createRecipe({
@@ -160,8 +163,7 @@ const cleanedIngredients = ingredients
         image,
         ingredients: cleanedIngredients,
         steps: cleanedSteps,
-      },
-      recipe_id
+      }
     );
 
     }
