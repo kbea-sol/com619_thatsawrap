@@ -72,7 +72,7 @@ function CreateEditRecipe() {
     <main className="CreateRecipePage">
       <form
         className="CreateRecipeContent"
-        onSubmit={(event)=>handleSubmit(event, setError, setSuccess, setSubmitting, title, privacy, image, ingredients, steps, navigate)}
+        onSubmit={(event)=>handleSubmit(event, isEditing, setError, setSuccess, setSubmitting, title, privacy, image, ingredients, steps, navigate, recipe_id)}
       >
         {/* Recipe image */}
         <section className="CreateRecipeImageSection">
