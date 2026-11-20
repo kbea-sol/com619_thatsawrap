@@ -27,7 +27,9 @@ services:
     command: sh -c "npm install && npm start"
   backend:
     image: thatsawrap/backend
-    build: ./backend
+    build: 
+      context: ./backend
+      dockerfile: Dockerfile.dev
     working_dir: /usr/src/app
     volumes:
       - ./backend/:/usr/src/app
