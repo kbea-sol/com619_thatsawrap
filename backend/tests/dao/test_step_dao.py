@@ -62,9 +62,9 @@ def test_create_steps_for_recipe():
 
     # Check the results
     db.connection.execute.assert_called_once_with(
-        """
-        INSERT INTO recipe_step (recipe_id, step_number, instruction)
-        VALUES (%s, %s, %s)
-        """,
-        (recipe_id, step.step_number, step.instruction)
-    )
+    """
+                INSERT INTO recipe_step (recipe_id, step_number, instruction)
+                VALUES (%s, %s, %s)
+                """,
+    (recipe_id, step.step_number, step.instruction)
+)

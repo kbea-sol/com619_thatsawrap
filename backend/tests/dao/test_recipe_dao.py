@@ -1,6 +1,6 @@
 import pytest
 from datetime import datetime
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, call
 
 from src.dao.daos import RecipeDao
 from src.models.ingredient import Ingredient
@@ -210,71 +210,82 @@ def test_add_ingredient_to_recipe():
 
     # Check the results
     db.connection.execute.assert_called_once_with(
-        """
-        INSERT INTO recipe_ingredient (recipe_id, ingredient_id, metric_quantity, sort_order)
-        VALUES (%s, %s, %s, %s)
-        """,
-        (recipe_id, ingredient_id, metric_quantity, sort_order)
-    )
+    """
+                INSERT INTO recipe_ingredient (recipe_id, ingredient_id, metric_quantity, sort_order)
+                VALUES (%s, %s, %s, %s)
+                """,
+    (recipe_id, ingredient_id, metric_quantity, sort_order)
+)
 
 def test_create_recipe():
     created_by_account_id = 67
-    recipe_request = RecipeRequest("Yummy Wrap", b"fake-recipe-picture", False, 
-        [IngredientRequest("Chicken", 200, "g", 1), IngredientRequest("Tortilla", 50, "g", 2)], [Step(1, "Cook the chicken."), Step(2, "Wrap it up!")])
+    recipe_request = RecipeRequest(
+        "Yummy Wrap",
+        b"fake-recipe-picture",
+        False,
+        [
+            IngredientRequest("Chicken", 200, "g", 1),
+            IngredientRequest("Tortilla", 50, "g", 2)
+        ],
+        [
+            Step(1, "Cook the chicken."),
+            Step(2, "Wrap it up!")
+        ]
+    )
     expected_recipe_id = 20
     test_measurement_id = 0
     test_ingredients = [1, 2]
     test_metric_quantity = 100
-    
+
     db = FakeDatabase()
     db.mock_fetchone((expected_recipe_id,))
 
-    # Create a MagicMock for the DAOs
-    mock_dao = MagicMock()
-
-    # Mock the DAO methods as they all have dedicated unit tests
-    mock_dao.get_measurement_id.return_value = test_measurement_id
-    mock_dao.get_or_create_ingredient.side_effect = test_ingredients
-    mock_dao.get_conversion_to_metric.return_value = test_metric_quantity
-    
-    mock_dao.add_step_to_recipe.return_value = None
-
     dao = RecipeDao(db.get_connection())
+
+    # Mock the DAOs used by create_recipe
+    dao.measurementUnitDao = MagicMock()
+    dao.ingredientDao = MagicMock()
+    dao.stepDao = MagicMock()
+
+    dao.measurementUnitDao.get_measurement_id.return_value = test_measurement_id
+    dao.ingredientDao.get_or_create_ingredient.side_effect = test_ingredients
+    dao.measurementUnitDao.get_conversion_to_metric.return_value = test_metric_quantity
+
     recipe_id = dao.create_recipe(recipe_request, created_by_account_id)
 
-    db.connection.execute.assert_called_once_with(
+    db.connection.execute.assert_any_call(
         """
-            INSERT INTO recipe (
-                created_by_account,
-                title,
-                recipe_image,
-                is_private
-            )
-            VALUES (%s, %s, %s, %s)
-            RETURNING recipe_id
-        """,
-        (created_by_account_id, recipe_request.title, recipe_request.image_blob, recipe_request.is_private)
+                INSERT INTO recipe (created_by_account, title, recipe_image, is_private)
+                VALUES (%s, %s, %s, %s)
+                RETURNING recipe_id
+                """,
+        (
+            created_by_account_id,
+            recipe_request.title,
+            recipe_request.image_blob,
+            recipe_request.is_private
+        )
     )
     db.connection.commit.assert_called_once_with()
 
-    mock_dao.get_measurement_id.assert_has_calls([
-        call({recipe_request.ingredients[0].unit}),
-        call({recipe_request.ingredients[1].unit}),
+    dao.measurementUnitDao.get_measurement_id.assert_has_calls([
+        call(recipe_request.ingredients[0].unit),
+        call(recipe_request.ingredients[1].unit),
     ], any_order=False)
 
-    mock_dao.get_or_create_ingredient.assert_has_calls([
-        call({recipe_request.ingredients[0].ingredient_name, test_measurement_id}),
-        call({recipe_request.ingredients[1].ingredient_name, test_measurement_id}),
+    dao.ingredientDao.get_or_create_ingredient.assert_has_calls([
+        call(recipe_request.ingredients[0].ingredient_name, test_measurement_id),
+        call(recipe_request.ingredients[1].ingredient_name, test_measurement_id),
     ], any_order=False)
 
-    mock_dao.get_conversion_to_metric.assert_has_calls([
-        call({recipe_request.ingredients[0].unit}),
-        call({recipe_request.ingredients[1].unit}),
+    dao.measurementUnitDao.get_conversion_to_metric.assert_has_calls([
+        call(recipe_request.ingredients[0].unit),
+        call(recipe_request.ingredients[1].unit),
     ], any_order=False)
-    
-    mock_dao.add_step_to_recipe.assert_has_calls([
-        call({recipe_id, recipe_request.steps[0]}),
-        call({recipe_id, recipe_request.steps[1]}),
+
+    dao.stepDao.add_step_to_recipe.assert_has_calls([
+        call(expected_recipe_id, recipe_request.steps[0]),
+        call(expected_recipe_id, recipe_request.steps[1]),
     ], any_order=False)
 
     assert recipe_id == expected_recipe_id
