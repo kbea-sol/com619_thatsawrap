@@ -1,10 +1,32 @@
 name: Build Backend
+
+#Build backend and upload as an artifact
 on:
   workflow_call:
 jobs:
   build-backend:
     runs-on: ubuntu-latest
     steps:
-      - name: Stub
-        run: echo "test"
-
+      #grab the branch
+      - name: Checkout
+        uses: actions/checkout@v4
+      #build the docker file, this will be stored in docker image registry
+      - name: Build image
+        run: |
+          docker build \
+            -t thatsawrap-backend:${{ github.sha }} \
+            -f backend/Dockerfile.prod \
+            .
+      #save the image as gunzip (compressed)
+      - name: Save image
+        run: |
+          docker save thatsawrap-backend:${{ github.sha }} \
+            | gzip > backend-image.tar.gz
+      #and push as an artifact for the rest of the pipeline to use
+      #keep-alive for a day, shouldn't need more.
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-image
+          path: backend-image.tar.gz
+          retention-days: 1
