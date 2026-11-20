@@ -16,7 +16,7 @@ jobs:
           docker build \
             -t thatsawrap-backend:${{ github.sha }} \
             -f backend/Dockerfile.prod \
-            .
+            ./backend
       #save the image as gunzip (compressed)
       - name: Save image
         run: |
