@@ -1,6 +1,8 @@
 from datetime import datetime
 from dataclasses import asdict
+from types import SimpleNamespace
 
+import json
 import pytest
 from fastapi.testclient import TestClient
 
@@ -752,3 +754,90 @@ def test_delete_comment(comment_id, delete_result):
         # Always clear dependency overrides, even if an assertion fails
         server.app.dependency_overrides.clear()
 
+def test_update_recipe():
+    recipe_id = 12
+    account_id = 5
+    existing_image = b"existing_image_data"
+
+    client = TestClient(server.app)
+
+    # Create the mock DAO
+    mock_recipe_dao = MagicMock()
+    mock_recipe_dao.get_recipe_by_id.return_value = SimpleNamespace(
+        created_by_account=account_id,
+        image_blob=existing_image
+    )
+    mock_recipe_dao.edit_recipe.return_value = recipe_id
+
+    # Create the mock user
+    mock_user = SimpleNamespace(account_id=account_id)
+
+    # Override dependencies
+    server.app.dependency_overrides[daos.get_recipe_dao] = lambda: mock_recipe_dao
+    server.app.dependency_overrides[session_auth.get_current_user] = lambda: mock_user
+
+    ingredients = [
+        {
+            "ingredient_name": "Chicken",
+            "quantity": 100,
+            "unit": "g",
+            "sort_order": 1
+        },
+        {
+            "ingredient_name": "Lettuce",
+            "quantity": 50,
+            "unit": "g",
+            "sort_order": 2
+        }
+    ]
+
+    steps = [
+        {
+            "step_number": 1,
+            "instruction": "Cook the chicken"
+        },
+        {
+            "step_number": 2,
+            "instruction": "Wrap it"
+        }
+    ]
+
+    try:
+        response = client.put(
+            f"/api/recipes/{recipe_id}/edit",
+            data={
+                "title_in": "Chicken Wrap",
+                "is_private_in": "true",
+                "ingredients_in": json.dumps(ingredients),
+                "steps_in": json.dumps(steps)
+            }
+        )
+
+        # Check the API response
+        assert response.status_code == 200
+        assert response.json() == recipe_id
+
+        # Check the DAO retrieved the correct recipe
+        mock_recipe_dao.get_recipe_by_id.assert_called_once_with(recipe_id)
+
+        # Check the DAO was called with the correct recipe
+        mock_recipe_dao.edit_recipe.assert_called_once()
+
+        recipe, passed_recipe_id = mock_recipe_dao.edit_recipe.call_args.args
+
+        assert passed_recipe_id == recipe_id
+        assert recipe.title == "Chicken Wrap"
+        assert recipe.is_private is True
+        assert recipe.image_blob == existing_image
+
+        assert len(recipe.ingredients) == 2
+        assert recipe.ingredients[0].ingredient_name == "Chicken"
+        assert recipe.ingredients[1].ingredient_name == "Lettuce"
+
+        assert len(recipe.steps) == 2
+        assert recipe.steps[0].instruction == "Cook the chicken"
+        assert recipe.steps[1].instruction == "Wrap it"
+
+    finally:
+        # Always clear dependency overrides
+        server.app.dependency_overrides.clear()
