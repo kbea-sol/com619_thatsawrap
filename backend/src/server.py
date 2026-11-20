@@ -27,7 +27,6 @@ from src.models.user import UserProfile, User, UserProfileUpdate, PasswordUpdate
 from src.models.login import LoginResponse
 from src.controller.login_controller import LoginController
 from src.controller.profile_controller import ProfileController
-from src.controller.recipe_controller import RecipeController
 from src.dao import daos
 import src.controller.controllers as controllers
 import src.auth.session_auth as session_auth
