@@ -17,7 +17,6 @@ services:
 
   frontend:
     image: node:22
-    user: node
     working_dir: /home/node/app
     environment:
       NODE_ENV: development
