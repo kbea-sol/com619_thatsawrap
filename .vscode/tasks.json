@@ -99,6 +99,15 @@
         "cwd": "${workspaceFolder}"
       },
       "problemMatcher": []
+    },
+    {
+      "label": "Run E2E Tests",
+      "type": "shell",
+      "command": "npx playwright test",
+      "options": {
+          "cwd": "${workspaceFolder}/e2e"
+      },
+      "problemMatcher": []
     }
   ]
 }
