@@ -72,6 +72,42 @@
         "cwd": "${workspaceFolder}"
       },
       "problemMatcher": []
+    },
+    {
+      "label": "Launch E2E Test Environment",
+      "type": "shell",
+      "command": "docker compose -f compose.e2e.yaml up -d --build",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Stop E2E Test Environment",
+      "type": "shell",
+      "command": "docker compose -f compose.e2e.yaml down",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Restart E2E Test Environment",
+      "type": "shell",
+      "command": "docker compose -f compose.e2e.yaml up -d --build; docker compose -f compose.e2e.yaml down",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Run E2E Tests",
+      "type": "shell",
+      "command": "npx playwright test",
+      "options": {
+          "cwd": "${workspaceFolder}/e2e"
+      },
+      "problemMatcher": []
     }
   ]
 }
