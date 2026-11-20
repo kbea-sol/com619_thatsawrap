@@ -55,7 +55,7 @@ jobs:
           printf '%s' "$E2E_ENV_FILE" > .env
 
       - name: Start E2E environment
-        run: docker compose -f compose.e2e.yaml up -d --build --wait
+        run: docker compose -f compose.e2e.yaml up -d --build --wait --quiet-build --quiet-pull
 
       - name: Wait for application
         run: |
