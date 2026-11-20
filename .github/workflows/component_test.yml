@@ -16,6 +16,10 @@ jobs:
   react_test:
     uses:
       ./.github/workflows/component_react_test.yml
+  e2e_test:
+    uses:
+      ./.github/workflows/component_e2e_test.yml
+    secrets: inherit
 
       # retrieve build artifact
       # https://github.com/actions/download-artifact
