@@ -266,11 +266,11 @@ async def update_recipe(
     recipe_id: int,
     recipe_dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)],
     user: Annotated[User, Depends(session_auth.get_current_user)],
-    title_in: str = Form(...),
-    is_private_in: bool = Form(...),
-    ingredients_in: str = Form(...),
-    steps_in: str = Form(...),
-    image_in: UploadFile|None = File(None)
+    title_in: Annotated[str, Form(...)],
+    is_private_in: Annotated[bool, Form(...)],
+    ingredients_in: Annotated[str, Form(...)],
+    steps_in: Annotated[str, Form(...)],
+    image_in: Annotated[UploadFile|None, File()] = None
     ):
 
     account_id = user.account_id

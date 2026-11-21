@@ -562,7 +562,7 @@ def test_edit_recipe():
 
     # Set up the MagicMock
     mock = MagicMock()
-    dao.measurementUnitDao = mock
+    dao.measurement_unit_dao = mock
     dao.ingredientDao = mock
     dao.stepDao = mock
 

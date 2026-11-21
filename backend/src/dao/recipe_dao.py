@@ -260,11 +260,11 @@ class RecipeDao:
             # Save ingredients and link them to the recipe
             for ingredient in recipe.ingredients:
                 # Get the ingredient if it exists in the database, otherwise add it
-                meas_id = self.measurementUnitDao.get_measurement_id(ingredient.unit)
+                meas_id = self.measurement_unit_dao.get_measurement_id(ingredient.unit)
                 ingredient_id = self.ingredientDao.get_or_create_ingredient(ingredient.ingredient_name, meas_id)
 
                 # Add the ingredient/recipe to the link table
-                metric_quantity = int(ingredient.quantity) * self.measurementUnitDao.get_conversion_to_metric(ingredient.unit)
+                metric_quantity = int(ingredient.quantity) * self.measurement_unit_dao.get_conversion_to_metric(ingredient.unit)
                 self.add_ingredient_to_recipe(recipe_id, ingredient_id, metric_quantity, ingredient.sort_order)
 
             # Remove all recipe steps

@@ -75,6 +75,15 @@ function CreateEditRecipe() {
     return () => URL.revokeObjectURL(previewUrl);
   }, [image]);
 
+
+  let submitButtonText;
+
+  if (isEditing) {
+    submitButtonText = submitting ? 'Editing recipe...' : 'Edit recipe';
+  } else {
+    submitButtonText = submitting ? 'Creating recipe...' : 'Create recipe';
+  }
+
   return (
     <main className="CreateRecipePage">
       <form
@@ -316,9 +325,7 @@ function CreateEditRecipe() {
             type="submit"
             disabled={submitting}
           >
-            {isEditing 
-              ? submitting ? 'Editing recipe...' : 'Edit recipe'
-              : submitting ? 'Creating recipe...' : 'Create recipe'}
+            {submitButtonText}
           </button>
 
         </section>
