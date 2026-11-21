@@ -169,9 +169,6 @@ class RecipeDao:
     def remove_all_ingredients_from_recipe(self, recipe_id):
         with self._conn.transaction():
             self._conn.execute(
-                """
-                DELETE FROM recipe_ingredient
-                WHERE recipe_id = %s
-                """,
+                "DELETE FROM recipe_ingredient WHERE recipe_id = %s",
                 (recipe_id,)
             )

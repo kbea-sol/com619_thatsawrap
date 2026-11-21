@@ -32,20 +32,14 @@ class StepDao:
         with self._conn.transaction():
             # Save recipe steps
             self._conn.execute(
-                """
-                INSERT INTO recipe_step (recipe_id, step_number, instruction)
-                VALUES (%s, %s, %s)
-                """,
+                "INSERT INTO recipe_step (recipe_id, step_number, instruction) VALUES (%s, %s, %s)",
                 (recipe_id, step.step_number, step.instruction)
             )
 
     def remove_all_steps_from_recipe(self, recipe_id):
         with self._conn.transaction():
             self._conn.execute(
-                """
-                DELETE FROM recipe_step
-                WHERE recipe_id = %s
-                """,
+                "DELETE FROM recipe_step WHERE recipe_id = %s",
                 (recipe_id,)
             )
         

@@ -305,12 +305,9 @@ def test_remove_all_ingredient_from_recipe():
     dao.remove_all_ingredients_from_recipe(recipe_id)
 
     # Assert the behaviour is as expected
-    db._cursor.execute.assert_called_once_with(
-            """
-            DELETE FROM recipe_ingredient
-            WHERE recipe_id = %s
-            """,
-            (recipe_id,)
+    db.connection.execute.assert_called_once_with(
+        "DELETE FROM recipe_ingredient WHERE recipe_id = %s",
+        (recipe_id,)
     )
 
 def test_edit_recipe():
