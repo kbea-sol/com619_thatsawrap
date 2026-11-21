@@ -4,16 +4,21 @@ import base64
 
 
 import uvicorn
-from fastapi import FastAPI, Depends, Response
+import json
+from fastapi import FastAPI, Depends, Response, Form, File, UploadFile
 from fastapi.security import OAuth2PasswordRequestForm
 from fastapi.encoders import jsonable_encoder
 from typing import Annotated
 
 from src.dao.comment_dao import CommentDao
 from src.dao.recipe_dao import RecipeDao
-from src.models.requests.CommentRequest import CommentRequest
+from src.models.requests.comment_request import CommentRequest
+from src.models.requests.recipe_request import RecipeRequest
+from src.models.requests.ingredient_request import IngredientRequest
 from src.models.responses.common_response import CommonResponse
 from src.models.responses.recipe_response import RecipeResponse
+from src.models.ingredient import Ingredient
+from src.models.step import Step
 from src.dao.like_dao import LikeDao
 from src.dao.favourite_dao import FavouriteDao
 from src.models.user import User
@@ -26,6 +31,7 @@ from src.dao import daos
 import src.controller.controllers as controllers
 import src.auth.session_auth as session_auth
 import src.http_exceptions as http_exceptions
+
 
 
 DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
@@ -158,11 +164,36 @@ def list_recipes(dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)]):
     )
 
 
-@app.post("/api/recipes")
-def create_recipe(): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # implementation yet to be done
-    pass
+@app.post("/api/create-recipe")
+async def create_recipe(
+    user: Annotated[User, Depends(session_auth.get_current_user)],
+    recipe_dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)],
+    title_in: Annotated[str, Form(...)],
+    is_private_in: Annotated[bool, Form(...)],
+    ingredients_in: Annotated[str, Form(...)],
+    steps_in: Annotated[str, Form(...)],
+    image_in: Annotated[UploadFile | None, File()] = None
+):
+    
+    ingredients_data = json.loads(ingredients_in)
+    steps_data = json.loads(steps_in)
+    image_data = await image_in.read() if image_in else None
+
+    recipe = RecipeRequest(
+        title=title_in,
+        image_blob=image_data,
+        is_private=is_private_in,
+        ingredients=[IngredientRequest(**ingredient) for ingredient in ingredients_data],
+        steps=[Step(**step) for step in steps_data],
+    )
+
+    try:
+        created_recipe_id = recipe_dao.create_recipe(recipe, user.account_id)
+    except Exception as e:
+        print(f"Exception: {e}")
+        raise http_exceptions.INVALID_RECIPE_DETAILS
+
+    return created_recipe_id
 
 
 @app.get("/api/recipes/{recipe_id}")

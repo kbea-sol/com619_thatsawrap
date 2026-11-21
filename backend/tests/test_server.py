@@ -1,6 +1,7 @@
 import base64
 from datetime import datetime
 from dataclasses import asdict
+import json
 
 import pytest
 from fastapi.testclient import TestClient
@@ -945,4 +946,130 @@ def test_get_all_user_favourite_recipes():
     assert response.json() == test_recipes
     mock_recipe_dao.get_users_favourite_recipes.assert_called_once()
     server.app.dependency_overrides.pop(daos.get_recipe_dao, None)
+    
+
+def test_create_recipe():
+    try:
+        account_id = 67
+        expected_recipe_id = 20
+
+        user = User(
+            account_id=account_id,
+            username="TestUser",
+            password_hash="",
+            pfp_blob=None,
+            created_at=datetime.now(),
+            dark_mode=False,
+            units="Imperial"
+        )
+
+        mock_recipe_dao = MagicMock()
+        mock_recipe_dao.create_recipe.return_value = expected_recipe_id
+
+        server.app.dependency_overrides[
+            session_auth.get_current_user
+        ] = lambda: user
+
+        server.app.dependency_overrides[
+            daos.get_recipe_dao
+        ] = lambda: mock_recipe_dao
+
+        client = TestClient(server.app)
+
+        response = client.post(
+            "/api/create-recipe",
+            data={
+                "title_in": "Yummy Wrap",
+                "is_private_in": "false",
+                "ingredients_in": json.dumps([
+                    {
+                        "ingredient_name": "Chicken",
+                        "quantity": 200,
+                        "unit": "g",
+                        "sort_order": 1
+                    }
+                ]),
+                "steps_in": json.dumps([
+                    {
+                        "step_number": 1,
+                        "instruction": "Cook the chicken."
+                    },
+                    {
+                        "step_number": 2,
+                        "instruction": "Wrap it up!"
+                    }
+                ])
+            },
+            files={
+                "image_in": (
+                    "recipe.jpg",
+                    b"fake-recipe-picture",
+                    "image/jpeg"
+                )
+            }
+        )
+
+        assert response.status_code == 200
+        assert response.json() == expected_recipe_id
+
+        mock_recipe_dao.create_recipe.assert_called_once()
+
+        recipe, passed_account_id = mock_recipe_dao.create_recipe.call_args[0]
+
+        assert passed_account_id == account_id
+        assert recipe.title == "Yummy Wrap"
+        assert recipe.image_blob == b"fake-recipe-picture"
+        assert recipe.is_private is False
+
+        assert len(recipe.ingredients) == 1
+        assert recipe.ingredients[0].ingredient_name == "Chicken"
+
+        assert len(recipe.steps) == 2
+        assert recipe.steps[0].instruction == "Cook the chicken."
+        assert recipe.steps[1].instruction == "Wrap it up!"
+
+    finally:
+        server.app.dependency_overrides.clear()
+
+def test_create_recipe_invalid_details():
+    try:
+        user = User(
+            account_id=67,
+            username="TestUser",
+            password_hash="",
+            pfp_blob=None,
+            created_at=datetime.now(),
+            dark_mode=False,
+            units="Imperial"
+        )
+
+        mock_recipe_dao = MagicMock()
+        mock_recipe_dao.create_recipe.side_effect = Exception("Invalid recipe")
+
+        server.app.dependency_overrides[
+            session_auth.get_current_user
+        ] = lambda: user
+
+        server.app.dependency_overrides[
+            daos.get_recipe_dao
+        ] = lambda: mock_recipe_dao
+
+        client = TestClient(server.app)
+
+        response = client.post(
+            "/api/create-recipe",
+            data={
+                "title_in": "Invalid Recipe",
+                "is_private_in": "false",
+                "ingredients_in": json.dumps([]),
+                "steps_in": json.dumps([])
+            }
+        )
+
+        assert response.status_code == server.http_exceptions.INVALID_RECIPE_DETAILS.status_code
+
+        mock_recipe_dao.create_recipe.assert_called_once()
+
+    finally:
+        server.app.dependency_overrides.clear()
     

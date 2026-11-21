@@ -53,3 +53,8 @@ RECIPE_NOT_FOUND_EXCEPTION = HTTPException(
     status_code=status.HTTP_404_NOT_FOUND,
     detail="Recipe Not Found"
 )
+
+INVALID_RECIPE_DETAILS = HTTPException(
+    status_code=status.HTTP_404_NOT_FOUND,
+    detail="Invalid Recipe Details"
+)
