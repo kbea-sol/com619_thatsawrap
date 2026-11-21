@@ -2,7 +2,16 @@ FROM nginx:1.17
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
-EXPOSE 80
+# change ownership of nginx user so it can access the files it needs to run
+RUN chown -R nginx:nginx /var/cache/nginx /var/log/nginx \
+    && touch /var/run/nginx.pid \
+    && chown nginx:nginx /var/run/nginx.pid
+
+# set user to nginx (to minimise security risks)
+USER nginx
+
+# set port to 8080 which a normal user can read from
+EXPOSE 8080
 
 # call docker to launch nginx, daemon off to run container continuously
 CMD ["nginx", "-g", "daemon off;"]
