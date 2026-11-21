@@ -32,18 +32,23 @@ DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
 
 
 # sets up azure application insights if a connection string is set
-def setup_monitoring():
+def setup_monitoring(app):
     connection_string = os.environ.get("APPLICATIONINSIGHTS_CONNECTION_STRING")
     if connection_string is None:
         return
 
     from azure.monitor.opentelemetry import configure_azure_monitor
+    from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
     configure_azure_monitor(connection_string=connection_string)
 
+    # fastapi was imported before the instrumentor could patch it,
+    # so instrument the app instance directly instead
+    FastAPIInstrumentor.instrument_app(app)
 
-setup_monitoring()
 
 app = FastAPI(debug=DEBUG)
+
+setup_monitoring(app)
 
 
 @app.get("/")
