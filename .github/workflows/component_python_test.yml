@@ -16,8 +16,8 @@ jobs:
     steps:
       # checkout
       - name: Checkout repository
-        uses: actions/checkout@v42
-        
+        uses: actions/checkout@v4
+
       # grab the backend image from artifacts
       - name: Download backend image
         uses: actions/download-artifact@v4
