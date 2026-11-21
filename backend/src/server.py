@@ -30,6 +30,19 @@ import src.http_exceptions as http_exceptions
 
 DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
 
+
+# sets up azure application insights if a connection string is set
+def setup_monitoring():
+    connection_string = os.environ.get("APPLICATIONINSIGHTS_CONNECTION_STRING")
+    if connection_string is None:
+        return
+
+    from azure.monitor.opentelemetry import configure_azure_monitor
+    configure_azure_monitor(connection_string=connection_string)
+
+
+setup_monitoring()
+
 app = FastAPI(debug=DEBUG)
 
 
