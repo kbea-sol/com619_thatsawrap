@@ -14,13 +14,13 @@ jobs:
       - name: Build image
         run: |
           docker build \
-            -t thatsawrap-backend:${{ github.sha }} \
+            -t thatsawrap/backend:${{ github.sha }} \
             -f backend/Dockerfile \
             ./backend
       #save the image as gunzip (compressed)
       - name: Save image
         run: |
-          docker save thatsawrap-backend:${{ github.sha }} \
+          docker save thatsawrap/backend:${{ github.sha }} \
             | gzip > backend-image.tar.gz
       #and push as an artifact for the rest of the pipeline to use
       #keep-alive for a day, shouldn't need more.

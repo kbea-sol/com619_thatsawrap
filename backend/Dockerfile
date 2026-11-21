@@ -6,9 +6,8 @@ WORKDIR /usr/src/app
 
 #install dependencies
 COPY requirements.txt .
-RUN pip install --no-cache-dir --upgrade -r requirements.txt
-
-RUN mkdir -p src
+RUN pip install --no-cache-dir --upgrade -r requirements.txt \
+    && mkdir -p src
 
 #and copy application files in
 COPY src ./src
