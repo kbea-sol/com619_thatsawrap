@@ -74,6 +74,15 @@
       "problemMatcher": []
     },
     {
+      "label": "Run Backend Tests",
+      "type": "shell",
+      "command": "docker compose -f compose.test.yaml up --build --abort-on-container-exit --exit-code-from backend-test; docker compose -f compose.test.yaml down --volumes --remove-orphans",
+      "options": {
+        "cwd": "${workspaceFolder}/backend"
+      },
+      "problemMatcher": []
+    },
+    {
       "label": "Launch E2E Test Environment",
       "type": "shell",
       "command": "docker compose -f compose.e2e.yaml up -d --build",

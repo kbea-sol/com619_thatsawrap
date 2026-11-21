@@ -2,7 +2,7 @@ services:
   #backend service
   backend:
     #env var docker tag, or latest.
-    image: thatsawrap-backend:${DOCKER_TAG:-latest}
+    image: thatsawrap/backend:${DOCKER_TAG:-latest}
     environment:
       LOGIN_SECRET_KEY: ${LOGIN_SECRET_KEY}
       LOGIN_DUMMY_HASH: ${LOGIN_DUMMY_HASH}
