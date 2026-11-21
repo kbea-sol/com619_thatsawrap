@@ -1,7 +1,7 @@
 
 name: Build Containers
 on:
-  push:
+  workflow_call:
 jobs:
   build-frontend:
     uses: ./.github/workflows/component_build_frontend.yml
