@@ -42,6 +42,6 @@ jobs:
       # clean up containers and networks
       - name: Cleanup
         run: |
-          docker compose -f docker-compose.test.yml down \
+          docker compose -f compose.test.yaml down \
             --volumes \
             --remove-orphans

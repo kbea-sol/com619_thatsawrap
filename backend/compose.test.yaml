@@ -19,6 +19,7 @@ services:
     environment:
       LOGIN_SECRET_KEY: ${LOGIN_SECRET_KEY}
       LOGIN_DUMMY_HASH: ${LOGIN_DUMMY_HASH}
+      #point to the backend service, so that we test that (rather than the test container's src)
       BASE_URL: http://backend:3001
     #ensure we can reach the backend
     depends_on:
