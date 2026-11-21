@@ -30,7 +30,7 @@ CREATE TABLE ingredient (
     REFERENCES measurement_unit (measurement_id),
 
     CONSTRAINT unique_ingredient_measurement
-        UNIQUE (ingredient_name, measurement_id)
+    UNIQUE (ingredient_name, measurement_id)
 );
 
 CREATE TABLE recipe (
