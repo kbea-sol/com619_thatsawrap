@@ -462,13 +462,13 @@ def test_create_recipe():
 
     dao = RecipeDao(db.get_connection())
 
-    dao.measurementUnitDao = MagicMock()
+    dao.measurement_unit_dao = MagicMock()
     dao.ingredientDao = MagicMock()
     dao.stepDao = MagicMock()
 
-    dao.measurementUnitDao.get_measurement_id.return_value = test_measurement_id
+    dao.measurement_unit_dao.get_measurement_id.return_value = test_measurement_id
     dao.ingredientDao.get_or_create_ingredient.side_effect = test_ingredients
-    dao.measurementUnitDao.get_conversion_to_metric.return_value = test_metric_quantity
+    dao.measurement_unit_dao.get_conversion_to_metric.return_value = test_metric_quantity
 
     recipe_id = dao.create_recipe(recipe_request, created_by_account_id)
 
@@ -487,7 +487,7 @@ def test_create_recipe():
     )
     db.connection.commit.assert_called_once_with()
 
-    dao.measurementUnitDao.get_measurement_id.assert_has_calls([
+    dao.measurement_unit_dao.get_measurement_id.assert_has_calls([
         call(recipe_request.ingredients[0].unit),
         call(recipe_request.ingredients[1].unit),
     ], any_order=False)
@@ -497,7 +497,7 @@ def test_create_recipe():
         call(recipe_request.ingredients[1].ingredient_name, test_measurement_id),
     ], any_order=False)
 
-    dao.measurementUnitDao.get_conversion_to_metric.assert_has_calls([
+    dao.measurement_unit_dao.get_conversion_to_metric.assert_has_calls([
         call(recipe_request.ingredients[0].unit),
         call(recipe_request.ingredients[1].unit),
     ], any_order=False)

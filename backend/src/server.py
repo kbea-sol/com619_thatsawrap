@@ -165,14 +165,14 @@ def list_recipes(dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)]):
 
 
 @app.post("/api/create-recipe")
-async def create_recipe( 
+async def create_recipe(
     user: Annotated[User, Depends(session_auth.get_current_user)],
     recipe_dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)],
-    title_in: str = Form(...),
-    is_private_in: bool = Form(...),
-    ingredients_in: str = Form(...),
-    steps_in: str = Form(...),
-    image_in: UploadFile|None = File(None)
+    title_in: Annotated[str, Form(...)],
+    is_private_in: Annotated[bool, Form(...)],
+    ingredients_in: Annotated[str, Form(...)],
+    steps_in: Annotated[str, Form(...)],
+    image_in: Annotated[UploadFile | None, File()] = None
 ):
     
     ingredients_data = json.loads(ingredients_in)
