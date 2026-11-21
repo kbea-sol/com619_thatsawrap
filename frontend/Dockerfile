@@ -7,6 +7,12 @@ COPY package*.json ./
 RUN npm ci
 
 COPY . .
+
+# vite bakes env vars in at build time, so the app insights
+# connection string has to be passed in as a build arg
+ARG VITE_APPINSIGHTS_CONNECTION_STRING
+ENV VITE_APPINSIGHTS_CONNECTION_STRING=$VITE_APPINSIGHTS_CONNECTION_STRING
+
 RUN npm run build
 
 # production stage
