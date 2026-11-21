@@ -14,19 +14,27 @@ jobs:
       run:
         working-directory: backend
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Setup Python
-        uses: actions/setup-python@v7
+      # grab the backend image from artifacts
+      - name: Download backend image
+        uses: actions/download-artifact@v4
         with:
-          python-version: '3.13'
-
-      - name: Install dependencies
+          name: backend-image
+      # extract the image and load it into docker
+      - name: Load Docker image
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install -r requirements.txt
-
-      - name: Run tests
+          gunzip -c backend-image.tar.gz | docker load
+      
+      # run the tests inside of the container
+      - name: Run backend tests
         run: |
-          python -m pytest -v
+          docker compose -f compose.test.yaml up \
+            --build \
+            --abort-on-container-exit \
+            --exit-code-from backend-test
+
+      # clean up containers and networks
+      - name: Cleanup
+        run: |
+          docker compose -f docker-compose.test.yml down \
+            --volumes \
+            --remove-orphans

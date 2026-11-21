@@ -1,0 +1,16 @@
+#separates test dependencies, so that the production image does not host them
+FROM python:3.13-slim
+
+WORKDIR /tests
+
+COPY requirements.txt .
+COPY requirements-test.txt .
+
+RUN pip install --no-cache-dir \
+    -r requirements.txt \
+    -r requirements-test.txt
+
+COPY src ./src
+COPY tests ./tests
+
+CMD ["python", "-m", "pytest", "-v"]

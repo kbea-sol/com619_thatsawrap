@@ -945,4 +945,11 @@ def test_get_all_user_favourite_recipes():
     assert response.json() == test_recipes
     mock_recipe_dao.get_users_favourite_recipes.assert_called_once()
     server.app.dependency_overrides.pop(daos.get_recipe_dao, None)
-    
+
+def test_health():
+    client = TestClient(server.app)
+
+    response = client.get("/health")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}

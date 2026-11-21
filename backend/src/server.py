@@ -365,6 +365,11 @@ def delete_comment(
     result = comment_dao.delete_comment(comment_id)
     return CommonResponse(success=result, message="")
 
+#health check to ensure callers can access the API
+@app.get("/health")
+async def health():
+    return {"status": "ok"}
+
 
 def main(argv=sys.argv[1:]): # pragma: no cover 
     # TODO Exclusion to be remove once implementation is done

@@ -1,7 +1,5 @@
-#tmp file, to be used to copy backend resources into python container
-
 #image to use as skeleton
-FROM python:3
+FROM python:3.13-slim
 
 #in app dir
 WORKDIR /usr/src/app
@@ -15,8 +13,6 @@ RUN mkdir -p src
 #and copy application files in
 COPY src ./src
 
-ENV LOGIN_DUMMY_HASH=123
-ENV LOGIN_SECRET_KEY=123
 ENV PYTHONPATH=/usr/src/app
 
 #Open port 3001 for comms
