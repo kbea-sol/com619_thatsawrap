@@ -194,21 +194,17 @@ def test_delete_recipe_by_id_database_error():
     nb_likes : int"""
 
 def test_add_ingredient_to_recipe():
-    # Define the expected values
     recipe_id = 30
     ingredient_id = 12
     metric_quantity = 200
     sort_order = 3
 
-    # Create the DB stub
     db = FakeDatabase()
     db.mock_execute((None))
 
-    # Execute the method under test
     dao = RecipeDao(db.get_connection())
     dao.add_ingredient_to_recipe(recipe_id, ingredient_id, metric_quantity, sort_order)
 
-    # Check the results
     db.connection.execute.assert_called_once_with(
     """
                 INSERT INTO recipe_ingredient (recipe_id, ingredient_id, metric_quantity, sort_order)
@@ -242,7 +238,6 @@ def test_create_recipe():
 
     dao = RecipeDao(db.get_connection())
 
-    # Mock the DAOs used by create_recipe
     dao.measurementUnitDao = MagicMock()
     dao.ingredientDao = MagicMock()
     dao.stepDao = MagicMock()
