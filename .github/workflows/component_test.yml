@@ -5,12 +5,12 @@ on:
   workflow_call:
 jobs:
   python_test:
-    uses: ./.github/workflows/component_python_test.yml
+    uses: ./.github/workflows/component_test_python.yml
     secrets: inherit
   react_test:
     uses:
-      ./.github/workflows/component_react_test.yml
+      ./.github/workflows/component_test_react.yml
   e2e_test:
     uses:
-      ./.github/workflows/component_e2e_test.yml
+      ./.github/workflows/component_test_e2e.yml
     secrets: inherit
