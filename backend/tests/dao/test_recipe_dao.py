@@ -409,16 +409,6 @@ def test_delete_recipe_by_id_database_error():
     # Check no commit occurred
     fake_db.connection.commit.assert_not_called()
 
-"""recipe_id : int
-    created_by_account : int
-    title : str
-    image_blob : bytes | None
-    is_private : bool
-    comments : list[Comment]
-    ingredients : list[Ingredient]
-    steps : list[Step]
-    nb_likes : int"""
-
 def test_add_ingredient_to_recipe():
     recipe_id = 30
     ingredient_id = 12
