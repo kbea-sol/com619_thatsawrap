@@ -407,6 +407,7 @@ def get_measurement_options(
     user: Annotated[User|None, Depends(session_auth.get_current_user_or_guest)],
     meas_unit_dao: Annotated[MeasurementUnitDao, Depends(daos.get_measurement_unit_dao)]
 ):
+    print(user)
     # Get the correct units (metric or imperial)
     units = "metric"
     if user is not None:

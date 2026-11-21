@@ -21,12 +21,10 @@ class MeasurementUnitDao:
             (unit, unit),
             ).fetchone()[0]
 
-            print(f"Meas_id: {meas_id}")
-
             return meas_id
 
     # Gets the value required to convert the given unit into metric
-    def get_conversion_to_metric(self, unit: str):
+    def get_conversion_to_metric(self, unit: str) -> float:
 
         with self._conn.transaction():
             # Query the database
@@ -45,8 +43,6 @@ class MeasurementUnitDao:
                 return 1
 
     def get_measurement_options(self, unit_type: str) -> list[MeasurementUnitResponse]:
-
-        print(f"unit_type in: {unit_type}")
 
         with self._conn.transaction():
             # Query the database
