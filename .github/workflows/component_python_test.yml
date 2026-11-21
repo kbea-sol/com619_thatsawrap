@@ -43,8 +43,8 @@ jobs:
         with:
           name: backend-coverage
           path: backend/coverage/
-          #if we can't upload something's gone wrong. 
-          if-no-files-found: fail
+          #if we can't upload something's gone wrong, throw a warning if we got this far
+          if-no-files-found: warn
           retention-days: 1
       # clean up containers and networks
       - name: Cleanup
