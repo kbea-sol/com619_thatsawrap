@@ -1,7 +1,7 @@
 import './CreateRecipe.css';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { addIngredient, addStep,  createRecipe, handleSubmit, removeIngredient, removeStep, updateIngredient, updateStep } from './CreateRecipeService';
+import { addIngredient, addStep, handleSubmit, removeIngredient, removeStep, updateIngredient, updateStep } from './CreateRecipeService';
 
 function CreateRecipe() {
   const navigate = useNavigate();
@@ -34,7 +34,7 @@ function CreateRecipe() {
     <main className="CreateRecipePage">
       <form
         className="CreateRecipeContent"
-        onSubmit={(event)=>handleSubmit(event, setError, setSuccess, setSubmitting, title, privacy, image, ingredients, steps, navigate)}
+        onSubmit={(event)=>handleSubmit(event, {setError, setSuccess, setSubmitting, title, privacy, image, ingredients, steps, navigate})}
       >
         {/* Recipe image */}
         <section className="CreateRecipeImageSection">
@@ -258,12 +258,9 @@ function CreateRecipe() {
           )}
 
           {success && (
-            <p
-              className="CreateRecipeMessage CreateRecipeSuccess"
-              role="status"
-            >
+            <output className="CreateRecipeMessage CreateRecipeSuccess">
               {success}
-            </p>
+            </output>
           )}
 
           {/* Submit button */}

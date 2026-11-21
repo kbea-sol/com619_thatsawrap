@@ -71,7 +71,7 @@ export function removeStep(index, setSteps) {
 }
 
 // Submit the recipe
-export async function handleSubmit(event, setError, setSuccess, setSubmitting, title, privacy, image, ingredients, steps, navigate) {
+export async function handleSubmit(event, {setError, setSuccess, setSubmitting, title, privacy, image, ingredients, steps, navigate}) {
   event.preventDefault();
 
   setError('');

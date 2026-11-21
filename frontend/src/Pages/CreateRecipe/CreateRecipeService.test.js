@@ -239,18 +239,17 @@ describe('CreateRecipeService', () => {
     const setSubmitting = vi.fn();
     const navigate = vi.fn();
 
-    await handleSubmit(
-      event,
-      setError,
-      setSuccess,
-      setSubmitting,
-      '   ',
-      'private',
-      null,
-      [{ name: 'Chicken', quantity: '200', measurement: 'g' }],
-      ['Cook the chicken'],
-      navigate
-    );
+    await handleSubmit(event, {
+        setError,
+        setSuccess,
+        setSubmitting,
+        title: '   ',
+        privacy: 'private',
+        image: null,
+        ingredients: [{ name: 'Chicken', quantity: '200', measurement: 'g' }],
+        steps: ['Cook the chicken'],
+        navigate,
+    });
 
     expect(event.preventDefault).toHaveBeenCalledOnce();
     expect(setError).toHaveBeenCalledWith('Please enter a recipe title.');
@@ -261,16 +260,18 @@ describe('CreateRecipeService', () => {
     const setError = vi.fn();
 
     await handleSubmit(
-      { preventDefault: vi.fn() },
-      setError,
-      vi.fn(),
-      vi.fn(),
-      'Chicken Wraps',
-      'private',
-      null,
-      [],
-      ['Cook the chicken'],
-      vi.fn()
+        { preventDefault: vi.fn() },
+        {
+        setError,
+        setSuccess: vi.fn(),
+        setSubmitting: vi.fn(),
+        title: 'Chicken Wraps',
+        privacy: 'private',
+        image: null,
+        ingredients: [],
+        steps: ['Cook the chicken'],
+        navigate: vi.fn(),
+        }
     );
 
     expect(setError).toHaveBeenCalledWith(
@@ -282,16 +283,18 @@ describe('CreateRecipeService', () => {
     const setError = vi.fn();
 
     await handleSubmit(
-      { preventDefault: vi.fn() },
-      setError,
-      vi.fn(),
-      vi.fn(),
-      'Chicken Wraps',
-      'private',
-      null,
-      [{ name: 'Chicken', quantity: '200', measurement: 'g' }],
-      [],
-      vi.fn()
+        { preventDefault: vi.fn() },
+        {
+        setError,
+        setSuccess: vi.fn(),
+        setSubmitting: vi.fn(),
+        title: 'Chicken Wraps',
+        privacy: 'private',
+        image: null,
+        ingredients: [{ name: 'Chicken', quantity: '200', measurement: 'g' }],
+        steps: [],
+        navigate: vi.fn(),
+        }
     );
 
     expect(setError).toHaveBeenCalledWith(
@@ -308,18 +311,20 @@ describe('CreateRecipeService', () => {
     const navigate = vi.fn();
 
     await handleSubmit(
-      { preventDefault: vi.fn() },
-      setError,
-      setSuccess,
-      setSubmitting,
-      ' Chicken Wraps ',
-      'private',
-      null,
-      [
-        { name: ' Chicken ', quantity: '200', measurement: 'g' },
-      ],
-      [' Cook the chicken '],
-      navigate
+        { preventDefault: vi.fn() },
+        {
+        setError,
+        setSuccess,
+        setSubmitting,
+        title: ' Chicken Wraps ',
+        privacy: 'private',
+        image: null,
+        ingredients: [
+            { name: ' Chicken ', quantity: '200', measurement: 'g' },
+        ],
+        steps: [' Cook the chicken '],
+        navigate,
+        }
     );
 
     expect(callApi).toHaveBeenCalledOnce();
@@ -360,16 +365,18 @@ describe('CreateRecipeService', () => {
     const setSubmitting = vi.fn();
 
     await handleSubmit(
-      { preventDefault: vi.fn() },
-      setError,
-      vi.fn(),
-      setSubmitting,
-      'Chicken Wraps',
-      'private',
-      null,
-      [{ name: 'Chicken', quantity: '200', measurement: 'g' }],
-      ['Cook the chicken'],
-      vi.fn()
+        { preventDefault: vi.fn() },
+        {
+        setError,
+        setSuccess: vi.fn(),
+        setSubmitting,
+        title: 'Chicken Wraps',
+        privacy: 'private',
+        image: null,
+        ingredients: [{ name: 'Chicken', quantity: '200', measurement: 'g' }],
+        steps: ['Cook the chicken'],
+        navigate: vi.fn(),
+        }
     );
 
     expect(setError).toHaveBeenCalledWith('Failed to create recipe');

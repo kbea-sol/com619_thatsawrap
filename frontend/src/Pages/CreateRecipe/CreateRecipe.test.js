@@ -6,7 +6,6 @@ import CreateRecipe from './CreateRecipe';
 import {
   addIngredient,
   addStep,
-  createRecipe,
   handleSubmit,
   removeIngredient,
   removeStep,
@@ -228,16 +227,18 @@ describe('CreateRecipe', () => {
     );
 
     expect(handleSubmit).toHaveBeenCalledWith(
-      expect.any(Object),
-      expect.any(Function),
-      expect.any(Function),
-      expect.any(Function),
-      'Cheesy Chicken Wraps',
-      'private',
-      null,
-      [],
-      [],
-      expect.any(Function)
-    );
+        expect.any(Object),
+        {
+            setError: expect.any(Function),
+            setSuccess: expect.any(Function),
+            setSubmitting: expect.any(Function),
+            title: 'Cheesy Chicken Wraps',
+            privacy: 'private',
+            image: null,
+            ingredients: [],
+            steps: [],
+            navigate: expect.any(Function),
+        }
+        );
   });
 });
