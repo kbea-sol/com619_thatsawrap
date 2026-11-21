@@ -3,39 +3,32 @@
   background-color: var(--md-surface-container-high);
   border: var(--border-width) solid var(--md-outline);
   border-radius: clamp(8px, 1.1vw, 15px);
-
   min-height: clamp(44px, 5.5vw, 72px);
   width: 100%;
   max-width: 490px;
-
   box-sizing: border-box;
 }
 
 .selection-box-select {
   appearance: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-
+  appearance: none;
+  appearance: none;
   display: block;
   background: transparent;
   border: none;
   outline: none;
-
   width: 100%;
   min-height: inherit;
-
   padding:
     clamp(8px, 1vw, 12px)
     clamp(40px, 4vw, 56px)
     clamp(8px, 1vw, 12px)
     clamp(10px, 1.7vw, 24px);
-
   font-family: var(--font-family-base);
   font-size: clamp(20px, 3vw, 40px);
   font-style: normal;
   color: var(--md-on-tertiary-container);
   line-height: var(--line-height-tight);
-
   cursor: pointer;
   box-sizing: border-box;
 }
@@ -52,7 +45,6 @@
   right: clamp(10px, 1.4vw, 20px);
   top: 50%;
   transform: translateY(-50%);
-
   pointer-events: none;
   color: var(--md-on-surface);
   font-size: clamp(14px, 1.5vw, 20px);
