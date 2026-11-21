@@ -2,7 +2,7 @@ name: Build Nginx
 
 #Build nginx and upload as an artifact
 on:
-  push:
+  workflow_call:
 jobs:
   build-nginx:
     runs-on: ubuntu-latest
