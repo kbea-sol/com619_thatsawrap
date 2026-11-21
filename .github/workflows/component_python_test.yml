@@ -6,7 +6,7 @@ on:
 jobs:
   python_test:
     runs-on: ubuntu-latest
-    #setup the environment to use the stored CI variables
+    # setup the environment to use the stored CI variables
     env:
       LOGIN_SECRET_KEY: ${{ secrets.LOGIN_SECRET_KEY }}
       LOGIN_DUMMY_HASH: ${{ secrets.LOGIN_DUMMY_HASH }}
@@ -14,11 +14,17 @@ jobs:
       run:
         working-directory: backend
     steps:
+      # checkout
+      - name: Checkout repository
+        uses: actions/checkout@v42
+        
       # grab the backend image from artifacts
       - name: Download backend image
         uses: actions/download-artifact@v4
         with:
           name: backend-image
+          path: backend
+
       # extract the image and load it into docker
       - name: Load Docker image
         run: |
