@@ -79,7 +79,7 @@ function CreateEditRecipe() {
     <main className="CreateRecipePage">
       <form
         className="CreateRecipeContent"
-        onSubmit={(event)=>handleSubmit(event, isEditing, setError, setSuccess, setSubmitting, title, privacy, image, ingredients, steps, navigate, recipe_id)}
+        onSubmit={(event)=>handleSubmit(event, isEditing, {setError, setSuccess, setSubmitting, title, privacy, image, ingredients, steps, navigate}, recipe_id)}
       >
         {/* Recipe image */}
         <section className="CreateRecipeImageSection">
@@ -305,12 +305,9 @@ function CreateEditRecipe() {
           )}
 
           {success && (
-            <p
-              className="CreateRecipeMessage CreateRecipeSuccess"
-              role="status"
-            >
+            <output className="CreateRecipeMessage CreateRecipeSuccess">
               {success}
-            </p>
+            </output>
           )}
 
           {/* Submit button */}

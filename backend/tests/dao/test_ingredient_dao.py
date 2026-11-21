@@ -1,7 +1,6 @@
 from src.dao.ingredient_dao import Ingredient, IngredientDao
 from tests.fakes.fake_database import FakeDatabase
 
-
 def test_get_ingredients_for_recipe_successful():
     # Define the expected values
     recipe_id = 5
@@ -90,7 +89,6 @@ def test_create_ingredients_for_recipe():
     db = FakeDatabase()
     db.mock_fetchone((expected_ingredient_id,))
 
-    # Execute the method under test
     dao = IngredientDao(db.get_connection())
     ingredient_id = dao.get_or_create_ingredient(ingredient_name, measurement_id)
 

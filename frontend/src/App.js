@@ -3,7 +3,7 @@ import Navbar from './Components/Navbar/Navbar';
 import DisplayRecipe from "./Pages/DisplayRecipe/DisplayRecipe";
 import CreateEditRecipe from './Pages/CreateEditRecipe/CreateEditRecipe';
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import HomePage from "./Pages/Home/HomePage";
+import HomePage from "./Pages/HomePage/HomePage";
 import Login from './Pages/Login/Login';
 import Register from './Pages/Register/Register';
 import Profile from './Pages/Profile/Profile';

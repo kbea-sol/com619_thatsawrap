@@ -19,7 +19,7 @@ class RecipeDao:
         self.ingredientDao = daos.get_ingredient_dao(conn)
         self.stepDao = daos.get_step_dao(conn)
         self.likeDao = daos.get_like_dao(conn)
-        self.measurementUnitDao = daos.get_measurement_unit_dao(conn)
+        self.measurement_unit_dao = daos.get_measurement_unit_dao(conn)
 
     def get_recipe_by_id(self, recipe_id: int) -> Recipe:
 
@@ -52,6 +52,119 @@ class RecipeDao:
         # Create and return the recipe object
         recipe = Recipe(*row, comments, ingredients, steps, nb_likes)
         return recipe
+    
+
+    def get_all_public_recipes(self):
+        
+        # return all recipes from recipe table
+        rows = self._conn.execute(
+            """
+                SELECT 
+                    recipe.recipe_id,
+                    recipe.created_by_account,
+                    recipe.title,
+                    recipe.recipe_image,
+                    recipe.is_private,
+                    account.username
+                FROM recipe
+                INNER JOIN account
+                    ON recipe.created_by_account = account.account_id
+                WHERE is_private = False;
+            """
+        ).fetchall()
+
+        if rows is None:
+            return None
+        else:
+            returned_recipes = []
+            for row in rows:
+                recipe = {
+                    "recipe_id": row[0],
+                    "recipe_account_id": row[1],
+                    "recipe_title": row[2],
+                    "recipe_image_blob": row[3],
+                    "recipe_is_private": row[4],
+                    "username": row[5]
+                }
+                returned_recipes.append(recipe)
+        
+        return returned_recipes
+
+
+    def get_all_user_recipes(self, user_id):
+
+        rows = self._conn.execute(
+            """
+                SELECT 
+                    recipe.recipe_id,
+                    recipe.created_by_account,
+                    recipe.title,
+                    recipe.recipe_image,
+                    recipe.is_private,
+                    account.username
+                FROM recipe
+                INNER JOIN account
+                    ON recipe.created_by_account = account.account_id
+                WHERE account_id = %s;
+            """,
+            (user_id,),
+        ).fetchall()
+
+        if rows is None:
+            return None
+        else:
+            returned_recipes = []
+            for row in rows:
+                recipe = {
+                    "recipe_id": row[0],
+                    "recipe_account_id": row[1],
+                    "recipe_title": row[2],
+                    "recipe_image_blob": row[3],
+                    "recipe_is_private": row[4],
+                    "username": row[5]
+                }
+                returned_recipes.append(recipe)
+        
+        return returned_recipes
+
+
+    def get_users_favourite_recipes(self, user_id):
+        rows = self._conn.execute(
+            """
+                SELECT 
+                    recipe.recipe_id,
+                    recipe.created_by_account,
+                    recipe.title,
+                    recipe.recipe_image,
+                    recipe.is_private,
+                    account.username
+                FROM recipe
+                INNER JOIN account
+                    ON recipe.created_by_account = account.account_id
+                INNER JOIN favourite 
+                    ON favourite.recipe_id = recipe.recipe_id
+                WHERE recipe.is_private = False AND
+                favourite.account_id = %s;
+            """,
+            (user_id,),
+        ).fetchall()
+
+        if rows is None:
+            return None
+        else:
+            returned_recipes = []
+            for row in rows:
+                recipe = {
+                    "recipe_id": row[0],
+                    "recipe_account_id": row[1],
+                    "recipe_title": row[2],
+                    "recipe_image_blob": row[3],
+                    "recipe_is_private": row[4],
+                    "username": row[5],
+                }
+                returned_recipes.append(recipe)
+        
+        return returned_recipes
 
     def delete_recipe_by_id(self, recipe_id: int) -> bool:
         try:
@@ -93,11 +206,11 @@ class RecipeDao:
             # Save ingredients and link them to the recipe
             for ingredient in recipe.ingredients:
                 # Get the ingredient if it exists in the database, otherwise add it
-                meas_id = self.measurementUnitDao.get_measurement_id(ingredient.unit)
+                meas_id = self.measurement_unit_dao.get_measurement_id(ingredient.unit)
                 ingredient_id = self.ingredientDao.get_or_create_ingredient(ingredient.ingredient_name, meas_id)
 
                 # Add the ingredient/recipe to the link table
-                metric_quantity = int(ingredient.quantity) * self.measurementUnitDao.get_conversion_to_metric(ingredient.unit)
+                metric_quantity = int(ingredient.quantity) * self.measurement_unit_dao.get_conversion_to_metric(ingredient.unit)
                 self.add_ingredient_to_recipe(recipe_id, ingredient_id, metric_quantity, ingredient.sort_order)
 
             # Save recipe steps
