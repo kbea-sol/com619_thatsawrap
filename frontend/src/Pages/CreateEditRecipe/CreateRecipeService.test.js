@@ -8,7 +8,7 @@ import {
   addStep,
   removeStep,
   handleSubmit,
-} from './CreateRecipeService';
+} from './CreateEditRecipeService';
 import { callApi } from '../../api/api';
 
 vi.mock('../../api/api', () => ({
@@ -239,7 +239,10 @@ describe('CreateRecipeService', () => {
     const setSubmitting = vi.fn();
     const navigate = vi.fn();
 
-    await handleSubmit(event, {
+    await handleSubmit(
+      event, 
+      false,
+      {
         setError,
         setSuccess,
         setSubmitting,
@@ -249,7 +252,8 @@ describe('CreateRecipeService', () => {
         ingredients: [{ name: 'Chicken', quantity: '200', measurement: 'g' }],
         steps: ['Cook the chicken'],
         navigate,
-    });
+    }
+  );
 
     expect(event.preventDefault).toHaveBeenCalledOnce();
     expect(setError).toHaveBeenCalledWith('Please enter a recipe title.');
@@ -261,6 +265,7 @@ describe('CreateRecipeService', () => {
 
     await handleSubmit(
         { preventDefault: vi.fn() },
+        false,
         {
         setError,
         setSuccess: vi.fn(),
@@ -284,6 +289,7 @@ describe('CreateRecipeService', () => {
 
     await handleSubmit(
         { preventDefault: vi.fn() },
+        false,
         {
         setError,
         setSuccess: vi.fn(),
@@ -312,6 +318,7 @@ describe('CreateRecipeService', () => {
 
     await handleSubmit(
         { preventDefault: vi.fn() },
+        false,
         {
         setError,
         setSuccess,
@@ -366,6 +373,7 @@ describe('CreateRecipeService', () => {
 
     await handleSubmit(
         { preventDefault: vi.fn() },
+        false,
         {
         setError,
         setSuccess: vi.fn(),
