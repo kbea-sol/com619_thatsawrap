@@ -4,16 +4,13 @@ name: Test
 on:
   workflow_call:
 jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      python_test:
-        uses: ./.github/workflows/component_python_test.yml
-        secrets: inherit
-      react_test:
-        uses:
-          ./.github/workflows/component_react_test.yml
-      e2e_test:
-        uses:
-          ./.github/workflows/component_e2e_test.yml
-        secrets: inherit
+  python_test:
+    uses: ./.github/workflows/component_python_test.yml
+    secrets: inherit
+  react_test:
+    uses:
+      ./.github/workflows/component_react_test.yml
+  e2e_test:
+    uses:
+      ./.github/workflows/component_e2e_test.yml
+    secrets: inherit

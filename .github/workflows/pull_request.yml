@@ -7,7 +7,7 @@ on:
 jobs:
   build:
     uses: ./.github/workflows/component_build.yml
-  component_test:
+  test:
     uses: ./.github/workflows/component_test.yml
     needs: build
     secrets: inherit
