@@ -1,4 +1,3 @@
-# Stub test workflow
 # For each component of testing, should have a separate workflow file defining this. See pull_request.yml for general structure
 
 name: Test
@@ -8,26 +7,13 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - name: Stub Test
-        run: 'echo "Stub test called"'
-  python_test:
-    uses: ./.github/workflows/component_python_test.yml
-    secrets: inherit
-  react_test:
-    uses:
-      ./.github/workflows/component_react_test.yml
-  e2e_test:
-    uses:
-      ./.github/workflows/component_e2e_test.yml
-    secrets: inherit
-
-      # retrieve build artifact
-      # https://github.com/actions/download-artifact
-      # - name: Download build artifact
-      #   uses: actions/download-artifact@v8
-      #   with:
-      #     name: artifact-name
-      #     path: destination/for/artifact
-
-      # TODO: perform tests on retrieved artifact
-      # Note: May have to pull artifact(s) within each testing step.
+      python_test:
+        uses: ./.github/workflows/component_python_test.yml
+        secrets: inherit
+      react_test:
+        uses:
+          ./.github/workflows/component_react_test.yml
+      e2e_test:
+        uses:
+          ./.github/workflows/component_e2e_test.yml
+        secrets: inherit
