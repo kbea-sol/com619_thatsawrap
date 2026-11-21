@@ -1,7 +1,8 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Routes, Route } from 'react-router-dom';
 
+import { getRecipe } from '../DisplayRecipe/DisplayRecipeService';
 import CreateEditRecipe from './CreateEditRecipe';
 import {
   addIngredient,
@@ -23,15 +24,27 @@ vi.mock('./CreateEditRecipeService', () => ({
   removeStep: vi.fn(),
   updateIngredient: vi.fn(),
   updateStep: vi.fn(),
-  getMeasurementOptions: vi.fn().mockResolvedValue([])
+  getMeasurementOptions: vi.fn().mockResolvedValue([
+  { measurement_id: 1, metric_unit: 'g' },
+  { measurement_id: 2, metric_unit: 'ml' }
+])
+}));
+vi.mock('../DisplayRecipe/DisplayRecipeService', () => ({
+  getRecipe: vi.fn()
+}));
+vi.mock('../../api/auth/AuthContext', () => ({
+  useAuthContext: vi.fn(() => ({
+    user: { units: 'metric' }
+  }))
 }));
 
-function renderCreateEditRecipe() {
+function renderCreateEditRecipe(path = '/') {
   return render(
-    <MemoryRouter>
-      <AuthProvider>
-        <CreateEditRecipe />
-      </AuthProvider>
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route path="/" element={<CreateEditRecipe />} />
+        <Route path="/recipe/:recipe_id" element={<CreateEditRecipe />} />
+      </Routes>
     </MemoryRouter>
   );
 }
@@ -247,4 +260,135 @@ describe('CreateEditRecipe', () => {
         undefined
         );
   });
+});
+
+it('loads an existing recipe for editing', async () => {
+  getRecipe.mockResolvedValue({
+    recipe: {
+      title: 'Cheesy Chicken Wraps',
+      is_private: false,
+      ingredients: [
+        {
+          ingredient_name: 'Chicken',
+          metric_quantity: '200',
+          metric_unit: 'g',
+          imperial_quantity: '7',
+          imperial_unit: 'oz'
+        }
+      ],
+      steps: [
+        { instruction: 'Cook the chicken' }
+      ],
+      image_blob: null
+    }
+  });
+
+  renderCreateEditRecipe('/recipe/1');
+
+  expect(await screen.findByDisplayValue('Cheesy Chicken Wraps'))
+    .toBeInTheDocument();
+
+  expect(screen.getByDisplayValue('Chicken')).toBeInTheDocument();
+  expect(screen.getByDisplayValue('200')).toBeInTheDocument();
+  
+  const dropdowns = screen.getAllByRole('combobox');
+  expect(dropdowns[0]).toHaveValue('public');
+
+  expect(screen.getByDisplayValue('Cook the chicken'))
+    .toBeInTheDocument();
+
+  expect(screen.getByRole('button', { name: 'Edit recipe' }))
+    .toBeInTheDocument();
+
+  expect(getRecipe).toHaveBeenCalledWith('1');
+});
+
+it('updates an ingredient quantity', () => {
+  renderCreateEditRecipe();
+
+  fireEvent.click(
+    screen.getByRole('button', { name: '+ Add ingredient' })
+  );
+
+  fireEvent.change(
+    screen.getByLabelText('Quantity for ingredient 1'),
+    { target: { value: '200' } }
+  );
+
+  expect(updateIngredient).toHaveBeenCalledWith(
+    0,
+    'quantity',
+    '200',
+    expect.any(Function)
+  );
+});
+
+it('allows the user to change an uploaded image', () => {
+  const mockUrl = 'blob:mock-image-url';
+
+  globalThis.URL.createObjectURL = vi.fn(() => mockUrl);
+  globalThis.URL.revokeObjectURL = vi.fn();
+
+  renderCreateEditRecipe();
+
+  const fileInput = screen.getByLabelText('Upload recipe image');
+  const clickSpy = vi.spyOn(fileInput, 'click');
+
+  const image = new File(['fake image'], 'recipe.jpg', {
+    type: 'image/jpeg'
+  });
+
+  fireEvent.change(fileInput, {
+    target: { files: [image] }
+  });
+
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Change image' })
+  );
+
+  expect(clickSpy).toHaveBeenCalled();
+});
+
+it('displays an error message when recipe submission fails', async () => {
+  handleSubmit.mockImplementation(
+    (event, isEditing, { setError }) => {
+      setError('Failed to create recipe');
+    }
+  );
+
+  renderCreateEditRecipe();
+
+  fireEvent.change(screen.getByLabelText('Recipe title'), {
+    target: { value: 'Test recipe' }
+  });
+
+  fireEvent.click(screen.getByRole('button', {
+    name: 'Create recipe'
+  }));
+
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Failed to create recipe'
+  );
+});
+
+it('disables the submit button while submitting', async () => {
+  handleSubmit.mockImplementation(
+    (event, isEditing, { setSubmitting }) => {
+      setSubmitting(true);
+    }
+  );
+
+  renderCreateEditRecipe('/recipe/1');
+
+  fireEvent.change(screen.getByLabelText('Recipe title'), {
+    target: { value: 'Test recipe' }
+  });
+
+  fireEvent.click(screen.getByRole('button', {
+    name: 'Edit recipe'
+  }));
+
+  expect(screen.getByRole('button', {
+    name: 'Editing recipe...'
+  })).toBeDisabled();
 });
