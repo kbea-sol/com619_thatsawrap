@@ -1,26 +1,44 @@
 from src.dao.ingredient_dao import Ingredient, IngredientDao
 from tests.fakes.fake_database import FakeDatabase
 
+
 def test_get_ingredients_for_recipe_successful():
     # Define the expected values
     recipe_id = 5
+
     expected_ingredients = [
         {
-            "ingredient_id" : 5,
-            "ingredient_name" : "flour",
-            "quantity" : 500,
-            "sort_order" : 1,
-            "measurement_id" : 1,
+            "ingredient_id": 5,
+            "ingredient_name": "flour",
+            "sort_order": 1,
+            "metric_unit": "g",
+            "imperial_unit": "oz",
+            "metric_quantity": 500,
+            "imperial_quantity": 18,
         },
         {
-            "ingredient_id" : 666,
-            "ingredient_name" : "wrap",
-            "quantity" : 2,
-            "sort_order" : 3,
-            "measurement_id" : 2,
+            "ingredient_id": 666,
+            "ingredient_name": "wrap",
+            "sort_order": 3,
+            "metric_unit": "",
+            "imperial_unit": "",
+            "metric_quantity": 2,
+            "imperial_quantity": 2,
         },
     ]
-    ingredient_tuples = [tuple(ingredient.values()) for ingredient in expected_ingredients]
+
+    ingredient_tuples = [
+        (
+            ingredient["ingredient_id"],
+            ingredient["ingredient_name"],
+            ingredient["sort_order"],
+            ingredient["metric_unit"],
+            ingredient["imperial_unit"],
+            ingredient["metric_quantity"],
+            ingredient["imperial_quantity"],
+        )
+        for ingredient in expected_ingredients
+    ]
 
     # Create the DB stub
     db = FakeDatabase()
@@ -32,20 +50,27 @@ def test_get_ingredients_for_recipe_successful():
 
     # Check the results
     db._cursor.fetchall.assert_called_once()
-    index = 0
-    for ingredient in actual_ingredients:
-        assert ingredient == Ingredient(**expected_ingredients[index])
-        index+=1
+
+    db.connection.execute.assert_called_once()
+    query, params = db.connection.execute.call_args.args
+    assert "FROM recipe_ingredients_view" in query
+    assert "WHERE recipe_id = %s" in query
+    assert "ORDER BY sort_order" in query
+    assert params == (recipe_id,)
+
+    assert actual_ingredients == [
+        Ingredient(**ingredient)
+        for ingredient in expected_ingredients
+    ]
 
 
 def test_get_ingredients_for_recipe_none():
     # Define the expected values
     recipe_id = 5
-    expected_ingredients = []
 
     # Create the DB stub
     db = FakeDatabase()
-    db.mock_fetchall(None)
+    db.mock_fetchall([])
 
     # Execute the method under test
     dao = IngredientDao(db.get_connection())
@@ -53,4 +78,4 @@ def test_get_ingredients_for_recipe_none():
 
     # Check the results
     db._cursor.fetchall.assert_called_once()
-    assert actual_ingredients == expected_ingredients
+    assert actual_ingredients == []

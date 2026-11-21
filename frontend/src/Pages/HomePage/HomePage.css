@@ -1,0 +1,125 @@
+.page-container {
+    height: 100%;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-top: 20px;
+    justify-content: flex-start;
+    align-items: center;
+    background-color: var(--md-surface-container-low);
+    overflow-y: scroll;
+    box-sizing: border-box;
+    padding-bottom: 40px;
+}
+
+.banner-image-container {
+    width: 100%;
+    height: 40%;
+    position: relative;
+    background-color: var(--md-secondary);
+}
+
+.banner-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    opacity: 0.2;
+}
+
+.banner-text {
+    position: absolute;
+    text-align: center;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: var(--md-secondary-container);
+    margin: 0;
+    font-size: clamp(10px, 50vw, 72px);
+}
+
+.recipe-card-container {
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    height: 100%;
+    text-decoration: none;
+}
+
+.recipe-card-container:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--md-tertiary);
+}
+
+.recipe-card-carousel {
+    anchor-name: --recipe-card-carousel;
+}
+
+.recipe-title-container {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+.recipe-card-list {
+    box-sizing: border-box;
+    width: 100%;
+    height: 300px;
+    
+    overflow-x: hidden;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+
+    columns: 1;
+    column-gap: 20px;
+    text-align: center;
+    padding: 0;
+
+    scroll-marker-group: after;
+}
+
+.recipe-card-item {
+    list-style-type: none;
+
+    display: inline-block;
+    height: 100%;
+    width: 300px;
+
+    vertical-align: top;
+
+    background-color: var(--md-surface-container-low);
+    margin: 0 10px;
+
+    text-align: left;
+}
+
+.recipe-card-item:nth-child(even) {
+    background-color:blueviolet;
+}
+
+.recipe-card-list::column {
+    scroll-snap-align: center;
+}
+
+.recipe-card-list::scroll-marker-group {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+.recipe-card-list::column::scroll-marker {
+    content: "";
+    width: 16px;
+    height: 16px;
+    background-color: var(--md-primary-container);
+    border-radius: 10px;
+}
+
+.recipe-card-list::column::scroll-marker:target-current {
+    background-color: var(--md-on-primary-container);
+    transition: all 0.7s;
+}
