@@ -6,6 +6,7 @@ services:
     environment:
       LOGIN_SECRET_KEY: ${LOGIN_SECRET_KEY}
       LOGIN_DUMMY_HASH: ${LOGIN_DUMMY_HASH}
+    #configure a health check to ensure the api can be accessed before testing
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:3001/health')"]
       interval: 5s
@@ -21,6 +22,8 @@ services:
       LOGIN_DUMMY_HASH: ${LOGIN_DUMMY_HASH}
       #point to the backend service, so that we test that (rather than the test container's src)
       BASE_URL: http://backend:3001
+    volumes:
+      - ./coverage:/tests/htmlcov
     #ensure we can reach the backend
     depends_on:
       backend:

@@ -1,8 +1,9 @@
-#separates test dependencies, so that the production image does not host them
+#Test image to be ran alongside the backend image
 FROM python:3.13-slim
 
 WORKDIR /tests
 
+#install both production requirements and test requirements
 COPY requirements.txt .
 COPY requirements-test.txt .
 
@@ -10,7 +11,12 @@ RUN pip install --no-cache-dir \
     -r requirements.txt \
     -r requirements-test.txt
 
+#pull all required files into the test container
 COPY src ./src
 COPY tests ./tests
+COPY pytest.ini .
 
+ENV PYTHONPATH=/tests
+
+#default cmd is pytest
 CMD ["python", "-m", "pytest", "-v"]

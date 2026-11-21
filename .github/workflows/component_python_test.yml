@@ -38,7 +38,14 @@ jobs:
             --build \
             --abort-on-container-exit \
             --exit-code-from backend-test
-
+      - name: Upload Coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage
+          path: backend/coverage/
+          #if we can't upload something's gone wrong. 
+          if-no-files-found: fail
+          retention-days: 1
       # clean up containers and networks
       - name: Cleanup
         run: |
