@@ -10,6 +10,7 @@ jobs:
     env:
       LOGIN_SECRET_KEY: ${{ secrets.LOGIN_SECRET_KEY }}
       LOGIN_DUMMY_HASH: ${{ secrets.LOGIN_DUMMY_HASH }}
+      DOCKER_TAG: ${{ github.sha }}
     defaults:
       run:
         working-directory: backend
