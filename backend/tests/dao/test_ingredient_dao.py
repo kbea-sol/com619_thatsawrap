@@ -95,7 +95,7 @@ def test_create_ingredients_for_recipe():
     ingredient_id = dao.get_or_create_ingredient(ingredient_name, measurement_id)
 
     # Check the results
-    db._cursor.execute.assert_called_once_with(
+    db.connection.execute.assert_called_once_with(
             """
             INSERT INTO ingredient (ingredient_name, measurement_id)
             VALUES (%s, %s)
