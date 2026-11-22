@@ -57,7 +57,7 @@ function ProfileView({
                         ) : 
                         (
                             <div>
-                                Baa
+                                Profile Picture
                             </div>
                         )
                         }

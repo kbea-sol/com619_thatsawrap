@@ -3,6 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { test, expect, vi, beforeEach } from 'vitest';
 
 import ProfileView from './ProfileView';
+import ProfileService from '../../../api/profile/ProfileService';
 
 let mockOnUpdateProfile;
 let mockOnUpdatePassword;
@@ -10,11 +11,18 @@ let mockOnUpdateAvatar;
 
 let mockUser;
 
+vi.mock('../../../api/profile/ProfileService', () => ({
+    default: {
+        getAvatar: vi.fn(),
+    },
+}));
+
 // Reset mocks before each test
 beforeEach(() => {
     vi.clearAllMocks();
 
     mockUser = {
+        user_id: 1,
         username: 'testuser',
         units: 'metric',
         dark_mode: false,
@@ -23,6 +31,8 @@ beforeEach(() => {
     mockOnUpdateProfile = vi.fn();
     mockOnUpdatePassword = vi.fn();
     mockOnUpdateAvatar = vi.fn();
+
+    ProfileService.getAvatar.mockRejectedValue(new Error('No avatar'));
 });
 
 // Shared render helper
@@ -63,10 +73,37 @@ test('renders Light Mode when dark_mode is false', () => {
     expect(screen.getByText('Theme: Light Mode')).toBeInTheDocument();
 });
 
-test('renders profile picture placeholder', () => {
+test('renders profile picture when avatar loads successfully', async () => {
+    const mockBlob = new Blob(['avatar'], { type: 'image/png' });
+
+    const mockUrl = 'blob:http://localhost/test-avatar';
+
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue(mockUrl);
+
+    ProfileService.getAvatar.mockResolvedValue(mockBlob);
+
     renderProfileView();
 
-    expect(screen.getByText('Profile Picture')).toBeInTheDocument();
+    const avatar = await screen.findByAltText('Profile Picture');
+
+    expect(avatar).toBeInTheDocument();
+    expect(avatar).toHaveAttribute('src', mockUrl);
+
+    vi.restoreAllMocks();
+});
+
+test('requests avatar using current user ID', async () => {
+    renderProfileView();
+
+    await screen.findByText('Profile Picture');
+
+    expect(ProfileService.getAvatar).toHaveBeenCalledWith(1);
+});
+
+test('renders profile picture placeholder when no avatar is available', async () => {
+    renderProfileView();
+
+    expect(await screen.findByText('Profile Picture')).toBeInTheDocument();
 });
 
 test('renders nothing when user is null', () => {
