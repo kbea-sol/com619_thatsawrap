@@ -1,4 +1,6 @@
 import './ProfileView.css'
+import ProfileService from '../../../api/profile/ProfileService'
+import {useEffect, useState} from 'react'
 
 function ProfileView({
             user,
@@ -7,8 +9,34 @@ function ProfileView({
             onUpdateAvatar = () => {}
         }){
     
+    //store avatar information
+    const [avatar, setAvatar] = useState(null);
+    
     //fail early
     if (!user) return null
+
+        useEffect(() => {
+            let previewUrl;
+
+            async function loadAvatar() {
+                try {
+                    const image = await ProfileService.getAvatar(user.user_id);
+
+                    previewUrl = URL.createObjectURL(image);
+                    setAvatar(previewUrl);
+                } catch (err) {
+                    setAvatar(null);
+                }
+            }
+
+            loadAvatar();
+
+            return () => {
+                if (previewUrl) {
+                    URL.revokeObjectURL(previewUrl);
+                }
+            };
+        }, [user.user_id]);
 
 
     return(
@@ -19,7 +47,20 @@ function ProfileView({
             <div className="profile-image">
                 <div className="image-frame">
                     <div className="image-placeholder">
-                        Profile Picture
+                        {avatar ? 
+                        (
+                            <img
+                                src={avatar}
+                                alt="Profile Picture"
+                                className="profile-avatar"
+                            />
+                        ) : 
+                        (
+                            <div>
+                                Baa
+                            </div>
+                        )
+                        }
                     </div>
                 </div>
                 {/**Update profile image button */}
