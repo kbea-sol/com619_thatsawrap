@@ -1,11 +1,41 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { convertImage } from '../../../utils/convertImage';
+import ProfileService from '../../../api/profile/ProfileService';
 import './AvatarForm.css'
+import { callApi } from '../../../api/api';
 
 function AvatarForm({ user, onSuccess, onCancel, onError, onAttempt }) {
     const [image, setImage] = useState(null);
-    const [preview, setPreview] = useState(user.avatar || null);
+    const [preview, setPreview] = useState(null);
+
+    //load current avatar if it exists
+    useEffect(() => {
+        let previewUrl;
+        
+        async function loadAvatar() {
+            
+            try {
+                const avatar = await ProfileService.getAvatar(user.user_id);
+
+                console.log('Retrieved avatar:', avatar);
+                console.log('Is Blob:', avatar instanceof Blob);
+                console.log('Blob size:', avatar.size);
+                console.log('Blob type:', avatar.type);
+                
+                previewUrl = URL.createObjectURL(avatar);
+                setPreview(previewUrl);
+            } catch (err) {
+                setPreview(null);
+            }
+        }
+
+        loadAvatar();
+
+        return () => {
+            if (previewUrl) URL.revokeObjectURL(previewUrl);
+        };
+    }, [user.user_id]);
 
     async function handleImageChange(event) {
         //clear previous error when image changes
@@ -46,12 +76,19 @@ function AvatarForm({ user, onSuccess, onCancel, onError, onAttempt }) {
         //clear previous error when submitting
         onAttempt();
 
+        //invalid image
         if (!image) {
             onError('Please select an image');
             return;
         }
-
-        //api call here
+        
+        //upload the new profile picture
+        try {
+            await ProfileService.updateAvatar(image);
+            onSuccess();
+        } catch (err) {
+            onError(err.message || 'Unable to update avatar');
+        }
     }
 
     return (

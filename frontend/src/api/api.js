@@ -13,9 +13,9 @@ export function callApi(path, options = {}) {
 async function realApi(path, options = {}) {
   const response = await fetch(path, options);
 
-  const responseBody = await response.text();
-
   if (!response.ok) {
+    const responseBody = await response.text();
+
     console.error(`API request failed: ${responseBody}`)
 
     //Modifiable variable, default value
@@ -36,6 +36,12 @@ async function realApi(path, options = {}) {
   if (response.status === 204) {
     return null;
   }
+
+  if (options.responseType === 'blob') {
+    return response.blob();
+  }
+
+  const responseBody = await response.text();
 
   return JSON.parse(responseBody);
 }

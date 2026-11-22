@@ -31,6 +31,11 @@ function Profile(){
         return <p>Unable to load profile</p>
     }
 
+    function handleAvatarUpdated(){
+        setActiveSection('view')
+        clearError()
+    }
+
     //update auth context, set active view and clear any errors
     function handleUpdatedUser(updatedUser){
         updateUser(updatedUser)
@@ -91,7 +96,7 @@ function Profile(){
             {activeSection === 'avatar' && (
                 <AvatarForm
                     user={user}
-                    onSuccess={handleUpdatedUser}
+                    onSuccess={handleAvatarUpdated}
                     onCancel={handleCancel}
                     onError={handleError}
                     onAttempt={clearError}

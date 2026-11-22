@@ -141,13 +141,13 @@ def update_password(
 async def upload_avatar(
     current_user: Annotated[User, Depends(session_auth.get_current_user)],
     controller: Annotated[ProfileController, Depends(controllers.get_profile_controller)],
-    image_in: Annotated[UploadFile | None, File()] = None
+    pfp_blob: Annotated[UploadFile | None, File()] = None
 ): 
-    pfp_blob = await image_in.read()
+    blob = await pfp_blob.read()
 
     controller.update_avatar(
         user_id=current_user.account_id,
-        pfp_blob=pfp_blob
+        pfp_blob=blob
     )
 
     return {"detail" : "Avatar updated successfully"}
