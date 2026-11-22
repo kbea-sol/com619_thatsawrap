@@ -1,6 +1,6 @@
 
 import { useState } from 'react';
-import { resizeImage } from '../../../utils/resizeImage';
+import { convertImage } from '../../../utils/convertImage';
 import './AvatarForm.css'
 
 function AvatarForm({ user, onSuccess, onCancel, onError, onAttempt }) {
@@ -25,7 +25,8 @@ function AvatarForm({ user, onSuccess, onCancel, onError, onAttempt }) {
 
         try{
             //resize the image before processing. 300x300, quality 80%
-            const resizedImg = await resizeImage(file, 300, 0.8);
+            //also, make it a JPEG so that we can retrieve easier later.
+            const resizedImg = await convertImage(file, 300, 0.8);
 
             //store selected image
             setImage(resizedImg);
