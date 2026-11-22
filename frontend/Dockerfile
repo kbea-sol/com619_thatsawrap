@@ -8,10 +8,10 @@ RUN npm ci
 
 COPY . .
 
-# vite bakes env vars in at build time, so the app insights
-# connection string has to be passed in as a build arg
+# vite bakes env vars in at build time. the app insights connection string
+# is read from .env.production, and --build-arg can override it.
+# deliberately no ENV here: an empty ENV would shadow the .env.production value
 ARG VITE_APPINSIGHTS_CONNECTION_STRING
-ENV VITE_APPINSIGHTS_CONNECTION_STRING=$VITE_APPINSIGHTS_CONNECTION_STRING
 
 RUN npm run build
 
