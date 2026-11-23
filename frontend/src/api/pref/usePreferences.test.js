@@ -1,44 +1,44 @@
-
-import { renderHook, waitFor, act } from '@testing-library/react';
+import { renderHook, waitFor, act, cleanup } from '@testing-library/react';
 import { test, expect, beforeEach, afterEach, vi } from 'vitest';
 
 import usePreferences from './usePreferences';
 import { useAuthContext } from '../auth/AuthContext';
-import PreferencesService from './PreferencesService';
 
 import { setStubHandler, resetStubHandler } from '../stubApi';
 
-vi.mock('../auth/AuthContext', () => ({
-    useAuthContext: vi.fn(),
-}));
-
 const originalStubSetting = import.meta.env.VITE_USE_STUB_BACKEND;
 
-const mockUser = {
+const authenticatedUser = {
     id: 1,
     username: 'testuser',
 };
 
-// Enable stub backend before each test
+// Enable stub backend and reset shared state before every test
 beforeEach(() => {
-    vi.clearAllMocks();
-
     import.meta.env.VITE_USE_STUB_BACKEND = 'true';
 
     localStorage.clear();
 
     useAuthContext.mockReturnValue({
-        user: mockUser,
+        user: authenticatedUser,
         loading: false,
     });
 });
 
-// Reset stub handler and environment after each test
+// Clean up after every test
 afterEach(() => {
+    cleanup();
     resetStubHandler();
-    import.meta.env.VITE_USE_STUB_BACKEND = originalStubSetting;
     localStorage.clear();
+
+    vi.restoreAllMocks();
+
+    import.meta.env.VITE_USE_STUB_BACKEND = originalStubSetting;
 });
+
+vi.mock('../auth/AuthContext', () => ({
+    useAuthContext: vi.fn(),
+}));
 
 // INITIALISATION
 
@@ -163,8 +163,6 @@ test('handles preference retrieval errors', async () => {
 
     expect(result.current.darkMode).toBe(false);
     expect(result.current.metricUnits).toBe(true);
-
-    consoleSpy.mockRestore();
 });
 
 // GUEST PREFERENCES

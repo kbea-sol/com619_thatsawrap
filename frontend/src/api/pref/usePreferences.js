@@ -94,14 +94,24 @@ export default function usePreferences() {
             units: metricUnits ? 'metric' : 'imperial'
         };
 
-        if (user) {
-            updateUserPreferences(preferences);
-        } else {
-            updateGuestPreferences({
-                darkMode,
-                metricUnits
-            });
+        async function savePreferences(){
+            if (user) {
+                try{
+                    await updateUserPreferences(preferences);
+                }
+                catch(err){
+                    console.error("Failed to update user preferences: ", err)
+                }
+            } else {
+                updateGuestPreferences({
+                    darkMode,
+                    metricUnits
+                });
+            }
         }
+
+        savePreferences()
+
     }, [darkMode, metricUnits, preferencesLoading, user]);
 
     // Update preferences in React context
