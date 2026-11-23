@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import App from './App';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { AuthProvider, useAuthContext } from './api/auth/AuthContext';
+import { usePreferencesContext } from './api/pref/PreferenceContext';
 
 
 // create mock routing
@@ -26,6 +27,10 @@ vi.mock('./api/auth/AuthContext', () => ({
   AuthProvider: ({ children }) => children
 }))
 
+vi.mock('./api/pref/PreferenceContext', () => ({
+  usePreferencesContext: vi.fn(),
+}));
+
 // add a before each to cover authorisation in header
 beforeEach(() => {
   useAuthContext.mockReturnValue({
@@ -33,6 +38,11 @@ beforeEach(() => {
     loading: false,
     logout: vi.fn()
   })
+
+  usePreferencesContext.mockReturnValue({
+      darkMode: false,
+      metricUnits: true,
+  });
 })
 
 describe('App routing', () => {
