@@ -11,8 +11,11 @@ function ProfileView({
     
     //store avatar information
     const [avatar, setAvatar] = useState(null);
-
+    
+    //attempt to load user's avatar from profile service
     useEffect(() => {
+        //fail early
+        if (!user) return;
         let previewUrl;
 
         async function loadAvatar() {
@@ -34,11 +37,10 @@ function ProfileView({
                 URL.revokeObjectURL(previewUrl);
             }
         };
-    }, [user.user_id]);
+    }, [user?.user_id]);
     
-    //fail early
+    //fail early. Must be called after use effect.
     if (!user) return null
-
 
     return(
         //lazy labelling for now

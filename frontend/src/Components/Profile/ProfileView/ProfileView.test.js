@@ -84,7 +84,7 @@ test('renders profile picture when avatar loads successfully', async () => {
 
     renderProfileView();
 
-    const avatar = await screen.findByAltText('Profile Picture');
+    const avatar = await screen.findByRole('img');
 
     expect(avatar).toBeInTheDocument();
     expect(avatar).toHaveAttribute('src', mockUrl);
