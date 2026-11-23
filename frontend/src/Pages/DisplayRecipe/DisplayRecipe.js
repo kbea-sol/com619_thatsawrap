@@ -6,12 +6,14 @@ import { getRecipe } from './DisplayRecipeService';
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuthContext } from '../../api/auth/AuthContext';
+import { usePreferencesContext } from '../../api/pref/PreferenceContext'
 
 function DisplayRecipe() {
   const { recipe_id } = useParams();
   const [recipe_response, setRecipe_response] = useState(null);
   const navigate = useNavigate();
   const { user } = useAuthContext();
+  const { metricUnits } = usePreferencesContext();
 
   useEffect(() => {
     getRecipe(recipe_id)
@@ -51,7 +53,7 @@ function DisplayRecipe() {
     <main className="RecipePage">
       <section className="RecipeContent">
         <RecipeImage imageBlob={recipe_response.recipe.image_blob} title={recipe_response.recipe.title} />
-        <RecipeDetails recipe_response={recipe_response} handleRecipeAction={handleRecipeAction} unit_type={user?.units ?? "metric"} />
+        <RecipeDetails recipe_response={recipe_response} handleRecipeAction={handleRecipeAction} unit_type={metricUnits ? "metric" : "imperial"} />
       </section>
 
       <section className="CommentsSection">
