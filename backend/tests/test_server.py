@@ -35,7 +35,6 @@ def test_app_exists():
 def test_get_me(user_dict):
     # Initialise user details
     user_id = user_dict["account_id"]
-    username = user_dict["username"]
 
     db = FakeDatabase()
     db.mock_fetchone(tuple(user_dict.values()))
@@ -46,9 +45,7 @@ def test_get_me(user_dict):
 
     expected_profile = {
         "user_id": user_id,
-        "username": user_dict["username"],
-        "units": user_dict["units"],
-        "dark_mode": user_dict["dark_mode"]
+        "username": user_dict["username"]
     }
 
     # Fake authenticated user
@@ -93,8 +90,6 @@ def test_update_me(user_dict):
     controller = ProfileController(dao)
 
     updated_username = "updateduser"
-    updated_dark_mode = True
-    updated_units = "imperial"
 
     # Fake authenticated user
     server.app.dependency_overrides[
@@ -112,8 +107,6 @@ def test_update_me(user_dict):
             "/api/users/me",
             json={
                 "username": updated_username,
-                "dark_mode": updated_dark_mode,
-                "units": updated_units
             }
         )
 
@@ -122,11 +115,138 @@ def test_update_me(user_dict):
         assert response.json() == {
             "user_id": uid,
             "username": updated_username,
-            "dark_mode": updated_dark_mode,
-            "units": updated_units
         }
 
         assert "password_hash" not in response.json()
+
+    finally:
+        server.app.dependency_overrides.clear()
+
+def test_get_preferences(user_dict):
+    uid = user_dict["account_id"]
+
+    db = FakeDatabase()
+    db.mock_fetchone(tuple(user_dict.values()))
+
+    dao = UserDao(db.get_connection())
+    controller = ProfileController(dao)
+
+    server.app.dependency_overrides[
+        session_auth.get_current_user
+    ] = lambda: User(**user_dict)
+
+    server.app.dependency_overrides[
+        controllers.get_profile_controller
+    ] = lambda: controller
+
+    try:
+        client = TestClient(server.app)
+        response = client.get("/api/users/preferences")
+
+        assert response.status_code == HTTPStatus.OK
+
+        assert response.json() == {
+            "user_id": uid,
+            "dark_mode": user_dict["dark_mode"],
+            "units": user_dict["units"]
+        }
+
+    finally:
+        server.app.dependency_overrides.clear()
+
+def test_get_preferences_no_user(user_dict):
+    db = FakeDatabase()
+    db.mock_fetchone(None)
+
+    dao = UserDao(db.get_connection())
+    controller = ProfileController(dao)
+
+    server.app.dependency_overrides[
+        session_auth.get_current_user
+    ] = lambda: User(**user_dict)
+
+    server.app.dependency_overrides[
+        controllers.get_profile_controller
+    ] = lambda: controller
+
+    try:
+        client = TestClient(server.app)
+        response = client.get("/api/users/preferences")
+
+        assert response.status_code == HTTPStatus.NOT_FOUND
+
+    finally:
+        server.app.dependency_overrides.clear()
+
+def test_update_preferences(user_dict):
+    uid = user_dict["account_id"]
+
+    db = FakeDatabase()
+    db.mock_fetchone(tuple(user_dict.values()))
+    db.mock_rowcount(1)
+
+    dao = UserDao(db.get_connection())
+    controller = ProfileController(dao)
+
+    updated_preferences = {
+        "dark_mode": True,
+        "units": "metric"
+    }
+
+    server.app.dependency_overrides[
+        session_auth.get_current_user
+    ] = lambda: User(**user_dict)
+
+    server.app.dependency_overrides[
+        controllers.get_profile_controller
+    ] = lambda: controller
+
+    try:
+        client = TestClient(server.app)
+
+        response = client.patch(
+            "/api/users/preferences",
+            json=updated_preferences
+        )
+
+        assert response.status_code == HTTPStatus.OK
+
+        assert response.json() == {
+            "user_id": uid,
+            "dark_mode": True,
+            "units": "metric"
+        }
+
+    finally:
+        server.app.dependency_overrides.clear()
+
+def test_update_preferences_update_fail(user_dict):
+    db = FakeDatabase()
+    db.mock_fetchone(tuple(user_dict.values()))
+    db.mock_rowcount(0)
+
+    dao = UserDao(db.get_connection())
+    controller = ProfileController(dao)
+
+    server.app.dependency_overrides[
+        session_auth.get_current_user
+    ] = lambda: User(**user_dict)
+
+    server.app.dependency_overrides[
+        controllers.get_profile_controller
+    ] = lambda: controller
+
+    try:
+        client = TestClient(server.app)
+
+        response = client.patch(
+            "/api/users/preferences",
+            json={
+                "dark_mode": True
+            }
+        )
+
+        assert response.status_code == HTTPStatus.INTERNAL_SERVER_ERROR
 
     finally:
         server.app.dependency_overrides.clear()
