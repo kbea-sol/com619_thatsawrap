@@ -5,6 +5,7 @@
 
 .profile-content {
     width: 100%;
+    /* min-height: 380px; */
     display: flex;
     flex-direction: column;
     align-items: center;

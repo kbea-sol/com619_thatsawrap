@@ -1,58 +1,79 @@
+
+/* Overall layout */
 .profile-form-layout {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 24px;
     width: 100%;
     min-width: 0;
 }
 
 /* Form */
-.profile-form-layout form {
+.profile-form-layout .profile-form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    width: 100%;
+    min-width: 0;
+}
+
+/* Form fields */
+.profile-form-fields {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 1rem;
     width: 100%;
-    min-width: 0;
 }
 
-/* Image and file input */
-.profile-image-layout {
+/* Image preview */
+.avatar-preview {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    justify-content: flex-start;
-    gap: 12px;
-    width: 100%;
-}
-
-/* Profile image */
-.profile-form-layout .profile-image {
-    display: block;
+    justify-content: center;
     width: 300px;
     max-width: 100%;
     aspect-ratio: 1 / 1;
+    overflow: hidden;
+}
+
+.avatar-preview-image {
+    display: block;
+    width: 100%;
+    height: 100%;
     object-fit: cover;
 }
 
+.avatar-preview-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
 /* File input */
-.profile-image-layout input[type="file"] {
-    display: block;
+.avatar-file-input {
     width: 100%;
     max-width: 300px;
 }
 
+.avatar-file-input input[type="file"] {
+    display: block;
+    width: 100%;
+}
+
 /* Action buttons */
-.profile-actions {
+.profile-form-layout .profile-actions {
     display: flex;
-    flex-flow: row wrap;
+    flex-direction: row;
+    flex-wrap: wrap;
     justify-content: center;
     gap: 12px;
     width: 100%;
 }
 
 .profile-form-layout .submit {
-    width: 30%;
+    flex: 1 1 0;
+    max-width: 220px;
     min-width: 100px;
+    min-height: 44px;
 }
