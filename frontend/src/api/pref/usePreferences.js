@@ -34,22 +34,6 @@ export default function usePreferences() {
         setMetricUnits(localStorage.getItem('metricUnits') !== 'false');
     }
 
-    //update user preferences
-    async function updateUserPreferences(preferences) {
-        await PreferencesService.updatePreferences(preferences);
-    }
-
-    //update guest preferences
-    function updateGuestPreferences(preferences) {
-        if (typeof preferences.darkMode === 'boolean') {
-            localStorage.setItem('darkMode', preferences.darkMode);
-        }
-
-        if (typeof preferences.metricUnits === 'boolean') {
-            localStorage.setItem('metricUnits', preferences.metricUnits);
-        }
-    }
-
     //now, check which mode to use
     useEffect(() => {
         //do not proceed until we know if we have a valid user
@@ -76,7 +60,7 @@ export default function usePreferences() {
 
     }, [user, authLoading]);
 
-    //apply dark mode
+    //apply theme
     useEffect(() => {
         document.documentElement.setAttribute(
             'data-theme',
@@ -129,4 +113,20 @@ export default function usePreferences() {
         setMetricUnits,
         updatePreferences
     };
+}
+
+//update user preferences
+async function updateUserPreferences(preferences) {
+    await PreferencesService.updatePreferences(preferences);
+}
+
+//update guest preferences
+function updateGuestPreferences(preferences) {
+    if (typeof preferences.darkMode === 'boolean') {
+        localStorage.setItem('darkMode', preferences.darkMode);
+    }
+
+    if (typeof preferences.metricUnits === 'boolean') {
+        localStorage.setItem('metricUnits', preferences.metricUnits);
+    }
 }

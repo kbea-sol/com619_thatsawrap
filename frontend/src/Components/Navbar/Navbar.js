@@ -53,6 +53,7 @@ function Navbar() {
                                 type="checkbox"
                                 checked={darkMode}
                                 onChange={() => setDarkMode(prev => !prev)}
+                                aria-label="Toggle dark mode"
                             />
                             <span className="slider"></span>
                         </label>
@@ -65,6 +66,7 @@ function Navbar() {
                                 type="checkbox"
                                 checked={metricUnits}
                                 onChange={() => setMetricUnits(prev => !prev)}
+                                aria-label="Toggle unit type"
                             />
                             <span className="slider"></span>
                         </label>

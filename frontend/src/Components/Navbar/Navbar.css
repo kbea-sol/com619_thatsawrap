@@ -19,6 +19,9 @@
     color: var(--md-on-primary);
     font-size: var(--font-size-2xl);
     cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }
 
 .navbar-menu {
@@ -67,12 +70,6 @@
 
 .navbar-menu li button:hover {
     text-decoration: underline;
-}
-
-.navbar-toggle {
-    display: flex;
-    align-items: center;
-    gap: 10px;
 }
 
 .navbar-setting {
