@@ -53,6 +53,7 @@ function ProfileView({
                         {avatar ? 
                         (
                             <img
+                                alt="profile picture"
                                 src={avatar}
                                 className="profile-avatar"
                             />
