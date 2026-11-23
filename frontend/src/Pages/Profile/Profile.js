@@ -5,11 +5,14 @@ import ProfileView from '../../Components/Profile/ProfileView/ProfileView'
 import AvatarForm from '../../Components/Profile/AvatarForm/AvatarForm'
 import './Profile.css'
 import { useAuthContext } from '../../api/auth/AuthContext';
+import { usePreferencesContext } from '../../api/pref/PreferenceContext';
 import { useState, useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 
 function Profile(){
     const { user, loading, updateUser } = useAuthContext()
+    const { darkMode, metricUnits, updatePreferences } = usePreferencesContext();
+    
     const [error, setError] = useState(null);
     const location = useLocation()
 
@@ -36,9 +39,10 @@ function Profile(){
         clearError()
     }
 
-    //update auth context, set active view and clear any errors
-    function handleUpdatedUser(updatedUser){
+    //update auth context and preferences context, set active view and clear any errors
+    function handleUpdatedUser(updatedUser, updatedPreferences){
         updateUser(updatedUser)
+        updatePreferences(updatedPreferences)
         setActiveSection('view')
         clearError()
     }
@@ -69,6 +73,8 @@ function Profile(){
                 {activeSection === 'view' && (
                     <ProfileView 
                         user={user}
+                        darkMode={darkMode}
+                        metricUnits={metricUnits}
                         onUpdateProfile={() => setActiveSection('profile')}
                         onUpdatePassword={() => setActiveSection('password')}
                         onUpdateAvatar={() => setActiveSection('avatar')}
@@ -78,6 +84,8 @@ function Profile(){
                 {activeSection === 'profile' && (
                     <ProfileForm 
                         user={user}
+                        darkMode={darkMode}
+                        metricUnits={metricUnits}
                         onSuccess={handleUpdatedUser}
                         onCancel={handleCancel}
                         onAttempt={clearError}

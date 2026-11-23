@@ -1,35 +1,122 @@
 import { useState, useEffect } from 'react';
+import { useAuthContext } from '../auth/AuthContext';
+import PreferencesService from './PreferencesService';
 
 //NOTE: See 'PreferencesContext.js'
 
 export default function usePreferences() {
-    const [darkMode, setDarkMode] = useState(
-        () => localStorage.getItem('darkMode') === 'true'
-    );
+    //auth context, used for user pathway
+    const { user, loading: authLoading } = useAuthContext();
 
-    const [metricUnits, setMetricUnits] = useState(
-        () => localStorage.getItem('metricUnits') !== 'false'
-    );
+    //loading flag
+    const [preferencesLoading, setPreferencesLoading] = useState(true)
 
-    //Apply dark mode
+    //default values
+    const [darkMode, setDarkMode] = useState(false);
+    const [metricUnits, setMetricUnits] = useState(true);
+
+    //load user preferences
+    async function loadUserPreferences() {
+        try{
+            const preferences = await PreferencesService.getPreferences();
+
+            setDarkMode(preferences.dark_mode ?? false);
+            setMetricUnits(preferences.units !== 'imperial');
+        }
+        catch(err){
+            console.error("Failed to load user preferences: ", err)
+        }
+    }
+
+    //load guest preferences
+    function loadGuestPreferences() {
+        setDarkMode(localStorage.getItem('darkMode') === 'true');
+        setMetricUnits(localStorage.getItem('metricUnits') !== 'false');
+    }
+
+    //update user preferences
+    async function updateUserPreferences(preferences) {
+        await PreferencesService.updatePreferences(preferences);
+    }
+
+    //update guest preferences
+    function updateGuestPreferences(preferences) {
+        if (typeof preferences.darkMode === 'boolean') {
+            localStorage.setItem('darkMode', preferences.darkMode);
+        }
+
+        if (typeof preferences.metricUnits === 'boolean') {
+            localStorage.setItem('metricUnits', preferences.metricUnits);
+        }
+    }
+
+    //now, check which mode to use
+    useEffect(() => {
+        //do not proceed until we know if we have a valid user
+        if (authLoading) return
+
+        async function loadPreferences(){
+            //set loading flag
+            setPreferencesLoading(true)
+
+            //if user, load from database
+            if (user) {
+                await loadUserPreferences()
+            }
+            //if guest, load from localStorage
+            else {
+                loadGuestPreferences()
+            }
+
+            //unset loading flag
+            setPreferencesLoading(false)
+        }
+
+        loadPreferences()
+
+    }, [user, authLoading]);
+
+    //apply dark mode
     useEffect(() => {
         document.documentElement.setAttribute(
             'data-theme',
             darkMode ? 'dark' : 'light'
         );
-
-        localStorage.setItem('darkMode', darkMode);
     }, [darkMode]);
 
-    //Persist unit preference
+    //update preferences
     useEffect(() => {
-        localStorage.setItem('metricUnits', metricUnits);
-    }, [metricUnits]);
+        //do not save until preferences have loaded
+        if (preferencesLoading) return;
+
+        const preferences = {
+            dark_mode: darkMode,
+            units: metricUnits ? 'metric' : 'imperial'
+        };
+
+        if (user) {
+            updateUserPreferences(preferences);
+        } else {
+            updateGuestPreferences({
+                darkMode,
+                metricUnits
+            });
+        }
+    }, [darkMode, metricUnits, preferencesLoading, user]);
+
+    // Update preferences in React context
+    function updatePreferences(preferences) {
+        if (!preferences) return;
+
+        setDarkMode(preferences.dark_mode);
+        setMetricUnits(preferences.units === 'metric');
+    }
 
     return {
         darkMode,
         setDarkMode,
         metricUnits,
-        setMetricUnits
+        setMetricUnits,
+        updatePreferences
     };
 }
