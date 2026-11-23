@@ -62,10 +62,7 @@ export default function usePreferences() {
 
     //apply theme
     useEffect(() => {
-        document.documentElement.setAttribute(
-            'data-theme',
-            darkMode ? 'dark' : 'light'
-        );
+        document.documentElement.dataset.theme = darkMode ? 'dark' : 'light';
     }, [darkMode]);
 
     //update preferences
