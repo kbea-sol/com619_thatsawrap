@@ -3,7 +3,6 @@ import './ProfileForm.css'
 import ProfileService from '../../../api/profile/ProfileService'
 import Validator from '../../../validation/Validator'
 import PreferencesService from '../../../api/pref/PreferencesService';
-import { usePreferencesContext } from '../../../api/pref/PreferenceContext';
 
 function ProfileForm({
     user,
