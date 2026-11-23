@@ -51,6 +51,23 @@ function ProfileView({
     //fail early. Must be called after use effect.
     if (!user) return null
 
+    //setup avatar
+    let avatarContent;
+
+    if (avatarLoading) {
+        avatarContent = <div>Loading...</div>;
+    } else if (avatar) {
+        avatarContent = (
+            <img
+                alt="Profile"
+                src={avatar}
+                className="profile-avatar"
+            />
+        );
+    } else {
+        avatarContent = <div>Profile Picture</div>;
+    }
+
     return(
         //lazy labelling for now
         <div className="profile-view">
@@ -59,17 +76,7 @@ function ProfileView({
             <div className="profile-image">
                 <div className="image-frame">
                     <div className="image-placeholder">
-                        {avatarLoading ? (
-                            <div>Loading...</div>
-                        ) : avatar ? (
-                            <img
-                                alt="Profile"
-                                src={avatar}
-                                className="profile-avatar"
-                            />
-                        ) : (
-                            <div>Profile Picture</div>
-                        )}
+                        {avatarContent}
                     </div>
                 </div>
                 {/**Update profile image button */}
