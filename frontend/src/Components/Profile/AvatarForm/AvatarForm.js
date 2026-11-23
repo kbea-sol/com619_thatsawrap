@@ -25,6 +25,7 @@ function AvatarForm({ user, onSuccess, onCancel, onError, onAttempt }) {
                 previewUrl = URL.createObjectURL(avatar);
                 setPreview(previewUrl);
             } catch (err) {
+                console.log(`Exception: ${err}`)
                 setPreview(null);
             }
         }
@@ -63,7 +64,8 @@ function AvatarForm({ user, onSuccess, onCancel, onError, onAttempt }) {
             //show preview
             setPreview(URL.createObjectURL(resizedImg));
         }
-        catch{
+        catch(err){
+            console.log(`Exception: ${err}`)
             onError("Unable to process image");
         }
     }
@@ -86,6 +88,7 @@ function AvatarForm({ user, onSuccess, onCancel, onError, onAttempt }) {
             await ProfileService.updateAvatar(image);
             onSuccess();
         } catch (err) {
+            console.log(`Exception: ${err}`)
             onError(err.message || 'Unable to update avatar');
         }
     }
@@ -99,7 +102,6 @@ function AvatarForm({ user, onSuccess, onCancel, onError, onAttempt }) {
                     {preview && (
                         <img
                             src={preview}
-                            alt="Profile image preview"
                             className="profile-image"
                         />
                     )}

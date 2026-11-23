@@ -22,5 +22,5 @@ def validate_jpeg(image_blob : bytes) -> bool:
         #and return success
         return True
 
-    except (UnidentifiedImageError, OSError):
+    except (OSError):
         return False

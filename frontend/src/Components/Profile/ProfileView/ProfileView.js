@@ -11,32 +11,33 @@ function ProfileView({
     
     //store avatar information
     const [avatar, setAvatar] = useState(null);
+
+    useEffect(() => {
+        let previewUrl;
+
+        async function loadAvatar() {
+            try {
+                const image = await ProfileService.getAvatar(user.user_id);
+
+                previewUrl = URL.createObjectURL(image);
+                setAvatar(previewUrl);
+            } catch(err) {
+                console.log(`Exception: ${err}`)
+                setAvatar(null);
+            }
+        }
+
+        loadAvatar();
+
+        return () => {
+            if (previewUrl) {
+                URL.revokeObjectURL(previewUrl);
+            }
+        };
+    }, [user.user_id]);
     
     //fail early
     if (!user) return null
-
-        useEffect(() => {
-            let previewUrl;
-
-            async function loadAvatar() {
-                try {
-                    const image = await ProfileService.getAvatar(user.user_id);
-
-                    previewUrl = URL.createObjectURL(image);
-                    setAvatar(previewUrl);
-                } catch {
-                    setAvatar(null);
-                }
-            }
-
-            loadAvatar();
-
-            return () => {
-                if (previewUrl) {
-                    URL.revokeObjectURL(previewUrl);
-                }
-            };
-        }, [user.user_id]);
 
 
     return(
@@ -51,7 +52,6 @@ function ProfileView({
                         (
                             <img
                                 src={avatar}
-                                alt="Profile Picture"
                                 className="profile-avatar"
                             />
                         ) : 
