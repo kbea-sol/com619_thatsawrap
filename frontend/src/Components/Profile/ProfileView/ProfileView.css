@@ -54,8 +54,7 @@
 /* Profile actions */
 .profile-actions {
     display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
+    flex-flow: row wrap;
     gap: 12px;
     width: 100%;
     margin-top: auto;

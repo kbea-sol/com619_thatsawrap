@@ -50,8 +50,7 @@
 /* Button container */
 .profile-form-layout .profile-actions {
     display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
+    flex-flow: row wrap;
     justify-content: center;
     gap: 12px;
     width: 100%;
