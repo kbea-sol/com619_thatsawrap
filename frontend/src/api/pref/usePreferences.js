@@ -13,7 +13,11 @@ export default function usePreferences() {
 
     //Apply dark mode
     useEffect(() => {
-        document.documentElement.classList.toggle('dark-mode', darkMode);
+        document.documentElement.setAttribute(
+            'data-theme',
+            darkMode ? 'dark' : 'light'
+        );
+
         localStorage.setItem('darkMode', darkMode);
     }, [darkMode]);
 
