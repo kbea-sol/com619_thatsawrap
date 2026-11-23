@@ -3,7 +3,6 @@ import { useState, useEffect } from 'react';
 import { convertImage } from '../../../utils/convertImage';
 import ProfileService from '../../../api/profile/ProfileService';
 import './AvatarForm.css'
-import { callApi } from '../../../api/api';
 
 function AvatarForm({ user, onSuccess, onCancel, onError, onAttempt }) {
     const [image, setImage] = useState(null);
@@ -64,7 +63,7 @@ function AvatarForm({ user, onSuccess, onCancel, onError, onAttempt }) {
             //show preview
             setPreview(URL.createObjectURL(resizedImg));
         }
-        catch(err){
+        catch{
             onError("Unable to process image");
         }
     }

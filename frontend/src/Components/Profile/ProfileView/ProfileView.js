@@ -24,7 +24,7 @@ function ProfileView({
 
                     previewUrl = URL.createObjectURL(image);
                     setAvatar(previewUrl);
-                } catch (err) {
+                } catch {
                     setAvatar(null);
                 }
             }
