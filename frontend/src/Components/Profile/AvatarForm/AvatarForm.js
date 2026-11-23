@@ -101,6 +101,7 @@ function AvatarForm({ user, onSuccess, onCancel, onError, onAttempt }) {
                 <div className="profile-image-layout">
                     {preview && (
                         <img
+                            alt="profile image"
                             src={preview}
                             className="profile-image"
                         />
