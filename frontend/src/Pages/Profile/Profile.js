@@ -64,44 +64,47 @@ function Profile(){
     return(
         <div className="auth-page profile-page">
             <h1>My Profile</h1>
-            {/**Display while active section is view */}
-            {activeSection === 'view' && (
-                <ProfileView 
-                    user={user}
-                    onUpdateProfile={() => setActiveSection('profile')}
-                    onUpdatePassword={() => setActiveSection('password')}
-                    onUpdateAvatar={() => setActiveSection('avatar')}
-                />
-            )}
-            {/**Display while active section is update profile */}
-            {activeSection === 'profile' && (
-                <ProfileForm 
-                    user={user}
-                    onSuccess={handleUpdatedUser}
-                    onCancel={handleCancel}
-                    onAttempt={clearError}
-                    onError={handleError}
-                />
-            )}
-            {/**Display while active section is update password */}
-            {activeSection === 'password' && (
-                <PasswordForm 
-                    onSuccess={handlePasswordUpdated}
-                    onCancel={handleCancel}
-                    onAttempt={clearError}
-                    onError={handleError}
-                />
-            )}
-            {/**Display while active section is update avatar */}
-            {activeSection === 'avatar' && (
-                <AvatarForm
-                    user={user}
-                    onSuccess={handleAvatarUpdated}
-                    onCancel={handleCancel}
-                    onError={handleError}
-                    onAttempt={clearError}
-                />
-            )}
+            <div className="profile-content">
+                {/**Display while active section is view */}
+                {activeSection === 'view' && (
+                    <ProfileView 
+                        user={user}
+                        onUpdateProfile={() => setActiveSection('profile')}
+                        onUpdatePassword={() => setActiveSection('password')}
+                        onUpdateAvatar={() => setActiveSection('avatar')}
+                    />
+                )}
+                {/**Display while active section is update profile */}
+                {activeSection === 'profile' && (
+                    <ProfileForm 
+                        user={user}
+                        onSuccess={handleUpdatedUser}
+                        onCancel={handleCancel}
+                        onAttempt={clearError}
+                        onError={handleError}
+                    />
+                )}
+                {/**Display while active section is update password */}
+                {activeSection === 'password' && (
+                    <PasswordForm 
+                        onSuccess={handlePasswordUpdated}
+                        onCancel={handleCancel}
+                        onAttempt={clearError}
+                        onError={handleError}
+                    />
+                )}
+                {/**Display while active section is update avatar */}
+                {activeSection === 'avatar' && (
+                    <AvatarForm
+                        user={user}
+                        onSuccess={handleAvatarUpdated}
+                        onCancel={handleCancel}
+                        onError={handleError}
+                        onAttempt={clearError}
+                    />
+                )}
+            </div>
+
             <p className="auth-error">
                 {/* reserve space */}
                 {error || '\u00A0'}

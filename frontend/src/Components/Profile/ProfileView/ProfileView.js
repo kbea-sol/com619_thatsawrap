@@ -11,14 +11,19 @@ function ProfileView({
     
     //store avatar information
     const [avatar, setAvatar] = useState(null);
+    const [avatarLoading, setAvatarLoading] = useState(true);
     
     //attempt to load user's avatar from profile service
     useEffect(() => {
         //fail early
         if (!user) return;
+
         let previewUrl;
 
         async function loadAvatar() {
+            //start loading state
+            setAvatarLoading(true)
+
             try {
                 const image = await ProfileService.getAvatar(user.user_id);
 
@@ -27,6 +32,10 @@ function ProfileView({
             } catch(err) {
                 console.log(`Exception: ${err}`)
                 setAvatar(null);
+            }
+            finally{
+                //finalise loading
+                setAvatarLoading(false)
             }
         }
 
@@ -50,20 +59,17 @@ function ProfileView({
             <div className="profile-image">
                 <div className="image-frame">
                     <div className="image-placeholder">
-                        {avatar ? 
-                        (
+                        {avatarLoading ? (
+                            <div>Loading...</div>
+                        ) : avatar ? (
                             <img
-                                alt="profile"
+                                alt="Profile"
                                 src={avatar}
                                 className="profile-avatar"
                             />
-                        ) : 
-                        (
-                            <div>
-                                Profile Picture
-                            </div>
-                        )
-                        }
+                        ) : (
+                            <div>Profile Picture</div>
+                        )}
                     </div>
                 </div>
                 {/**Update profile image button */}
@@ -92,7 +98,7 @@ function ProfileView({
                         Update Profile Information
                     </button>
                     {/**Update Password Button*/}
-                    <button onClick={onUpdatePassword}className="submit view-button">
+                    <button onClick={onUpdatePassword} className="submit view-button">
                         Update Password
                     </button>
                 </div>
