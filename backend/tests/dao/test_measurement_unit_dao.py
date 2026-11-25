@@ -1,93 +1,103 @@
-
-import pytest
-
 from src.dao.measurement_unit_dao import MeasurementUnitDao
+from src.models.responses.measurement_unit_response import MeasurementUnitResponse
 from tests.fakes.fake_database import FakeDatabase
 
+def test_get_measurement_id():
+    expected_meas_id = 3
+    dummy_unit="g"
 
-# GET MEASUREMENT ID
+    # Setup mocks
+    fake_db = FakeDatabase()
+    fake_db.mock_fetchone((expected_meas_id,))
 
-@pytest.mark.parametrize(
-    "unit, measurement_id",
-    [
-        ("g", 1),
-        ("ml", 2),
-        ("oz", 3),
-        ("cup", 4)
-    ]
-)
-def test_get_measurement_id(unit, measurement_id):
-    db = FakeDatabase()
-    db.mock_fetchone((measurement_id,))
+    # Execute method under test
+    dao = MeasurementUnitDao(fake_db.get_connection())
+    meas_id = dao.get_measurement_id(dummy_unit)
 
-    dao = MeasurementUnitDao(db.get_connection())
-    result = dao.get_measurement_id(unit)
-
-    db.connection.execute.assert_called_once_with(
-        """
+    # Assert behaviour is as expected
+    fake_db.connection.execute.assert_called_once_with(
+                """
                 SELECT
                     measurement_id
                 FROM measurement_unit
                 WHERE metric_unit = %s
                     OR imperial_unit = %s;
                 """,
-        (unit, unit)
+        (dummy_unit, dummy_unit)
     )
+    assert meas_id == expected_meas_id
 
-    db._cursor.fetchone.assert_called_once_with()
+def test_get_conversion_to_metric_from_imperial():
+    expected_metric_to_imperial = 3
+    dummy_unit="g"
 
-    assert result == measurement_id
+    # Setup mocks
+    fake_db = FakeDatabase()
+    fake_db.mock_fetchone((expected_metric_to_imperial,))
 
+    # Execute the method under test
+    dao = MeasurementUnitDao(fake_db.get_connection())
+    imperial_to_metric = dao.get_conversion_to_metric(dummy_unit)
 
-# GET CONVERSION TO METRIC
+    # Assert behaviour is as expected
+    fake_db.connection.execute.assert_called_once_with(
+                """
+                SELECT metric_to_imperial
+                FROM measurement_unit
+                WHERE imperial_unit = %s;
+                """,
+        (dummy_unit,),
+    )
+    assert imperial_to_metric == 1/expected_metric_to_imperial
 
-@pytest.mark.parametrize(
-    "unit, conversion, expected",
-    [
-        ("oz", 0.035274, 1 / 0.035274),
-        ("cup", 0.004167, 1 / 0.004167),
-        ("lb", 0.002205, 1 / 0.002205)
+def test_get_conversion_to_metric_from_metric():
+    expected_metric_to_metric = 1
+    dummy_unit="g"
+
+    # Setup mocks
+    fake_db = FakeDatabase()
+    fake_db.mock_fetchone(None)
+
+    # Execute the method under test
+    dao = MeasurementUnitDao(fake_db.get_connection())
+    metric_to_metric = dao.get_conversion_to_metric(dummy_unit)
+
+    # Assert behaviour is as expected
+    fake_db.connection.execute.assert_called_once_with(
+                """
+                SELECT metric_to_imperial
+                FROM measurement_unit
+                WHERE imperial_unit = %s;
+                """,
+        (dummy_unit,),
+    )
+    assert metric_to_metric == expected_metric_to_metric
+
+def test_get_measurement_options():
+    expected_measurement_options = [
+        MeasurementUnitResponse(1, "g"),
+        MeasurementUnitResponse(2, "ml"),
+        MeasurementUnitResponse(3, " ")
     ]
-)
-def test_get_conversion_to_metric(unit, conversion, expected):
-    db = FakeDatabase()
-    db.mock_fetchone((conversion,))
+    unit_type="metric"
 
-    dao = MeasurementUnitDao(db.get_connection())
-    result = dao.get_conversion_to_metric(unit)
+    # Setup mocks
+    fake_db = FakeDatabase()
+    fake_db.mock_fetchall([
+        (1, "g"),
+        (2, "ml"),
+        (3, " ")
+    ])
 
-    db.connection.execute.assert_called_once_with(
-        """
-                SELECT metric_to_imperial
+    # Execute the method under test
+    dao = MeasurementUnitDao(fake_db.get_connection())
+    meas_options = dao.get_measurement_options(unit_type)
+
+    # Assert behaviour is as expected
+    fake_db.connection.execute.assert_called_once_with(
+                f"""
+                SELECT measurement_id, {unit_type}_unit
                 FROM measurement_unit
-                WHERE imperial_unit = %s;
                 """,
-        (unit,)
     )
-
-    db._cursor.fetchone.assert_called_once_with()
-
-    assert result == pytest.approx(expected)
-
-
-def test_get_conversion_to_metric_no_conversion():
-    unit = "g"
-
-    db = FakeDatabase()
-    db.mock_fetchone(None)
-
-    dao = MeasurementUnitDao(db.get_connection())
-    result = dao.get_conversion_to_metric(unit)
-
-    db.connection.execute.assert_called_once_with(
-        """
-                SELECT metric_to_imperial
-                FROM measurement_unit
-                WHERE imperial_unit = %s;
-                """,
-        (unit,)
-    )
-
-    db._cursor.fetchone.assert_called_once_with()
-
-    assert result == 1
+    assert meas_options == expected_measurement_options

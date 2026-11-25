@@ -1,17 +1,17 @@
 import base64
 from datetime import datetime
 from dataclasses import asdict
+from types import SimpleNamespace
 import json
-
 import pytest
 from fastapi.testclient import TestClient
-
 from src.dao import daos
 from src.controller.login_controller import LoginController
 from src.controller.profile_controller import ProfileController
 from src.dao.recipe_dao import RecipeDao
 from src.models.recipe import Recipe
 from src.models.responses.recipe_response import RecipeResponse
+from src.models.responses.measurement_unit_response import MeasurementUnitResponse
 from src.models.comment import Comment
 from src.models.ingredient import Ingredient
 from src.models.step import Step
@@ -937,6 +937,224 @@ def test_delete_comment(comment_id, delete_result):
         # Always clear dependency overrides, even if an assertion fails
         server.app.dependency_overrides.clear()
 
+def test_update_recipe():
+    recipe_id = 12
+    account_id = 5
+    existing_image = b"existing_image_data"
+
+    client = TestClient(server.app)
+
+    # Create the mock DAO
+    mock_recipe_dao = MagicMock()
+    mock_recipe_dao.get_recipe_by_id.return_value = SimpleNamespace(
+        created_by_account=account_id,
+        image_blob=existing_image
+    )
+    mock_recipe_dao.edit_recipe.return_value = recipe_id
+
+    # Create the mock user
+    mock_user = SimpleNamespace(account_id=account_id)
+
+    # Override dependencies
+    server.app.dependency_overrides[daos.get_recipe_dao] = lambda: mock_recipe_dao
+    server.app.dependency_overrides[session_auth.get_current_user] = lambda: mock_user
+
+    ingredients = [
+        {
+            "ingredient_name": "Chicken",
+            "quantity": 100,
+            "unit": "g",
+            "sort_order": 1
+        },
+        {
+            "ingredient_name": "Lettuce",
+            "quantity": 50,
+            "unit": "g",
+            "sort_order": 2
+        }
+    ]
+
+    steps = [
+        {
+            "step_number": 1,
+            "instruction": "Cook the chicken"
+        },
+        {
+            "step_number": 2,
+            "instruction": "Wrap it"
+        }
+    ]
+
+    try:
+        response = client.put(
+            f"/api/recipes/{recipe_id}/edit",
+            data={
+                "title_in": "Chicken Wrap",
+                "is_private_in": "true",
+                "ingredients_in": json.dumps(ingredients),
+                "steps_in": json.dumps(steps)
+            }
+        )
+
+        # Check the API response
+        assert response.status_code == 200
+        assert response.json() == recipe_id
+
+        # Check the DAO retrieved the correct recipe
+        mock_recipe_dao.get_recipe_by_id.assert_called_once_with(recipe_id)
+
+        # Check the DAO was called with the correct recipe
+        mock_recipe_dao.edit_recipe.assert_called_once()
+
+        recipe, passed_recipe_id = mock_recipe_dao.edit_recipe.call_args.args
+
+        assert passed_recipe_id == recipe_id
+        assert recipe.title == "Chicken Wrap"
+        assert recipe.is_private is True
+        assert recipe.image_blob == existing_image
+
+        assert len(recipe.ingredients) == 2
+        assert recipe.ingredients[0].ingredient_name == "Chicken"
+        assert recipe.ingredients[1].ingredient_name == "Lettuce"
+
+        assert len(recipe.steps) == 2
+        assert recipe.steps[0].instruction == "Cook the chicken"
+        assert recipe.steps[1].instruction == "Wrap it"
+
+    finally:
+        # Always clear dependency overrides
+        server.app.dependency_overrides.clear()
+
+def test_update_recipe_forbidden():
+    client = TestClient(server.app)
+    # Set up the mocks
+    mock_recipe_dao = MagicMock()
+
+    mock_recipe = MagicMock()
+    mock_recipe.created_by_account = 5
+
+    mock_recipe_dao.get_recipe_by_id.return_value = mock_recipe
+
+    mock_user = MagicMock()
+    mock_user.account_id = 10
+
+    # Override dependencies
+    server.app.dependency_overrides[daos.get_recipe_dao] = lambda: mock_recipe_dao
+    server.app.dependency_overrides[session_auth.get_current_user] = lambda: mock_user
+
+    try:
+        response = client.put(
+            "/api/recipes/19/edit",
+            data={
+                "title_in": "Updated Recipe",
+                "is_private_in": "false",
+                "ingredients_in": "[]",
+                "steps_in": "[]"
+            }
+        )
+
+        # Assert the response
+        assert response.status_code == 403
+
+        # Assert the recipe was retrieved
+        mock_recipe_dao.get_recipe_by_id.assert_called_once_with(19)
+
+        # Assert the recipe wasn't updated
+        mock_recipe_dao.edit_recipe.assert_not_called()
+
+    finally:
+        server.app.dependency_overrides.clear()
+
+def test_update_recipe_with_image():
+    try:
+        client = TestClient(server.app)
+        recipe_id = 19
+        account_id = 5
+
+        # Set up the mocks
+        mock_recipe_dao = MagicMock()
+
+        mock_recipe = MagicMock()
+        mock_recipe.created_by_account = account_id
+        mock_recipe.image_blob = b"old_image"
+
+        mock_recipe_dao.get_recipe_by_id.return_value = mock_recipe
+        mock_recipe_dao.edit_recipe.return_value = recipe_id
+
+        mock_user = MagicMock()
+        mock_user.account_id = account_id
+
+        # Override dependencies
+        server.app.dependency_overrides[daos.get_recipe_dao] = lambda: mock_recipe_dao
+        server.app.dependency_overrides[session_auth.get_current_user] = lambda: mock_user
+
+
+        response = client.put(
+            f"/api/recipes/{recipe_id}/edit",
+            data={
+                "title_in": "Updated Recipe",
+                "is_private_in": "false",
+                "ingredients_in": "[]",
+                "steps_in": "[]"
+            },
+            files={
+                "image_in": ("test.jpg", b"new_image", "image/jpeg")
+            }
+        )
+
+        # Assert behaviour is as expected
+        assert response.status_code == 200
+
+        updated_recipe = mock_recipe_dao.edit_recipe.call_args[0][0]
+
+        assert updated_recipe.image_blob == b"new_image"
+        mock_recipe_dao.edit_recipe.assert_called_once()
+
+    finally:
+        server.app.dependency_overrides.clear()
+
+def test_update_recipe_invalid_details():
+    try:
+        client = TestClient(server.app)
+        recipe_id = 19
+        account_id = 5
+
+        # Set up the mocks
+        mock_recipe_dao = MagicMock()
+
+        mock_recipe = MagicMock()
+        mock_recipe.created_by_account = account_id
+        mock_recipe.image_blob = b"old_image"
+
+        mock_recipe_dao.get_recipe_by_id.return_value = mock_recipe
+        mock_recipe_dao.edit_recipe.side_effect = Exception("Invalid recipe")
+
+        mock_user = MagicMock()
+        mock_user.account_id = account_id
+
+        # Override dependencies
+        server.app.dependency_overrides[daos.get_recipe_dao] = lambda: mock_recipe_dao
+        server.app.dependency_overrides[session_auth.get_current_user] = lambda: mock_user
+
+        response = client.put(
+            f"/api/recipes/{recipe_id}/edit",
+            data={
+                "title_in": "Updated Recipe",
+                "is_private_in": "false",
+                "ingredients_in": "[]",
+                "steps_in": "[]"
+            }
+        )
+
+        # Assert behaviour is as expected
+        assert response.status_code ==  404
+
+        mock_recipe_dao.get_recipe_by_id.assert_called_once_with(recipe_id)
+        mock_recipe_dao.edit_recipe.assert_called_once()
+
+    finally:
+        server.app.dependency_overrides.clear()
+
 
 def test_get_all_recipes():
     # Define the test return value
@@ -1190,3 +1408,45 @@ def test_create_recipe_invalid_details():
     finally:
         server.app.dependency_overrides.clear()
     
+@pytest.mark.parametrize(
+    "user, units", 
+    [
+        (User(1, "username", "passHash", None, datetime.now(), False, "imperial"), "imperial"), 
+        (None, "metric")]
+)
+def test_get_measurement_options(user, units):
+    try:
+        client = TestClient(server.app)
+        expected_meas_options = [
+            MeasurementUnitResponse(1, "g"),
+            MeasurementUnitResponse(2, "ml"),
+            MeasurementUnitResponse(3, " ")
+        ]
+        expected_meas_options_json = [
+            asdict(option) for option in expected_meas_options
+        ]
+
+        # Setup Mocks
+        
+        mock_dao = MagicMock()
+        mock_dao.get_measurement_options.return_value = expected_meas_options
+
+        server.app.dependency_overrides[
+            session_auth.get_current_user_or_guest
+        ] = lambda: user
+        server.app.dependency_overrides[
+            daos.get_measurement_unit_dao
+        ] = lambda: mock_dao
+
+        # Execute method under test
+        response = client.get(
+            "/api/measurement-options"
+        )
+
+        # Assert behaviour is as expected
+        mock_dao.get_measurement_options.assert_called_once_with(units)
+        assert response.status_code == 200
+        assert response.json() == expected_meas_options_json
+
+    finally:
+        server.app.dependency_overrides.clear()

@@ -1,7 +1,7 @@
 import './App.css';
 import Navbar from './Components/Navbar/Navbar';
 import DisplayRecipe from "./Pages/DisplayRecipe/DisplayRecipe";
-import CreateRecipe from './Pages/CreateRecipe/CreateRecipe';
+import CreateEditRecipe from './Pages/CreateEditRecipe/CreateEditRecipe';
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import HomePage from "./Pages/HomePage/HomePage";
 import Login from './Pages/Login/Login';
@@ -25,7 +25,8 @@ function App() {
           </Route>
           {/* Ensure only users can access these pages */}
           <Route element={<UserRoute/>}>
-            <Route path="/create-recipe" element={<CreateRecipe />} />
+            <Route path="/recipes/:recipe_id/edit" element={<CreateEditRecipe />} />
+            <Route path="/create-recipe" element={<CreateEditRecipe />} />
             <Route path="/profile" element={<Profile />} />
           </Route>
         </Routes>
