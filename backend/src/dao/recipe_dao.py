@@ -232,3 +232,56 @@ class RecipeDao:
                 """,
                 (recipe_id, ingredient_id, metric_quantity, sort_order)
             )
+
+    def edit_recipe(self, recipe: RecipeRequest, recipe_id: int) -> int:
+        # Save a recipe, its ingredients and its steps.
+        # Returns the newly created recipe ID.
+
+        # Keep all recipe inserts in one transaction.
+        # If anything fails, all changes are rolled back.
+        with self._conn.transaction():
+
+            # Update the main recipe
+            updated_recipe_id = self._conn.execute(
+                """
+                UPDATE recipe
+                SET title = %s,
+                    recipe_image = %s,
+                    is_private = %s
+                WHERE recipe_id = %s
+                RETURNING recipe_id
+                """,
+                (recipe.title, recipe.image_blob, recipe.is_private, recipe_id)
+            ).fetchone()[0]
+
+            # Remove all ingredients from the link table
+            self.remove_all_ingredients_from_recipe(recipe_id)
+
+            # Save ingredients and link them to the recipe
+            for ingredient in recipe.ingredients:
+                # Get the ingredient if it exists in the database, otherwise add it
+                meas_id = self.measurement_unit_dao.get_measurement_id(ingredient.unit)
+                ingredient_id = self.ingredientDao.get_or_create_ingredient(ingredient.ingredient_name, meas_id)
+
+                # Add the ingredient/recipe to the link table
+                metric_quantity = int(ingredient.quantity) * self.measurement_unit_dao.get_conversion_to_metric(ingredient.unit)
+                self.add_ingredient_to_recipe(recipe_id, ingredient_id, metric_quantity, ingredient.sort_order)
+
+            # Remove all recipe steps
+            self.stepDao.remove_all_steps_from_recipe(recipe_id)
+
+            # Save recipe steps
+            for step in recipe.steps:
+                self.stepDao.add_step_to_recipe(recipe_id, step)
+
+        self._conn.commit()
+        print(f"transaction status: {self._conn.info.transaction_status}")
+
+        return updated_recipe_id
+
+    def remove_all_ingredients_from_recipe(self, recipe_id):
+        with self._conn.transaction():
+            self._conn.execute(
+                "DELETE FROM recipe_ingredient WHERE recipe_id = %s",
+                (recipe_id,)
+            )
