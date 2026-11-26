@@ -270,7 +270,7 @@
 }
 
 /* Smaller screens */
-@media (max-width: 600px) {
+@media (width <= 600px) {
   .CreateRecipeContent {
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
