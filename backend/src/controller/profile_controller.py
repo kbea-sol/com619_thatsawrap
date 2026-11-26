@@ -2,6 +2,7 @@ from src.dao.user_dao import UserDao
 from src.models.user import User, UserProfile, PasswordUpdate
 import src.http_exceptions as http_exceptions
 from src.auth.password_auth import PasswordAuth
+import src.utils.image as imgUtil
 
 """Manages profile management logic"""
 class ProfileController:
@@ -125,6 +126,9 @@ class ProfileController:
             user_id : int,
             pfp_blob : bytes
     ):
+        if not imgUtil.validate_jpeg(pfp_blob):
+            raise http_exceptions.INVALID_IMAGE_EXCEPTION
+        
         #retrieve
         user = self.db_if.get_user_by_id(user_id)
 

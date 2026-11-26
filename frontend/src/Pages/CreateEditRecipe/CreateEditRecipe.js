@@ -1,10 +1,15 @@
-import './CreateRecipe.css';
+import './CreateEditRecipe.css';
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { addIngredient, addStep, handleSubmit, removeIngredient, removeStep, updateIngredient, updateStep } from './CreateRecipeService';
+import { useNavigate, useParams } from 'react-router-dom';
+import { addIngredient, addStep,  getMeasurementOptions, handleSubmit, removeIngredient, removeStep, updateIngredient, updateStep } from './CreateEditRecipeService';
+import {getRecipe} from '../DisplayRecipe/DisplayRecipeService'
+import { useAuthContext } from '../../api/auth/AuthContext';
 
-function CreateRecipe() {
+function CreateEditRecipe() {
   const navigate = useNavigate();
+  const { user } = useAuthContext();
+
+  // Recipe Details
   const [title, setTitle] = useState('');
   const [privacy, setPrivacy] = useState('private');
   const [image, setImage] = useState(null);
@@ -14,6 +19,46 @@ function CreateRecipe() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [imagePreview, setImagePreview] = useState('');
+
+  const [measurement_options, setMeasurement_options] = useState([]);
+
+  // For Editing
+  const { recipe_id } = useParams();
+  const isEditing = Boolean(recipe_id);
+
+  useEffect(() => {
+    if (!isEditing || !user) return;
+
+    // Define the units
+    let is_imperial = user.units == "imperial"
+
+    getRecipe(recipe_id)
+      .then((data) => {
+        // Set the primitive attributes
+        setTitle(data.recipe.title);
+        setPrivacy(data.recipe.is_private ? 'private' : 'public');
+
+        // Set the lists attributes
+        setIngredients(data.recipe.ingredients.map((ingredient) => ({
+          name: ingredient.ingredient_name,
+          quantity: is_imperial ? ingredient.imperial_quantity : ingredient.metric_quantity,
+          measurement: is_imperial ? ingredient.imperial_unit : ingredient.metric_unit
+        })));
+        setSteps(data.recipe.steps.map((step) => step.instruction));
+
+        // Set the image
+        if (data.recipe.image_blob) {
+          setImagePreview(`data:image/webp;base64,${data.recipe.image_blob}`);
+        }
+      })
+      .catch((error) => console.error(error));
+  }, [recipe_id, isEditing]);
+  
+  useEffect(() => {
+    getMeasurementOptions()
+      .then((data) => setMeasurement_options(data))
+      .catch((error) => console.error(error));
+  }, []);
 
   const imageInputRef = useRef(null);
 
@@ -30,11 +75,20 @@ function CreateRecipe() {
     return () => URL.revokeObjectURL(previewUrl);
   }, [image]);
 
+
+  let submitButtonText;
+
+  if (isEditing) {
+    submitButtonText = submitting ? 'Editing recipe...' : 'Edit recipe';
+  } else {
+    submitButtonText = submitting ? 'Creating recipe...' : 'Create recipe';
+  }
+
   return (
     <main className="CreateRecipePage">
       <form
         className="CreateRecipeContent"
-        onSubmit={(event)=>handleSubmit(event, {setError, setSuccess, setSubmitting, title, privacy, image, ingredients, steps, navigate})}
+        onSubmit={(event)=>handleSubmit(event, isEditing, {setError, setSuccess, setSubmitting, title, privacy, image, ingredients, steps, navigate}, recipe_id)}
       >
         {/* Recipe image */}
         <section className="CreateRecipeImageSection">
@@ -176,13 +230,15 @@ function CreateRecipe() {
                       )
                     }
                   >
-                    <option value="">Measurement</option>
-                    <option value="g">g</option>
-                    <option value="oz">oz</option>
-                    <option value="ml">ml</option>
-                    <option value="fl oz">fl oz</option>
-                    <option value="cm">cm</option>
-                    <option value="in">in</option>
+                  <option value="">Measurement</option>
+                    {measurement_options.map((unit) => (
+                      <option
+                        key={unit.measurement_id}
+                        value={unit.unit}
+                      >
+                        {unit.unit}
+                      </option>
+                    ))}
                   </select>
 
                   <button
@@ -269,7 +325,7 @@ function CreateRecipe() {
             type="submit"
             disabled={submitting}
           >
-            {submitting ? 'Creating recipe...' : 'Create recipe'}
+            {submitButtonText}
           </button>
 
         </section>
@@ -278,4 +334,4 @@ function CreateRecipe() {
   );
 }
 
-export default CreateRecipe;
+export default CreateEditRecipe;
