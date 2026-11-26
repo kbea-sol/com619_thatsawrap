@@ -1,8 +1,9 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Routes, Route } from 'react-router-dom';
 
-import CreateRecipe from './CreateRecipe';
+import { getRecipe } from '../DisplayRecipe/DisplayRecipeService';
+import CreateEditRecipe from './CreateEditRecipe';
 import {
   addIngredient,
   addStep,
@@ -11,9 +12,10 @@ import {
   removeStep,
   updateIngredient,
   updateStep,
-} from './CreateRecipeService';
+} from './CreateEditRecipeService';
+import { AuthProvider } from '../../api/auth/AuthContext';
 
-vi.mock('./CreateRecipeService', () => ({
+vi.mock('./CreateEditRecipeService', () => ({
   addIngredient: vi.fn(),
   addStep: vi.fn(),
   createRecipe: vi.fn(),
@@ -22,17 +24,32 @@ vi.mock('./CreateRecipeService', () => ({
   removeStep: vi.fn(),
   updateIngredient: vi.fn(),
   updateStep: vi.fn(),
+  getMeasurementOptions: vi.fn().mockResolvedValue([
+  { measurement_id: 1, metric_unit: 'g' },
+  { measurement_id: 2, metric_unit: 'ml' }
+])
+}));
+vi.mock('../DisplayRecipe/DisplayRecipeService', () => ({
+  getRecipe: vi.fn()
+}));
+vi.mock('../../api/auth/AuthContext', () => ({
+  useAuthContext: vi.fn(() => ({
+    user: { units: 'metric' }
+  }))
 }));
 
-function renderCreateRecipe() {
+function renderCreateEditRecipe(path = '/') {
   return render(
-    <MemoryRouter>
-      <CreateRecipe />
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route path="/" element={<CreateEditRecipe />} />
+        <Route path="/recipe/:recipe_id" element={<CreateEditRecipe />} />
+      </Routes>
     </MemoryRouter>
   );
 }
 
-describe('CreateRecipe', () => {
+describe('CreateEditRecipe', () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
@@ -64,7 +81,7 @@ describe('CreateRecipe', () => {
   });
 
   it('displays the create recipe form', () => {
-    renderCreateRecipe();
+    renderCreateEditRecipe();
 
     expect(screen.getByPlaceholderText('Title...')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Ingredients' })).toBeInTheDocument();
@@ -73,7 +90,7 @@ describe('CreateRecipe', () => {
   });
 
   it('allows the user to enter a recipe title', () => {
-    renderCreateRecipe();
+    renderCreateEditRecipe();
 
     const titleInput = screen.getByPlaceholderText('Title...');
 
@@ -85,7 +102,7 @@ describe('CreateRecipe', () => {
   });
 
   it('allows the user to change recipe privacy', () => {
-    renderCreateRecipe();
+    renderCreateEditRecipe();
 
     const privacySelect = screen.getByLabelText('Recipe privacy');
 
@@ -97,7 +114,7 @@ describe('CreateRecipe', () => {
   });
 
   it('adds an ingredient when the add ingredient button is clicked', () => {
-    renderCreateRecipe();
+    renderCreateEditRecipe();
 
     fireEvent.click(
       screen.getByRole('button', { name: '+ Add ingredient' })
@@ -109,7 +126,7 @@ describe('CreateRecipe', () => {
   });
 
   it('updates an ingredient when its details are changed', () => {
-    renderCreateRecipe();
+    renderCreateEditRecipe();
 
     fireEvent.click(
       screen.getByRole('button', { name: '+ Add ingredient' })
@@ -128,7 +145,7 @@ describe('CreateRecipe', () => {
   });
 
   it('removes an ingredient when the remove button is clicked', () => {
-    renderCreateRecipe();
+    renderCreateEditRecipe();
 
     fireEvent.click(
       screen.getByRole('button', { name: '+ Add ingredient' })
@@ -147,7 +164,7 @@ describe('CreateRecipe', () => {
   });
 
   it('adds a method step when the add step button is clicked', () => {
-    renderCreateRecipe();
+    renderCreateEditRecipe();
 
     fireEvent.click(
       screen.getByRole('button', { name: '+ Add step' })
@@ -158,7 +175,7 @@ describe('CreateRecipe', () => {
   });
 
   it('updates a method step when its text is changed', () => {
-    renderCreateRecipe();
+    renderCreateEditRecipe();
 
     fireEvent.click(
       screen.getByRole('button', { name: '+ Add step' })
@@ -176,7 +193,7 @@ describe('CreateRecipe', () => {
   });
 
   it('removes a method step when the remove button is clicked', () => {
-    renderCreateRecipe();
+    renderCreateEditRecipe();
 
     fireEvent.click(
       screen.getByRole('button', { name: '+ Add step' })
@@ -200,7 +217,7 @@ describe('CreateRecipe', () => {
     globalThis.URL.createObjectURL = vi.fn(() => mockUrl);
     globalThis.URL.revokeObjectURL = vi.fn();
 
-    renderCreateRecipe();
+    renderCreateEditRecipe();
 
     const image = new File(['fake image'], 'recipe.jpg', {
       type: 'image/jpeg',
@@ -216,7 +233,7 @@ describe('CreateRecipe', () => {
   });
 
   it('calls handleSubmit when the form is submitted', () => {
-    renderCreateRecipe();
+    renderCreateEditRecipe();
 
     fireEvent.change(screen.getByPlaceholderText('Title...'), {
       target: { value: 'Cheesy Chicken Wraps' },
@@ -228,6 +245,7 @@ describe('CreateRecipe', () => {
 
     expect(handleSubmit).toHaveBeenCalledWith(
         expect.any(Object),
+        false,
         {
             setError: expect.any(Function),
             setSuccess: expect.any(Function),
@@ -238,7 +256,139 @@ describe('CreateRecipe', () => {
             ingredients: [],
             steps: [],
             navigate: expect.any(Function),
-        }
+        },
+        undefined
         );
   });
+});
+
+it('loads an existing recipe for editing', async () => {
+  getRecipe.mockResolvedValue({
+    recipe: {
+      title: 'Cheesy Chicken Wraps',
+      is_private: false,
+      ingredients: [
+        {
+          ingredient_name: 'Chicken',
+          metric_quantity: '200',
+          metric_unit: 'g',
+          imperial_quantity: '7',
+          imperial_unit: 'oz'
+        }
+      ],
+      steps: [
+        { instruction: 'Cook the chicken' }
+      ],
+      image_blob: null
+    }
+  });
+
+  renderCreateEditRecipe('/recipe/1');
+
+  expect(await screen.findByDisplayValue('Cheesy Chicken Wraps'))
+    .toBeInTheDocument();
+
+  expect(screen.getByDisplayValue('Chicken')).toBeInTheDocument();
+  expect(screen.getByDisplayValue('200')).toBeInTheDocument();
+  
+  const dropdowns = screen.getAllByRole('combobox');
+  expect(dropdowns[0]).toHaveValue('public');
+
+  expect(screen.getByDisplayValue('Cook the chicken'))
+    .toBeInTheDocument();
+
+  expect(screen.getByRole('button', { name: 'Edit recipe' }))
+    .toBeInTheDocument();
+
+  expect(getRecipe).toHaveBeenCalledWith('1');
+});
+
+it('updates an ingredient quantity', () => {
+  renderCreateEditRecipe();
+
+  fireEvent.click(
+    screen.getByRole('button', { name: '+ Add ingredient' })
+  );
+
+  fireEvent.change(
+    screen.getByLabelText('Quantity for ingredient 1'),
+    { target: { value: '200' } }
+  );
+
+  expect(updateIngredient).toHaveBeenCalledWith(
+    0,
+    'quantity',
+    '200',
+    expect.any(Function)
+  );
+});
+
+it('allows the user to change an uploaded image', () => {
+  const mockUrl = 'blob:mock-image-url';
+
+  globalThis.URL.createObjectURL = vi.fn(() => mockUrl);
+  globalThis.URL.revokeObjectURL = vi.fn();
+
+  renderCreateEditRecipe();
+
+  const fileInput = screen.getByLabelText('Upload recipe image');
+  const clickSpy = vi.spyOn(fileInput, 'click');
+
+  const image = new File(['fake image'], 'recipe.jpg', {
+    type: 'image/jpeg'
+  });
+
+  fireEvent.change(fileInput, {
+    target: { files: [image] }
+  });
+
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Change image' })
+  );
+
+  expect(clickSpy).toHaveBeenCalled();
+});
+
+it('displays an error message when recipe submission fails', async () => {
+  handleSubmit.mockImplementation(
+    (event, isEditing, { setError }) => {
+      setError('Failed to create recipe');
+    }
+  );
+
+  renderCreateEditRecipe();
+
+  fireEvent.change(screen.getByLabelText('Recipe title'), {
+    target: { value: 'Test recipe' }
+  });
+
+  fireEvent.click(screen.getByRole('button', {
+    name: 'Create recipe'
+  }));
+
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Failed to create recipe'
+  );
+});
+
+it('disables the submit button while submitting', async () => {
+  handleSubmit.mockImplementation(
+    (event, isEditing, { setSubmitting }) => {
+      setSubmitting(true);
+    }
+  );
+
+  renderCreateEditRecipe('/recipe/1');
+
+  fireEvent.change(screen.getByLabelText('Recipe title'), {
+    target: { value: 'Test recipe' }
+  });
+
+  fireEvent.click(screen.getByRole('button', {
+    name: 'Edit recipe'
+  }));
+
+  expect(screen.getByRole('button', {
+    name: 'Editing recipe...'
+  })).toBeDisabled();
 });

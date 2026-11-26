@@ -1,10 +1,22 @@
 
 import { render, screen, fireEvent } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { test, expect, vi, beforeEach } from 'vitest';
 import { useState } from 'react';
 
 import Profile from './Profile';
 import { useAuthContext } from '../../api/auth/AuthContext';
+import { useNavigate } from 'react-router-dom';
+
+function TestNavigation() {
+    const navigate = useNavigate();
+
+    return (
+        <button onClick={() => navigate('/profile')}>
+            Navigate to Profile
+        </button>
+    );
+}
 
 // MOCK AUTH CONTEXT
 
@@ -78,6 +90,25 @@ vi.mock('../../Components/Profile/ProfileView/ProfileView', () => ({
     ),
 }));
 
+// MOCK AVATAR FORM
+
+vi.mock('../../Components/Profile/AvatarForm/AvatarForm', () => ({
+    default: ({ user, onSuccess, onCancel, onAttempt, onError }) => (
+        <div>
+            <p>Avatar Form</p>
+            <p>Editing: {user.username}</p>
+
+            <button onClick={onSuccess}>Submit Avatar</button>
+            <button onClick={onCancel}>Cancel Avatar</button>
+            <button onClick={onAttempt}>Attempt Avatar</button>
+
+            <button onClick={() => onError('Avatar error')}>
+                Trigger Avatar Error
+            </button>
+        </div>
+    ),
+}));
+
 // TEST AUTH STATE
 
 let mockUser;
@@ -96,11 +127,13 @@ function MockAuthProvider({ children }) {
 // Shared render helper
 function renderProfile() {
     return render(
-        <MockAuthProvider>
-            {(user) => (
-                <ProfileWithUser user={user} />
-            )}
-        </MockAuthProvider>
+        <MemoryRouter>
+            <MockAuthProvider>
+                {(user) => (
+                    <ProfileWithUser user={user} />
+                )}
+            </MockAuthProvider>
+        </MemoryRouter>
     );
 }
 
@@ -181,7 +214,7 @@ test('navigates to avatar section', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Go to Avatar Form' }));
 
-    expect(screen.getByText('Avatar form')).toBeInTheDocument();
+    expect(screen.getByText('Avatar Form')).toBeInTheDocument();
 });
 
 // PROFILE UPDATE
@@ -284,5 +317,27 @@ test('clears errors when cancelling a form', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Cancel Profile' }));
 
+    expect(screen.queryByText('Profile error')).not.toBeInTheDocument();
+});
+
+test('resets to profile view and clears errors when route changes', () => {
+    render(
+        <MemoryRouter initialEntries={['/profile/edit']}>
+            <MockAuthProvider>
+                {(user) => <ProfileWithUser user={user} />}
+            </MockAuthProvider>
+            <TestNavigation />
+        </MemoryRouter>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Go to Profile Form' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Trigger Profile Error' }));
+
+    expect(screen.getByText('Profile error')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Navigate to Profile' }));
+
+    expect(screen.getByText('Profile View')).toBeInTheDocument();
     expect(screen.queryByText('Profile error')).not.toBeInTheDocument();
 });
