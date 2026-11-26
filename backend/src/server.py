@@ -4,18 +4,24 @@ import base64
 
 
 import uvicorn
-from fastapi import FastAPI, Depends, Response
+import json
+from fastapi import FastAPI, Depends, Response, Form, File, UploadFile
 from fastapi.security import OAuth2PasswordRequestForm
 from fastapi.encoders import jsonable_encoder
 from typing import Annotated
 
 from src.dao.comment_dao import CommentDao
 from src.dao.recipe_dao import RecipeDao
-from src.models.requests.CommentRequest import CommentRequest
+from src.models.requests.comment_request import CommentRequest
+from src.models.requests.recipe_request import RecipeRequest
+from src.models.requests.ingredient_request import IngredientRequest
 from src.models.responses.common_response import CommonResponse
 from src.models.responses.recipe_response import RecipeResponse
+from src.models.ingredient import Ingredient
+from src.models.step import Step
 from src.dao.like_dao import LikeDao
 from src.dao.favourite_dao import FavouriteDao
+from src.dao.measurement_unit_dao import MeasurementUnitDao
 from src.models.user import User
 from src.models.recipe import Recipe
 from src.models.user import UserProfile, User, UserProfileUpdate, PasswordUpdate
@@ -26,6 +32,7 @@ from src.dao import daos
 import src.controller.controllers as controllers
 import src.auth.session_auth as session_auth
 import src.http_exceptions as http_exceptions
+
 
 
 DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
@@ -132,33 +139,81 @@ def update_password(
 
 
 @app.post("/api/users/me/avatar")
-def upload_avatar(): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # implementation yet to be done
-    pass
+async def upload_avatar(
+    current_user: Annotated[User, Depends(session_auth.get_current_user)],
+    controller: Annotated[ProfileController, Depends(controllers.get_profile_controller)],
+    pfp_blob: Annotated[UploadFile | None, File()] = None
+): 
+    blob = await pfp_blob.read()
+
+    controller.update_avatar(
+        user_id=current_user.account_id,
+        pfp_blob=blob
+    )
+
+    return {"detail" : "Avatar updated successfully"}
 
 
 @app.get("/api/users/{user_id}/avatar")
-def get_user_avatar(user_id: int): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # separate endpoint for getting the photo, as having a large file in the payload could slow the response down
-    # implementation yet to be done
-    pass
+def get_user_avatar(
+    user_id : int,
+    controller: Annotated[ProfileController, Depends(controllers.get_profile_controller)]
+):
+    avatar = controller.get_profile_avatar(user_id=user_id)
 
+    #failed to find an avatar
+    if avatar is None:
+        raise http_exceptions.USER_PFP_NOT_FOUND_EXCEPTION
+
+    #always return as jpeg. convertImage on frontend converts to jpeg, and we validate in the controller on POST
+    return Response(
+        content=avatar,
+        media_type="image/jpeg"
+    )
 
 @app.get("/api/recipes")
-def list_recipes(privacy: str = "public", is_favourite: bool = False): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # is_favourite might not be necessary but included for now
-    # implementation yet to be done
-    pass
+def list_recipes(dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)]):
+    recipe = dao.get_all_public_recipes()
+
+    return jsonable_encoder(
+        recipe,
+        custom_encoder={
+            bytes: lambda value: base64.b64encode(value).decode("utf-8")
+        }
+    )
 
 
-@app.post("/api/recipes")
-def create_recipe(): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # implementation yet to be done
-    pass
+@app.post("/api/create-recipe")
+async def create_recipe(
+    user: Annotated[User, Depends(session_auth.get_current_user)],
+    recipe_dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)],
+    title_in: Annotated[str, Form(...)],
+    is_private_in: Annotated[bool, Form(...)],
+    ingredients_in: Annotated[str, Form(...)],
+    steps_in: Annotated[str, Form(...)],
+    image_in: Annotated[UploadFile | None, File()] = None
+):
+    
+    ingredients_data = json.loads(ingredients_in)
+    steps_data = json.loads(steps_in)
+    
+    image_data = await image_in.read() if image_in else None
+
+    recipe = RecipeRequest(
+        title=title_in,
+        image_blob=image_data,
+        is_private=is_private_in,
+        ingredients=[IngredientRequest(**ingredient) for ingredient in ingredients_data],
+        steps=[Step(**step) for step in steps_data],
+    )
+
+    try:
+        created_recipe_id = recipe_dao.create_recipe(recipe, user.account_id)
+    except Exception as e:
+        print(f"Exception: {e}")
+        raise http_exceptions.INVALID_RECIPE_DETAILS
+
+    return created_recipe_id
 
 
 @app.get("/api/recipes/{recipe_id}")
@@ -170,11 +225,18 @@ def get_recipe(
         favourite_dao: Annotated[FavouriteDao, Depends(daos.get_favourite_dao)],
     ) -> RecipeResponse:
 
+    # Get the account ID
     account_id = None
     if user:
         account_id = user.account_id
 
+    # Get the recipe
     recipe = recipe_dao.get_recipe_by_id(recipe_id)
+
+    # Check the privacy settings
+    if recipe.is_private and account_id != recipe.created_by_account:
+        raise http_exceptions.FORBIDDEN_EXCEPTION
+
     recipe_response = RecipeResponse(
         recipe = recipe,
         is_liked_by_current_user = like_dao.is_recipe_liked_by_user(recipe_id, account_id),
@@ -189,12 +251,81 @@ def get_recipe(
         }
     )
 
+@app.get("/api/user/recipes") 
+def get_user_recipe(
+        user: Annotated[User, Depends(session_auth.get_current_user)],
+        dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)]
+    ):
+    recipe = dao.get_all_user_recipes(user.account_id)
 
-@app.put("/api/recipes/{recipe_id}")
-def update_recipe(recipe_id: int): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # implementation yet to be done
-    pass
+    return jsonable_encoder(
+        recipe,
+        custom_encoder={
+            bytes: lambda value: base64.b64encode(value).decode("utf-8")
+        }
+    )
+
+@app.get("/api/user/favourite/recipes") 
+def get_user_favourite_recipe(
+        user: Annotated[User, Depends(session_auth.get_current_user)],
+        dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)]
+    ):
+    recipe = dao.get_users_favourite_recipes(user.account_id)
+
+    return jsonable_encoder(
+        recipe,
+        custom_encoder={
+            bytes: lambda value: base64.b64encode(value).decode("utf-8")
+        }
+    )
+
+@app.put("/api/recipes/{recipe_id}/edit")
+async def update_recipe(
+    recipe_id: int,
+    recipe_dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)],
+    user: Annotated[User, Depends(session_auth.get_current_user)],
+    title_in: Annotated[str, Form(...)],
+    is_private_in: Annotated[bool, Form(...)],
+    ingredients_in: Annotated[str, Form(...)],
+    steps_in: Annotated[str, Form(...)],
+    image_in: Annotated[UploadFile|None, File()] = None
+    ):
+
+    account_id = user.account_id
+
+    # Get the current recipe
+    current_recipe = recipe_dao.get_recipe_by_id(recipe_id)
+
+    # Check the privacy settings
+    if account_id != current_recipe.created_by_account:
+        raise http_exceptions.FORBIDDEN_EXCEPTION
+
+    # Read the data for each json input
+    ingredients_data = json.loads(ingredients_in)
+    steps_data = json.loads(steps_in)
+
+    if image_in is not None:
+        image_data = await image_in.read() if image_in else None
+    else:
+        image_data = current_recipe.image_blob
+
+    # Create the RecipeRequest
+    recipe = RecipeRequest(
+        title=title_in,
+        image_blob=image_data,
+        is_private=is_private_in,
+        ingredients=[IngredientRequest(**ingredient) for ingredient in ingredients_data],
+        steps=[Step(**step) for step in steps_data],
+    )
+
+    # Update the recipe
+    try:
+        updated_recipe_id = recipe_dao.edit_recipe(recipe, recipe_id)
+    except Exception as e:
+        print(f"Exception: {e}")
+        raise http_exceptions.INVALID_RECIPE_DETAILS
+
+    return updated_recipe_id
 
 
 @app.delete("/api/recipes/{recipe_id}")
@@ -327,6 +458,23 @@ def delete_comment(
     result = comment_dao.delete_comment(comment_id)
     return CommonResponse(success=result, message="")
 
+@app.get("/api/measurement-options")
+def get_measurement_options(
+    user: Annotated[User|None, Depends(session_auth.get_current_user_or_guest)],
+    meas_unit_dao: Annotated[MeasurementUnitDao, Depends(daos.get_measurement_unit_dao)]
+):
+    print(user)
+    # Get the correct units (metric or imperial)
+    units = "metric"
+    if user is not None:
+        units = user.units
+
+    # Get the measurements for that unit type
+    measurement_options = meas_unit_dao.get_measurement_options(units)
+
+    # Return the result
+    return measurement_options
+    
 
 def main(argv=sys.argv[1:]): # pragma: no cover 
     # TODO Exclusion to be remove once implementation is done

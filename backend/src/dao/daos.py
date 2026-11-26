@@ -5,6 +5,7 @@ from src.dao.like_dao import LikeDao
 from src.dao.favourite_dao import FavouriteDao
 from src.dao.recipe_dao import RecipeDao
 from src.dao.step_dao import StepDao
+from src.dao.measurement_unit_dao import MeasurementUnitDao
 from src.dal import get_db
 from fastapi import Depends
 from psycopg import Connection
@@ -38,3 +39,6 @@ def get_recipe_dao(conn : Annotated[Connection, Depends(get_db)]) -> RecipeDao:
 
 def get_step_dao(conn : Annotated[Connection, Depends(get_db)]) -> StepDao:
     return StepDao(conn)
+
+def get_measurement_unit_dao(conn : Annotated[Connection, Depends(get_db)]) -> MeasurementUnitDao:
+    return MeasurementUnitDao(conn)
