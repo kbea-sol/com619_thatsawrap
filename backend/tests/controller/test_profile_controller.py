@@ -302,7 +302,7 @@ def test_update_password_invalid_update_fail(user_dict):
 #happy
 def test_update_avatar(user_dict):
     uid = user_dict["account_id"]
-    new_avatar = b"new-avatar-image"
+    new_avatar = user_dict["pfp_blob"]
 
     db = FakeDatabase()
     db.mock_fetchone(tuple(user_dict.values()))
@@ -316,7 +316,7 @@ def test_update_avatar(user_dict):
     assert result is None
 
 #404
-def test_update_avatar_no_user():
+def test_update_avatar_no_user(valid_jpeg):
     uid = 1
 
     db = FakeDatabase()
@@ -326,13 +326,14 @@ def test_update_avatar_no_user():
     con = ProfileController(dao)
 
     with pytest.raises(HTTPException) as excpt:
-        con.update_avatar(uid, b"new-avatar-image")
+        con.update_avatar(uid, valid_jpeg)
 
     assert_http_exception(excpt, cexcpt.USER_NOT_FOUND_EXCEPTION)
 
 #500
 def test_update_avatar_update_fail(user_dict):
     uid = user_dict["account_id"]
+    new_avatar = user_dict["pfp_blob"]
 
     db = FakeDatabase()
     db.mock_fetchone(tuple(user_dict.values()))
@@ -344,6 +345,21 @@ def test_update_avatar_update_fail(user_dict):
     con = ProfileController(dao)
 
     with pytest.raises(HTTPException) as excpt:
-        con.update_avatar(uid, b"new-avatar-image")
+        con.update_avatar(uid, new_avatar)
 
     assert_http_exception(excpt, cexcpt.USER_UPDATE_FAILED_EXCEPTION)
+
+#422
+def test_update_avatar_invalid_image():
+    uid = 1
+    invalid_image = b"not-a-valid-jpeg"
+
+    db = FakeDatabase()
+
+    dao = UserDao(db.get_connection())
+    con = ProfileController(dao)
+
+    with pytest.raises(HTTPException) as excpt:
+        con.update_avatar(uid, invalid_image)
+
+    assert_http_exception(excpt, cexcpt.INVALID_IMAGE_EXCEPTION)

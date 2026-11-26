@@ -26,8 +26,23 @@ class ProfileService {
         });
     }
 
-    //Update Avatar
-    //...
+    // Retrieve user avatar
+    static async getAvatar(userId) {
+        return callApi(`/api/users/${userId}/avatar`, {
+            responseType: 'blob'
+        });
+    }
+
+    // Update user avatar
+    static async updateAvatar(image) {
+        const formData = new FormData();
+        formData.append('pfp_blob', image);
+
+        return callApi('/api/users/me/avatar', {
+            method: 'POST',
+            body: formData
+        });
+    }
 }
 
 export default ProfileService;

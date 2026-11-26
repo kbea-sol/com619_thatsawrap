@@ -1,5 +1,5 @@
 from psycopg import Connection
-from src.models.ingredient import Ingredient
+from src.models.responses.measurement_unit_response import MeasurementUnitResponse
 
 class MeasurementUnitDao:
     def __init__(self, conn : Connection):
@@ -21,12 +21,10 @@ class MeasurementUnitDao:
             (unit, unit),
             ).fetchone()[0]
 
-            print(f"Meas_id: {meas_id}")
-
             return meas_id
 
     # Gets the value required to convert the given unit into metric
-    def get_conversion_to_metric(self, unit: str):
+    def get_conversion_to_metric(self, unit: str) -> float:
 
         with self._conn.transaction():
             # Query the database
@@ -43,3 +41,17 @@ class MeasurementUnitDao:
                 return 1/multiplier_reciprical[0]
             else:
                 return 1
+
+    def get_measurement_options(self, unit_type: str) -> list[MeasurementUnitResponse]:
+
+        with self._conn.transaction():
+            # Query the database
+            unit_rows = self._conn.execute(
+                f"""
+                SELECT measurement_id, {unit_type}_unit
+                FROM measurement_unit
+                """,
+            ).fetchall()
+
+        units = [MeasurementUnitResponse(*row) for row in unit_rows]
+        return units

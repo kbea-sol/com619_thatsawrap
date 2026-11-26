@@ -14,8 +14,25 @@ export async function createRecipe(recipe) {
   return callApi('/api/create-recipe', {
     method: 'POST',
     body: formData,
-    });
+  });
+}
+
+export async function editRecipe(recipe, recipe_id) {
+  const formData = new FormData();
+
+  formData.append('title_in', recipe.title);
+  formData.append('is_private_in', recipe.is_private);
+  formData.append('ingredients_in', JSON.stringify(recipe.ingredients));
+  formData.append('steps_in', JSON.stringify(recipe.steps));
+  if (recipe.image) {
+    formData.append('image_in', recipe.image);
   }
+
+  return callApi(`/api/recipes/${recipe_id}/edit`, {
+    method: 'PUT',
+    body: formData,
+  });
+}
 
 // Update an ingredient field
 export function updateIngredient(index, field, value, setIngredients) {
@@ -71,7 +88,7 @@ export function removeStep(index, setSteps) {
 }
 
 // Submit the recipe
-export async function handleSubmit(event, {setError, setSuccess, setSubmitting, title, privacy, image, ingredients, steps, navigate}) {
+export async function handleSubmit(event, isEditing, {setError, setSuccess, setSubmitting, title, privacy, image, ingredients, steps, navigate}, recipe_id) {
   event.preventDefault();
 
   setError('');
@@ -86,7 +103,7 @@ export async function handleSubmit(event, {setError, setSuccess, setSubmitting, 
 const cleanedIngredients = ingredients
     .map((ingredient, index) => ({
       ingredient_name: ingredient.name.trim(),
-      quantity: ingredient.quantity.trim(),
+      quantity: ingredient.quantity.toString().trim(),
       unit: ingredient.measurement,
       sort_order: index + 1
     }))
@@ -117,13 +134,30 @@ const cleanedIngredients = ingredients
   setSubmitting(true);
 
   try {
-    let new_recipe_id = await createRecipe({
-      title: title.trim(),
-      is_private: privacy == "private",
-      image,
-      ingredients: cleanedIngredients,
-      steps: cleanedSteps,
-    });
+    let new_recipe_id = -1;
+    if (isEditing) {
+      new_recipe_id = await editRecipe(
+        {
+          title: title.trim(),
+          is_private: privacy == "private",
+          image,
+          ingredients: cleanedIngredients,
+          steps: cleanedSteps,
+        },
+        recipe_id
+      );
+    }
+    else {
+      new_recipe_id = await createRecipe({
+        title: title.trim(),
+        is_private: privacy == "private",
+        image,
+        ingredients: cleanedIngredients,
+        steps: cleanedSteps,
+      }
+    );
+
+    }
 
     setSuccess('Your recipe has been created.');
 
@@ -137,4 +171,9 @@ const cleanedIngredients = ingredients
   } finally {
     setSubmitting(false);
   }
+}
+
+export async function getMeasurementOptions() {
+  const data = await callApi(`/api/measurement-options`);
+  return data;
 }
