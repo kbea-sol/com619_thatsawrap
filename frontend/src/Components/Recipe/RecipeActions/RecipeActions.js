@@ -1,15 +1,20 @@
 import './RecipeActions.css'
 import { favouriteRecipe, likeRecipe, unfavouriteRecipe, unlikeRecipe, deleteRecipe } from './RecipeActionsService'
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 function RecipeActions({ recipe_response, handleRecipeAction }) {
-  const navigate = useNavigate();
+    const navigate = useNavigate();
+    const location = useLocation();
 
     return (
         <div className="RecipeActions">
             {recipe_response.is_owned_by_current_user && (
                 <>
-                    <button>Edit</button>
+                    <button onClick={() => {
+                            navigate(`${location.pathname}/edit`)
+                        }}>
+                        Edit
+                    </button>
                     <button onClick={() => {
                             handleRecipeAction(deleteRecipe)
                             navigate("/")

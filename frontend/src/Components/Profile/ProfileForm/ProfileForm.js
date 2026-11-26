@@ -85,7 +85,7 @@ function ProfileForm({
 
             <form className="profile-form" onSubmit={handleSubmit}>
 
-                <div>
+                <div className="profile-form-fields">
                     <div>
                         <input className="entry-field" type="text" name="username" defaultValue={user.username} placeholder="username"/>
                     </div>
