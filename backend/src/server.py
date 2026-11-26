@@ -21,6 +21,7 @@ from src.models.ingredient import Ingredient
 from src.models.step import Step
 from src.dao.like_dao import LikeDao
 from src.dao.favourite_dao import FavouriteDao
+from src.dao.measurement_unit_dao import MeasurementUnitDao
 from src.models.user import User
 from src.models.recipe import Recipe
 from src.models.user import User, UserProfile, UserProfileUpdate, UserPreferences, UserPreferencesUpdate, PasswordUpdate
@@ -214,6 +215,7 @@ async def create_recipe(
     
     ingredients_data = json.loads(ingredients_in)
     steps_data = json.loads(steps_in)
+    
     image_data = await image_in.read() if image_in else None
 
     recipe = RecipeRequest(
@@ -296,11 +298,53 @@ def get_user_favourite_recipe(
         }
     )
 
-@app.put("/api/recipes/{recipe_id}")
-def update_recipe(recipe_id: int): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # implementation yet to be done
-    pass
+@app.put("/api/recipes/{recipe_id}/edit")
+async def update_recipe(
+    recipe_id: int,
+    recipe_dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)],
+    user: Annotated[User, Depends(session_auth.get_current_user)],
+    title_in: Annotated[str, Form(...)],
+    is_private_in: Annotated[bool, Form(...)],
+    ingredients_in: Annotated[str, Form(...)],
+    steps_in: Annotated[str, Form(...)],
+    image_in: Annotated[UploadFile|None, File()] = None
+    ):
+
+    account_id = user.account_id
+
+    # Get the current recipe
+    current_recipe = recipe_dao.get_recipe_by_id(recipe_id)
+
+    # Check the privacy settings
+    if account_id != current_recipe.created_by_account:
+        raise http_exceptions.FORBIDDEN_EXCEPTION
+
+    # Read the data for each json input
+    ingredients_data = json.loads(ingredients_in)
+    steps_data = json.loads(steps_in)
+
+    if image_in is not None:
+        image_data = await image_in.read() if image_in else None
+    else:
+        image_data = current_recipe.image_blob
+
+    # Create the RecipeRequest
+    recipe = RecipeRequest(
+        title=title_in,
+        image_blob=image_data,
+        is_private=is_private_in,
+        ingredients=[IngredientRequest(**ingredient) for ingredient in ingredients_data],
+        steps=[Step(**step) for step in steps_data],
+    )
+
+    # Update the recipe
+    try:
+        updated_recipe_id = recipe_dao.edit_recipe(recipe, recipe_id)
+    except Exception as e:
+        print(f"Exception: {e}")
+        raise http_exceptions.INVALID_RECIPE_DETAILS
+
+    return updated_recipe_id
 
 
 @app.delete("/api/recipes/{recipe_id}")
@@ -433,6 +477,23 @@ def delete_comment(
     result = comment_dao.delete_comment(comment_id)
     return CommonResponse(success=result, message="")
 
+@app.get("/api/measurement-options")
+def get_measurement_options(
+    user: Annotated[User|None, Depends(session_auth.get_current_user_or_guest)],
+    meas_unit_dao: Annotated[MeasurementUnitDao, Depends(daos.get_measurement_unit_dao)]
+):
+    print(user)
+    # Get the correct units (metric or imperial)
+    units = "metric"
+    if user is not None:
+        units = user.units
+
+    # Get the measurements for that unit type
+    measurement_options = meas_unit_dao.get_measurement_options(units)
+
+    # Return the result
+    return measurement_options
+    
 
 def main(argv=sys.argv[1:]): # pragma: no cover 
     # TODO Exclusion to be remove once implementation is done
