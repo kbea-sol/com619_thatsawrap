@@ -1,3 +1,6 @@
+-- DROP VIEWS --
+DROP VIEW IF EXISTS recipe_ingredients_view;
+
 --  DROP TABLES --
 --2FK
 DROP TABLE IF EXISTS recipe_ingredient;
@@ -12,5 +15,5 @@ DROP TABLE IF EXISTS ingredient;
 DROP TABLE IF EXISTS account;
 DROP TABLE IF EXISTS measurement_unit;
 
--- DROP TYPES
+-- DROP TYPES --
 DROP TYPE IF EXISTS UNITS_TYPE;

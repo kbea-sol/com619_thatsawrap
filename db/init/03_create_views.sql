@@ -7,7 +7,7 @@ SELECT
     mu.metric_unit,
     mu.imperial_unit,
     ri.metric_quantity,
-    ROUND(ri.metric_quantity * mu.metric_to_imperial)::integer
+    GREATEST(1, ROUND(ri.metric_quantity * mu.metric_to_imperial))::integer
         AS imperial_quantity
 FROM recipe_ingredient AS ri
 INNER JOIN ingredient AS i

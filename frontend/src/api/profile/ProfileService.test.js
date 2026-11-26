@@ -129,3 +129,126 @@ test('password update propagates API errors', async () => {
         })
     ).rejects.toThrow('Incorrect current password');
 });
+
+// GET AVATAR
+
+test('successfully retrieves user avatar', async () => {
+    const userId = 1;
+    const expected = new Blob(['avatar image'], { type: 'image/png' });
+
+    setStubHandler(async (path, options) => {
+        if (path === `/api/users/${userId}/avatar`) {
+            expect(options.responseType).toBe('blob');
+
+            return expected;
+        }
+
+        throw new Error(`Unexpected path: ${path}`);
+    });
+
+    await expect(ProfileService.getAvatar(userId)).resolves.toEqual(expected);
+});
+
+test('retrieves avatar using the correct user ID', async () => {
+    const userId = 42;
+    const expected = new Blob(['avatar'], { type: 'image/png' });
+
+    setStubHandler(async (path) => {
+        expect(path).toBe(`/api/users/${userId}/avatar`);
+
+        return expected;
+    });
+
+    await expect(ProfileService.getAvatar(userId)).resolves.toEqual(expected);
+});
+
+test('avatar retrieval propagates API errors', async () => {
+    setStubHandler(async (path) => {
+        if (path === '/api/users/1/avatar') {
+            throw new Error('Avatar retrieval failed');
+        }
+
+        throw new Error(`Unexpected path: ${path}`);
+    });
+
+    await expect(
+        ProfileService.getAvatar(1)
+    ).rejects.toThrow('Avatar retrieval failed');
+});
+
+// UPDATE AVATAR
+
+test('successfully uploads user avatar', async () => {
+    const image = new File(
+        ['avatar image'],
+        'avatar.png',
+        { type: 'image/png' }
+    );
+
+    const expected = {
+        detail: 'Avatar updated successfully',
+    };
+
+    setStubHandler(async (path, options) => {
+        if (path === '/api/users/me/avatar') {
+            expect(options.method).toBe('POST');
+            expect(options.body).toBeInstanceOf(FormData);
+
+            expect(options.body.get('pfp_blob')).toBe(image);
+
+            return expected;
+        }
+
+        throw new Error(`Unexpected path: ${path}`);
+    });
+
+    await expect(
+        ProfileService.updateAvatar(image)
+    ).resolves.toEqual(expected);
+});
+
+test('uploads avatar using the correct FormData field', async () => {
+    const image = new File(
+        ['new avatar'],
+        'profile.jpg',
+        { type: 'image/jpeg' }
+    );
+
+    setStubHandler(async (path, options) => {
+        if (path === '/api/users/me/avatar') {
+            const formData = options.body;
+
+            expect(formData).toBeInstanceOf(FormData);
+            expect(formData.has('pfp_blob')).toBe(true);
+            expect(formData.get('pfp_blob')).toBe(image);
+
+            return { success: true };
+        }
+
+        throw new Error(`Unexpected path: ${path}`);
+    });
+
+    await expect(
+        ProfileService.updateAvatar(image)
+    ).resolves.toEqual({ success: true });
+});
+
+test('avatar update propagates API errors', async () => {
+    const image = new File(
+        ['avatar'],
+        'avatar.png',
+        { type: 'image/png' }
+    );
+
+    setStubHandler(async (path) => {
+        if (path === '/api/users/me/avatar') {
+            throw new Error('Avatar upload failed');
+        }
+
+        throw new Error(`Unexpected path: ${path}`);
+    });
+
+    await expect(
+        ProfileService.updateAvatar(image)
+    ).rejects.toThrow('Avatar upload failed');
+});

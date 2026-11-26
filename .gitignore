@@ -9,3 +9,6 @@
 */.coverage
 */.coverage.*
 backend/htmlcov/
+
+# E2E
+e2e/node_modules

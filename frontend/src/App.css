@@ -7,21 +7,40 @@
   pointer-events: none;
 }
 
+h2 {
+  color: var(--md-tertiary);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .app-logo {
     animation: app-logo-spin infinite 20s linear;
   }
 }
 
-.app-main {
-  background-color: var(--md-surface-container-low);
-  min-height: 90vh;
+body {
+  margin: 0;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  flex-shrink: 0;
+}
+
+.app-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--md-surface-container-low);
+    font-size: calc(10px + 2vmin);
+    color: white;
 }
 
 .app-link {
