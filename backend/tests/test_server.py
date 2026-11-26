@@ -313,6 +313,123 @@ def test_register(user_dict):
     finally:
         server.app.dependency_overrides.clear()
 
+# AVATAR ENDPOINTS
+
+def test_upload_avatar(user_dict):
+    uid = user_dict["account_id"]
+    image = user_dict["pfp_blob"]
+
+    db = FakeDatabase()
+    db.mock_fetchone(tuple(user_dict.values()))
+    db.mock_rowcount(1)
+
+    dao = UserDao(db.get_connection())
+    controller = ProfileController(dao)
+
+    server.app.dependency_overrides[
+        session_auth.get_current_user
+    ] = lambda: User(**user_dict)
+
+    server.app.dependency_overrides[
+        controllers.get_profile_controller
+    ] = lambda: controller
+
+    try:
+        client = TestClient(server.app)
+
+        response = client.post(
+            "/api/users/me/avatar",
+            files={
+                "pfp_blob": ("avatar.jpg", image, "image/jpeg")
+            }
+        )
+
+        assert response.status_code == HTTPStatus.OK
+        assert response.json() == {
+            "detail": "Avatar updated successfully"
+        }
+
+    finally:
+        server.app.dependency_overrides.clear()
+
+def test_upload_avatar_invalid_image(user_dict):
+    server.app.dependency_overrides[
+        session_auth.get_current_user
+    ] = lambda: User(**user_dict)
+
+    mock_controller = MagicMock(spec=ProfileController)
+    mock_controller.update_avatar.side_effect = server.http_exceptions.INVALID_IMAGE_EXCEPTION
+
+    server.app.dependency_overrides[
+        controllers.get_profile_controller
+    ] = lambda: mock_controller
+
+    try:
+        client = TestClient(server.app)
+
+        response = client.post(
+            "/api/users/me/avatar",
+            files={
+                "pfp_blob": ("avatar.jpg", b"invalid-image", "image/jpeg")
+            }
+        )
+
+        assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
+
+        mock_controller.update_avatar.assert_called_once()
+
+    finally:
+        server.app.dependency_overrides.clear()
+
+def test_get_user_avatar(user_dict):
+    image = user_dict["pfp_blob"]
+    uid = user_dict["account_id"]
+
+    db = FakeDatabase()
+    db.mock_fetchone(tuple(user_dict.values()))
+
+    dao = UserDao(db.get_connection())
+    controller = ProfileController(dao)
+
+    server.app.dependency_overrides[
+        controllers.get_profile_controller
+    ] = lambda: controller
+
+    try:
+        client = TestClient(server.app)
+
+        response = client.get(f"/api/users/{uid}/avatar")
+
+        assert response.status_code == HTTPStatus.OK
+        assert response.content == image
+        assert response.headers["content-type"] == "image/jpeg"
+
+    finally:
+        server.app.dependency_overrides.clear()
+
+def test_get_user_avatar_not_found(user_dict):
+    uid = user_dict["account_id"]
+
+    db = FakeDatabase()
+    db.mock_fetchone(None)
+
+    dao = UserDao(db.get_connection())
+    controller = ProfileController(dao)
+
+    server.app.dependency_overrides[
+        controllers.get_profile_controller
+    ] = lambda: controller
+
+    try:
+        client = TestClient(server.app)
+
+        response = client.get(f"/api/users/{uid}/avatar")
+
+        assert response.status_code == HTTPStatus.NOT_FOUND
+
+    finally:
+        server.app.dependency_overrides.clear()
+
 @pytest.mark.parametrize("user_account_bool", [True, False])
 def test_get_recipe_successful(user_account_bool):
 

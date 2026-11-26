@@ -62,7 +62,7 @@ function PasswordForm({
 
             <form className="profile-form" onSubmit={handleSubmit}>
 
-                <div>
+                <div className="profile-form-fields">
                     <div>
                         <input className="entry-field" type="password" name="current-password" placeholder="Current Password"/>
                     </div>

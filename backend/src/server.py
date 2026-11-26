@@ -139,19 +139,37 @@ def update_password(
 
 
 @app.post("/api/users/me/avatar")
-def upload_avatar(): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # implementation yet to be done
-    pass
+async def upload_avatar(
+    current_user: Annotated[User, Depends(session_auth.get_current_user)],
+    controller: Annotated[ProfileController, Depends(controllers.get_profile_controller)],
+    pfp_blob: Annotated[UploadFile | None, File()] = None
+): 
+    blob = await pfp_blob.read()
+
+    controller.update_avatar(
+        user_id=current_user.account_id,
+        pfp_blob=blob
+    )
+
+    return {"detail" : "Avatar updated successfully"}
 
 
 @app.get("/api/users/{user_id}/avatar")
-def get_user_avatar(user_id: int): # pragma: no cover 
-    # TODO Exclusion to be remove once implementation is done
-    # separate endpoint for getting the photo, as having a large file in the payload could slow the response down
-    # implementation yet to be done
-    pass
+def get_user_avatar(
+    user_id : int,
+    controller: Annotated[ProfileController, Depends(controllers.get_profile_controller)]
+):
+    avatar = controller.get_profile_avatar(user_id=user_id)
 
+    #failed to find an avatar
+    if avatar is None:
+        raise http_exceptions.USER_PFP_NOT_FOUND_EXCEPTION
+
+    #always return as jpeg. convertImage on frontend converts to jpeg, and we validate in the controller on POST
+    return Response(
+        content=avatar,
+        media_type="image/jpeg"
+    )
 
 @app.get("/api/recipes")
 def list_recipes(dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)]):

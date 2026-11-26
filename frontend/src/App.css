@@ -19,13 +19,13 @@ h2 {
 
 body {
   margin: 0;
-  height: 100vh;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
 
 #root {
-  height: 100%;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
@@ -35,10 +35,12 @@ header {
 }
 
 .app-main {
-  background-color: var(--md-surface-container-low);
-  min-height: 90vh;
-  font-size: calc(10px + 2vmin);
-  color: white;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--md-surface-container-low);
+    font-size: calc(10px + 2vmin);
+    color: white;
 }
 
 .app-link {

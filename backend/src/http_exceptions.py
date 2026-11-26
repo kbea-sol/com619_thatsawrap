@@ -48,6 +48,16 @@ USER_UPDATE_FAILED_EXCEPTION = HTTPException(
     detail="Failed to update user"
 )
 
+USER_PFP_NOT_FOUND_EXCEPTION = HTTPException(
+    status_code=status.HTTP_404_NOT_FOUND,
+    detail="Could not retrieve user profile picture"
+)
+
+INVALID_IMAGE_EXCEPTION = HTTPException(
+    status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+    detail="Provided image could not be processed. May be larger than 5mb, or not of JPEG format."
+)
+
 # Recipes
 RECIPE_NOT_FOUND_EXCEPTION = HTTPException(
     status_code=status.HTTP_404_NOT_FOUND,
