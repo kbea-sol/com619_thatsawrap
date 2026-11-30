@@ -7,10 +7,26 @@ jobs:
   build-frontend:
     runs-on: ubuntu-latest
     steps:
-      - name: Retrieve Frontend
-        run: echo "test"
-        #checkout repo
-        #run docker build -f frontend/dockerfile.prod -t frontend:<TAG>
-        #push result to registry
-
-        #Note: May be best to run this as a script (sourced)
+      #grab the branch
+      - name: Checkout
+        uses: actions/checkout@v4
+      #build the docker file, this will be stored in docker image registry
+      - name: Build image
+        run: |
+          docker build \
+            -t thatsawrap/nginxfrontend:${{ github.sha }} \
+            -f frontend/Dockerfile.prod \
+            .
+      #save the image as gunzip (compressed)
+      - name: Save image
+        run: |
+          docker save thatsawrap/nginxfrontend:${{ github.sha }} \
+            | gzip > frontend-image.tar.gz
+      #and push as an artifact for the rest of the pipeline to use
+      #keep-alive for a day, shouldn't need more.
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-image
+          path: frontend-image.tar.gz
+          retention-days: 1

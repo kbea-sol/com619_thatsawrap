@@ -1,0 +1,51 @@
+# Run with: docker compose -f compose.prod.yaml up -d --build
+name: thatsawrap
+services:
+  nginx:
+    image: thatsawrap/nginxfrontend
+    build: 
+      context: .
+      dockerfile: frontend/Dockerfile.prod
+    ports:
+      - 8000:8080
+    depends_on:
+      - backend
+  backend:
+    image: thatsawrap/backend
+    build: 
+      context: ./backend
+      dockerfile: Dockerfile.prod
+    working_dir: /usr/src/app
+    expose:
+      - '3001'
+    command: 'python src/server.py'
+    environment:
+      - DEBUG=false
+      - PYTHONPATH=/usr/src/app
+    env_file:
+      - path: ./.env
+        required: true
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: thatsawrap
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # *.sql / *.sh files in here run once, the first time the database is created
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+      - ./db/images:/images:ro
+    ports:
+      # bound to localhost only, for tools like psql or pgAdmin
+      - '127.0.0.1:5432:5432'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d thatsawrap']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  pgdata:
