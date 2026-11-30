@@ -421,6 +421,48 @@ test('renders without optional callbacks', async () => {
     ).toBeInTheDocument();
 });
 
+test('handles image selection without optional callbacks', async () => {
+    render(<AvatarForm user={mockUser} />);
+
+    selectImage();
+
+    await waitFor(() => {
+        expect(convertImage).toHaveBeenCalled();
+    });
+});
+
+test('handles validation errors without an onError callback', () => {
+    render(<AvatarForm user={mockUser} />);
+
+    const file = new File(['document'], 'document.txt', {
+        type: 'text/plain',
+    });
+
+    selectImage(file);
+
+    expect(convertImage).not.toHaveBeenCalled();
+});
+
+test('handles submission without optional callbacks', async () => {
+    render(<AvatarForm user={mockUser} />);
+
+    selectImage();
+
+    await waitFor(() => {
+        expect(convertImage).toHaveBeenCalled();
+    });
+
+    fireEvent.click(
+        screen.getByRole('button', {
+            name: 'Save Picture',
+        })
+    );
+
+    await waitFor(() => {
+        expect(ProfileService.updateAvatar).toHaveBeenCalledOnce();
+    });
+});
+
 test('handles cancellation without an onCancel callback', () => {
     render(<AvatarForm user={mockUser} />);
 

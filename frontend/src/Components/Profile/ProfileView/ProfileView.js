@@ -4,6 +4,8 @@ import {useEffect, useState} from 'react'
 
 function ProfileView({
             user,
+            darkMode,
+            metricUnits,
             onUpdateProfile = () => {}, 
             onUpdatePassword = () => {},
             onUpdateAvatar = () => {}
@@ -93,11 +95,11 @@ function ProfileView({
                 </div>
                 {/**Unit */}
                 <div className="profile-unit">
-                    <p>Unit: {user.units}</p>
+                    <p>Unit: {metricUnits ? "Metric" : "Imperial"}</p>
                 </div>
                 {/**Theme */}
                 <div className="profile-theme">
-                    <p>Theme: {user.dark_mode ? 'Dark Mode' : 'Light Mode'}</p>
+                    <p>Theme: {darkMode ? 'Dark Mode' : 'Light Mode'}</p>
                 </div>
                 <div className="profile-actions">
                     {/**Update Profile Information Button */}

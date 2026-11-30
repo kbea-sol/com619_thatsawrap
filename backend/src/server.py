@@ -24,7 +24,7 @@ from src.dao.favourite_dao import FavouriteDao
 from src.dao.measurement_unit_dao import MeasurementUnitDao
 from src.models.user import User
 from src.models.recipe import Recipe
-from src.models.user import UserProfile, User, UserProfileUpdate, PasswordUpdate
+from src.models.user import User, UserProfile, UserProfileUpdate, UserPreferences, UserPreferencesUpdate, PasswordUpdate
 from src.models.login import LoginResponse
 from src.controller.login_controller import LoginController
 from src.controller.profile_controller import ProfileController
@@ -110,7 +110,7 @@ def get_me(
     return controller.get_profile(user.account_id)
 
 
-@app.patch("/api/users/me")
+@app.patch("/api/users/me", response_model=UserProfile)
 def update_me(
     update: UserProfileUpdate,
     current_user: Annotated[User, Depends(session_auth.get_current_user)],
@@ -118,7 +118,26 @@ def update_me(
 ):
     return controller.update_profile(
         user_id=current_user.account_id,
-        username=update.username,
+        username=update.username
+    )
+
+@app.get("/api/users/preferences", response_model=UserPreferences)
+def get_preferences(
+    current_user: Annotated[User, Depends(session_auth.get_current_user)],
+    controller: Annotated[ProfileController, Depends(controllers.get_profile_controller)]
+):
+    return controller.get_preferences(
+        user_id=current_user.account_id
+    )
+
+@app.patch("/api/users/preferences", response_model=UserPreferences)
+def update_preferences(
+    update: UserPreferencesUpdate,
+    current_user: Annotated[User, Depends(session_auth.get_current_user)],
+    controller: Annotated[ProfileController, Depends(controllers.get_profile_controller)]
+):
+    return controller.update_preferences(
+        user_id=current_user.account_id,
         dark_mode=update.dark_mode,
         units=update.units
     )

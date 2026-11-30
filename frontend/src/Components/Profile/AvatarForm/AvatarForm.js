@@ -4,7 +4,13 @@ import { convertImage } from '../../../utils/convertImage';
 import ProfileService from '../../../api/profile/ProfileService';
 import './AvatarForm.css'
 
-function AvatarForm({ user, onSuccess, onCancel, onError, onAttempt }) {
+function AvatarForm({ 
+    user, 
+    onSuccess = () => {},
+    onCancel = () => {},
+    onAttempt = () => {},
+    onError = () => {}
+}) {
     const [image, setImage] = useState(null);
     const [preview, setPreview] = useState(null);
     const [loading, setLoading] = useState(false);
