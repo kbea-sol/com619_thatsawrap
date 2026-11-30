@@ -16,8 +16,6 @@ services:
       context: ./backend
       dockerfile: Dockerfile.prod
     working_dir: /usr/src/app
-    volumes:
-      - ./backend/:/usr/src/app
     expose:
       - '3001'
     command: 'python src/server.py'
