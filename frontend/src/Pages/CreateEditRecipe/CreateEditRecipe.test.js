@@ -37,6 +37,9 @@ vi.mock('../../api/auth/AuthContext', () => ({
     user: { units: 'metric' }
   }))
 }));
+vi.mock('../../utils/convertImage', () => ({
+  convertImage: vi.fn().mockImplementation(async (file) => file),
+}));
 
 function renderCreateEditRecipe(path = '/') {
   return render(
@@ -323,7 +326,7 @@ it('updates an ingredient quantity', () => {
   );
 });
 
-it('allows the user to change an uploaded image', () => {
+it('allows the user to change an uploaded image', async () => {
   const mockUrl = 'blob:mock-image-url';
 
   globalThis.URL.createObjectURL = vi.fn(() => mockUrl);
@@ -342,9 +345,12 @@ it('allows the user to change an uploaded image', () => {
     target: { files: [image] }
   });
 
-  fireEvent.click(
-    screen.getByRole('button', { name: 'Change image' })
-  );
+  // Wait for image conversion and preview rendering
+  const changeButton = await screen.findByRole('button', {
+    name: 'Change image'
+  });
+
+  fireEvent.click(changeButton);
 
   expect(clickSpy).toHaveBeenCalled();
 });

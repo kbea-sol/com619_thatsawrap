@@ -5,14 +5,21 @@ import { deleteComment, editComment } from './CommentService';
 function Comment({ id, user, commenter, text, handleRecipeAction }) {
     const [showEditPopup, setShowEditPopup] = useState(false);
     const [editedText, setEditedText] = useState(text);
+    const [loading, setLoading] = useState(false);
 
     async function handleSave() {
-        if (!editedText.trim()) return;
+        if (!editedText.trim() || loading) return;
 
-        const success = await handleRecipeAction(editComment, id, editedText);
+        setLoading(true);
 
-        if (success) {
-            setShowEditPopup(false);
+        try {
+            const success = await handleRecipeAction(editComment, id, editedText);
+
+            if (success) {
+                setShowEditPopup(false);
+            }
+        } finally {
+            setLoading(false);
         }
     }
 
