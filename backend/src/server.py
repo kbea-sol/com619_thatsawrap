@@ -5,7 +5,10 @@ import base64
 
 import uvicorn
 import json
-from fastapi import FastAPI, Depends, Response, Form, File, UploadFile
+import logging
+from fastapi import FastAPI, Depends, Response, Form, File, UploadFile, Request
+from fastapi.responses import JSONResponse
+from fastapi.exceptions import ResponseValidationError
 from fastapi.security import OAuth2PasswordRequestForm
 from fastapi.encoders import jsonable_encoder
 from typing import Annotated
@@ -33,7 +36,7 @@ import src.controller.controllers as controllers
 import src.auth.session_auth as session_auth
 import src.http_exceptions as http_exceptions
 
-
+logger = logging.getLogger(__name__)
 
 DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
 
@@ -212,20 +215,21 @@ async def create_recipe(
     steps_in: Annotated[str, Form(...)],
     image_in: Annotated[UploadFile | None, File()] = None
 ):
-    
-    ingredients_data = json.loads(ingredients_in)
-    steps_data = json.loads(steps_in)
-    
-    image_data = await image_in.read() if image_in else None
+    try:
+        ingredients_data = json.loads(ingredients_in)
+        steps_data = json.loads(steps_in)
+        
+        image_data = await image_in.read() if image_in else None
 
-    recipe = RecipeRequest(
-        title=title_in,
-        image_blob=image_data,
-        is_private=is_private_in,
-        ingredients=[IngredientRequest(**ingredient) for ingredient in ingredients_data],
-        steps=[Step(**step) for step in steps_data],
-    )
-
+        recipe = RecipeRequest(
+            title=title_in,
+            image_blob=image_data,
+            is_private=is_private_in,
+            ingredients=[IngredientRequest(**ingredient) for ingredient in ingredients_data],
+            steps=[Step(**step) for step in steps_data],
+        )
+    except Exception as e:
+        raise http_exceptions.INVALID_RECIPE_DETAILS
     try:
         created_recipe_id = recipe_dao.create_recipe(recipe, user.account_id)
     except Exception as e:
@@ -493,6 +497,44 @@ def get_measurement_options(
 
     # Return the result
     return measurement_options
+
+@app.exception_handler(ResponseValidationError)
+async def response_validation_exception_handler(
+    request: Request,
+    exc: ResponseValidationError
+):
+    logger.error(
+        "Response validation failed for %s %s: %s",
+        request.method,
+        request.url.path,
+        exc.errors()
+    )
+
+    return JSONResponse(
+        status_code=500,
+        content={
+            "detail": "An unexpected error occurred."
+        }
+    )
+
+
+@app.exception_handler(Exception)
+async def general_exception_handler(
+    request: Request,
+    exc: Exception
+):
+    logger.exception(
+        "Unhandled exception on %s %s",
+        request.method,
+        request.url.path
+    )
+
+    return JSONResponse(
+        status_code=500,
+        content={
+            "detail": "An unexpected error occurred."
+        }
+    )
     
 
 def main(argv=sys.argv[1:]): # pragma: no cover 
