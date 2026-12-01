@@ -15,9 +15,12 @@ function DisplayRecipe() {
   const { user } = useAuthContext();
   const { metricUnits } = usePreferencesContext();
   const [error, setError] = useState(null);
+  const [errorAction, setErrorAction] = useState(null);
 
   useEffect(() => {
     setError(null)
+    setErrorAction(null);
+    setRecipe_response(null);
 
     getRecipe(recipe_id)
       .then((data) => setRecipe_response(data))
@@ -38,6 +41,7 @@ function DisplayRecipe() {
     
     try {
       setError(null)
+      setErrorAction(null)
       
       await actionFunction(id, ...args);
 
@@ -47,9 +51,12 @@ function DisplayRecipe() {
       return true;
 
     } catch (error) {
-        console.error("Failed to update recipe:", error);
-        setError(error.message);
-        return false;
+      console.error("Failed to update recipe:", error);
+
+      setError(error.message || "An unexpected error occurred.");
+      setErrorAction(actionFunction.name);
+
+      return false;
     }
   }
 
@@ -62,18 +69,25 @@ function DisplayRecipe() {
 
   return (
     <main className="RecipePage">
-    {error && (
-      <p className="auth-error" role="alert">
-        {error}
-      </p>
-    )}
+      {error && (
+          <p className="auth-error" role="alert">
+              {errorAction === 'editComment' && 'Unable to edit comment: '}
+              {errorAction === 'deleteComment' && 'Unable to delete comment: '}
+              {errorAction === 'addComment' && 'Unable to post comment: '}
+              {error}
+          </p>
+      )}
       <section className="RecipeContent">
         <RecipeImage imageBlob={recipe_response.recipe.image_blob} title={recipe_response.recipe.title} />
         <RecipeDetails recipe_response={recipe_response} handleRecipeAction={handleRecipeAction} unit_type={metricUnits ? "metric" : "imperial"} />
       </section>
 
       <section className="CommentsSection">
-        <CommentsSection user={user} comments={recipe_response.recipe.comments} handleRecipeAction={handleRecipeAction} />
+        <CommentsSection 
+          user={user} 
+          comments={recipe_response.recipe.comments} 
+          handleRecipeAction={handleRecipeAction} 
+        />
       </section>
     </main>
   );

@@ -15,10 +15,10 @@ export async function interactWithComment(comment_id, method_str, requestBody=nu
     });
 
     if (!response.success) {
-        throw new Error("Failed to like recipe: ", response);
+        throw new Error(response.message || "Failed to process comment");
     }
 
-    return await response;
+    return response;
 }
 
 export async function deleteComment(comment_id) {

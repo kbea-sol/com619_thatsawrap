@@ -357,6 +357,7 @@ def delete_recipe(
     recipe_dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)]
 ) -> CommonResponse: 
     result = recipe_dao.delete_recipe_by_id(recipe_id)
+
     return CommonResponse(success=result, message="")
 
 
@@ -454,6 +455,10 @@ def add_comment(
         comment.comment_text
     )
 
+
+    if not result:
+        raise http_exceptions.COMMENT_ADD_EXCEPTION
+
     return CommonResponse(
         success=result,
         message=""
@@ -468,6 +473,10 @@ def edit_comment(
 ) -> CommonResponse:
     
     result = comment_dao.edit_comment(comment_id, comment.comment_text)
+
+    if not result:
+        raise http_exceptions.COMMENT_UPDATE_EXCEPTION
+
     return CommonResponse(success=result, message="")
     
 

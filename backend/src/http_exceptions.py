@@ -68,3 +68,15 @@ INVALID_RECIPE_DETAILS = HTTPException(
     status_code=status.HTTP_404_NOT_FOUND,
     detail="Invalid Recipe Details"
 )
+
+# Comments
+
+COMMENT_ADD_EXCEPTION = HTTPException(
+    status_code=status.HTTP_404_NOT_FOUND,
+    detail="Unable to post comment"
+)
+
+COMMENT_UPDATE_EXCEPTION = HTTPException(
+    status_code=status.HTTP_404_NOT_FOUND,
+    detail="Unable to edit comment"
+)
