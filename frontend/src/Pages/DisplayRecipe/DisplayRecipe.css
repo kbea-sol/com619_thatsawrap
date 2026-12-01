@@ -29,9 +29,7 @@
   grid-template-columns: minmax(0, 450px) 1fr;
   gap: 24px;
   min-height: 500px;
-
-  justify-items: center;
-  align-items: center;
+  place-items: center center;
 }
 
 .CommentsSection {

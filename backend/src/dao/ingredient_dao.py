@@ -34,3 +34,20 @@ class IngredientDao:
         # Defensive programming, rows should never be None
         else: # pragma: no cover
             return []  # Return an empty list if there are no ingredients
+
+    def get_or_create_ingredient(self, ingredient_name: int, measurement_id: int) -> int:
+        # Find an existing ingredient by name or create it.
+        # Returns the ingredient ID.
+
+        row = self._conn.execute(
+            """
+            INSERT INTO ingredient (ingredient_name, measurement_id)
+            VALUES (%s, %s)
+            ON CONFLICT ON CONSTRAINT unique_ingredient_measurement
+            DO UPDATE SET ingredient_name = EXCLUDED.ingredient_name
+            RETURNING ingredient_id
+            """,
+            (ingredient_name.strip().capitalize(), measurement_id)
+        ).fetchone()
+
+        return row[0] # returns ingredient ID
