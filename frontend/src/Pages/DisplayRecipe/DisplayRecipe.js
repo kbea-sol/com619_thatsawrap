@@ -14,11 +14,17 @@ function DisplayRecipe() {
   const navigate = useNavigate();
   const { user } = useAuthContext();
   const { metricUnits } = usePreferencesContext();
+  const [error, setError] = useState(null);
 
   useEffect(() => {
+    setError(null)
+
     getRecipe(recipe_id)
       .then((data) => setRecipe_response(data))
-      .catch((error) => console.error(error));
+      .catch((error) => {
+      console.error(error);
+      setError(error.message);
+    });
   }, [recipe_id]);
 
   async function handleRecipeAction(actionFunction, id=recipe_response.recipe.recipe_id, ...args) {
@@ -31,6 +37,7 @@ function DisplayRecipe() {
     }
     
     try {
+      setError(null)
       
       await actionFunction(id, ...args);
 
@@ -41,16 +48,25 @@ function DisplayRecipe() {
 
     } catch (error) {
         console.error("Failed to update recipe:", error);
+        setError(error.message);
         return false;
     }
   }
 
   if (recipe_response == null) {
+    if (error) {
+        return <p className="auth-error">{error}</p>;
+      }
     return <p>Loading recipe...</p>;
   }
 
   return (
     <main className="RecipePage">
+    {error && (
+      <p className="auth-error" role="alert">
+        {error}
+      </p>
+    )}
       <section className="RecipeContent">
         <RecipeImage imageBlob={recipe_response.recipe.image_blob} title={recipe_response.recipe.title} />
         <RecipeDetails recipe_response={recipe_response} handleRecipeAction={handleRecipeAction} unit_type={metricUnits ? "metric" : "imperial"} />
