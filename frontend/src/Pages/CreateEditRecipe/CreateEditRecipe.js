@@ -170,6 +170,7 @@ function CreateEditRecipe() {
               id="recipe-privacy"
               value={privacy}
               onChange={(event) => setPrivacy(event.target.value)}
+              aria-label="Privacy"
             >
               <option value="private">Private</option>
               <option value="public">Public</option>
