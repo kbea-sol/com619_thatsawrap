@@ -51,7 +51,7 @@ CREATE TABLE recipe_ingredient (
     ingredient_id INTEGER NOT NULL
     REFERENCES ingredient (ingredient_id),
     --Round metric quantity to 2dp
-    metric_quantity NUMERIC(12,2) NOT NULL CHECK (metric_quantity > 0),
+    metric_quantity NUMERIC(12, 2) NOT NULL CHECK (metric_quantity > 0),
     sort_order INTEGER NOT NULL CHECK (sort_order > 0),
     PRIMARY KEY (recipe_id, ingredient_id),
 
