@@ -4,7 +4,6 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { addIngredient, addStep,  getMeasurementOptions, handleSubmit, removeIngredient, removeStep, updateIngredient, updateStep } from './CreateEditRecipeService';
 import {getRecipe} from '../DisplayRecipe/DisplayRecipeService'
 import { useAuthContext } from '../../api/auth/AuthContext';
-import { convertImage } from '../../utils/convertImage';
 
 function CreateEditRecipe() {
   const navigate = useNavigate();
@@ -20,42 +19,12 @@ function CreateEditRecipe() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [imagePreview, setImagePreview] = useState('');
-  const [convertingImage, setConvertingImage] = useState(false);
 
   const [measurement_options, setMeasurement_options] = useState([]);
 
   // For Editing
   const { recipe_id } = useParams();
   const isEditing = Boolean(recipe_id);
-
-  async function handleImageChange(event) {
-    setError('');
-    setSuccess('');
-
-    const file = event.target.files?.[0];
-
-    if (!file) return;
-
-    if (!file.type.startsWith('image/')) {
-      setError('Please select an image file.');
-      event.target.value = '';
-      return;
-    }
-
-    setConvertingImage(true);
-
-    try {
-      const resizedImg = await convertImage(file, 800, 0.8);
-      setImage(resizedImg);
-    } catch (error) {
-      console.error('Image conversion failed:', error);
-      setError(error.message || 'Unable to process image.');
-      event.target.value = '';
-    } finally {
-      setConvertingImage(false);
-    }
-  }
-
 
   useEffect(() => {
     if (!isEditing || !user) return;
@@ -164,7 +133,9 @@ function CreateEditRecipe() {
             type="file"
             accept="image/*"
             aria-label="Upload recipe image"
-            onChange={handleImageChange}
+            onChange={(event) =>
+              setImage(event.target.files?.[0] || null)
+            }
           />
         </section>
 
@@ -358,7 +329,7 @@ function CreateEditRecipe() {
           <button
             className="CreateRecipeSubmitButton"
             type="submit"
-            disabled={submitting || convertingImage}
+            disabled={submitting}
           >
             {submitButtonText}
           </button>
@@ -368,4 +339,5 @@ function CreateEditRecipe() {
     </main>
   );
 }
+
 export default CreateEditRecipe;
