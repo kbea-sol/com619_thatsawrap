@@ -72,11 +72,21 @@ INVALID_RECIPE_DETAILS = HTTPException(
 # Comments
 
 COMMENT_ADD_EXCEPTION = HTTPException(
-    status_code=status.HTTP_404_NOT_FOUND,
+    status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
     detail="Unable to post comment"
 )
 
 COMMENT_UPDATE_EXCEPTION = HTTPException(
-    status_code=status.HTTP_404_NOT_FOUND,
+    status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
     detail="Unable to edit comment"
+)
+
+COMMENT_UPDATE_EXCEPTION = HTTPException(
+    status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+    detail="Unable to delete comment"
+)
+
+COMMENT_NOT_FOUND_EXCEPTION = HTTPException(
+    status_code=status.HTTP_404_NOT_FOUND,
+    detail="Could not retrieve comment"
 )

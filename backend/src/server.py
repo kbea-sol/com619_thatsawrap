@@ -354,8 +354,20 @@ async def update_recipe(
 @app.delete("/api/recipes/{recipe_id}")
 def delete_recipe(
     recipe_id: int,
-    recipe_dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)]
+    recipe_dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)],
+    user: Annotated[User, Depends(session_auth.get_current_user)]
 ) -> CommonResponse: 
+    #Extract user id
+    account_id = user.account_id
+
+    # Grab the recipe
+    current_recipe = recipe_dao.get_recipe_by_id(recipe_id)
+
+    # Check the privacy settings
+    if account_id != current_recipe.created_by_account:
+        raise http_exceptions.FORBIDDEN_EXCEPTION
+
+    # and delete
     result = recipe_dao.delete_recipe_by_id(recipe_id)
 
     return CommonResponse(success=result, message="")
@@ -467,11 +479,26 @@ def add_comment(
 
 @app.put("/api/comments/{comment_id}")
 def edit_comment(
+    user: Annotated[User, Depends(session_auth.get_current_user)],
     comment_id: int,
     comment: CommentRequest,
-    comment_dao: Annotated[CommentDao, Depends(daos.get_comment_dao)]#
+    comment_dao: Annotated[CommentDao, Depends(daos.get_comment_dao)]
 ) -> CommonResponse:
-    
+
+    #Extract user id
+    user_id = user.account_id
+
+    #retrieve comment details
+    comm = comment_dao.get_comment(comment_id)
+
+    if comm is None:
+        raise http_exceptions.COMMENT_NOT_FOUND_EXCEPTION
+
+    # Check for matching account
+    if user_id != comm.account_id:
+        raise http_exceptions.FORBIDDEN_EXCEPTION
+
+    #and edit
     result = comment_dao.edit_comment(comment_id, comment.comment_text)
 
     if not result:
@@ -483,11 +510,29 @@ def edit_comment(
 
 @app.delete("/api/comments/{comment_id}")
 def delete_comment(
+        user: Annotated[User, Depends(session_auth.get_current_user)],
         comment_id: int,
         comment_dao: Annotated[CommentDao, Depends(daos.get_comment_dao)]
     ) -> CommonResponse: 
-    
+
+    #Extract user id
+    user_id = user.account_id
+
+    comment = comment_dao.get_comment(comment_id)
+
+    if comment is None:
+        raise http_exceptions.COMMENT_NOT_FOUND_EXCEPTION
+
+    # Check the privacy settings
+    if user_id != comment.account_id:
+        raise http_exceptions.FORBIDDEN_EXCEPTION
+
+    #and delete
     result = comment_dao.delete_comment(comment_id)
+
+    if not result:
+        raise http_exceptions.COMMENT_DELETE_EXCEPTION
+
     return CommonResponse(success=result, message="")
 
 @app.get("/api/measurement-options")
