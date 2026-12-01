@@ -1,32 +1,46 @@
 import RecipeCard from "../../Components/RecipeCard/RecipeCard"
-import { getAllRecipes, getCurrentUser, getUsersFavouriteRecipes, getUsersRecipes } from './HomePageService';
+import { getAllRecipes, getUsersFavouriteRecipes, getUsersRecipes } from './HomePageService';
+import { useAuthContext } from '../../api/auth/AuthContext';
 import './HomePage.css'
 import { useEffect, useState } from "react";
 
 function HomePage() {
 
+    const { user: currentUser } = useAuthContext();
     const [allRecipes, setAllRecipes] = useState([]);
-    const [currentUser, setCurrentUser] = useState([]);
     const [userRecipes, setUserRecipes] = useState([]);
     const [userFavouriteRecipes, setUserFavouriteRecipes] = useState([]);
 
     useEffect(() => {
+        let isCurrent = true;
+
+        if (!currentUser) {
+            setUserRecipes([]);
+            setUserFavouriteRecipes([]);
+        }
+
         async function loadPageData() {
             const recipes = await getAllRecipes();
+            if (!isCurrent) return;
             setAllRecipes(recipes)
 
-            const user = await getCurrentUser();
-            setCurrentUser(user)
-            
+            if (!currentUser) return;
+
             const currentUserRecipes = await getUsersRecipes();
+            if (!isCurrent) return;
             setUserRecipes(currentUserRecipes)
 
             const favouriteRecipes = await getUsersFavouriteRecipes();
+            if (!isCurrent) return;
             setUserFavouriteRecipes(favouriteRecipes);
         }
 
         loadPageData()
-    }, []);
+
+        return () => {
+            isCurrent = false;
+        };
+    }, [currentUser]);
 
     return (
         <div className='page-container'>

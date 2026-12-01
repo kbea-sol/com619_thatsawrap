@@ -1,18 +1,21 @@
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import HomePage from './HomePage';
+import { useAuthContext } from '../../api/auth/AuthContext';
 
 // mock all api calls
 import {
     getAllRecipes,
-    getCurrentUser,
     getUsersRecipes,
     getUsersFavouriteRecipes
 } from './HomePageService'
 
+vi.mock('../../api/auth/AuthContext', () => ({
+    useAuthContext: vi.fn()
+}));
+
 vi.mock('./HomePageService', () => ({
     getAllRecipes: vi.fn(),
-    getCurrentUser: vi.fn(),
     getUsersRecipes: vi.fn(),
     getUsersFavouriteRecipes: vi.fn()
 }));
@@ -47,8 +50,7 @@ beforeEach(() => {
         }
     ,]);
 
-    // set other return values to mock guest user
-    getCurrentUser.mockResolvedValue(null);
+    useAuthContext.mockReturnValue({ user: null });
     getUsersRecipes.mockResolvedValue([]);
     getUsersFavouriteRecipes.mockResolvedValue([]);
 })
@@ -92,7 +94,7 @@ describe('HomePage', () => {
 
   it('displays user recipes when available', async () => {
 
-    getCurrentUser.mockResolvedValue(1);
+    useAuthContext.mockReturnValue({ user: { username: 'testuser' } });
     
     getUsersRecipes.mockResolvedValue([
         {
@@ -122,7 +124,7 @@ describe('HomePage', () => {
   });
 
   it('displays user favourite recipes when available', async () => {
-    getCurrentUser.mockResolvedValue(1);
+    useAuthContext.mockReturnValue({ user: { username: 'testuser' } });
 
     getUsersFavouriteRecipes.mockResolvedValue([
         {
@@ -148,6 +150,27 @@ describe('HomePage', () => {
     expect(await screen.findByText("Recipe 5")).toBeInTheDocument();
     expect(await screen.findByText("Recipe 6")).toBeInTheDocument();
 
+  });
+
+  it('hides user recipes when the user logs out', async () => {
+    useAuthContext.mockReturnValue({ user: { username: 'testuser' } });
+    getUsersRecipes.mockResolvedValue([
+      {
+        "recipe_id": 3,
+        "recipe_title": "Private recipe",
+        "recipe_image_blob": "SeCrEtEnCoDeDwRaP",
+        "username": "testuser",
+      }
+    ]);
+
+    const { rerender } = render(<HomePage />);
+    expect(await screen.findByText('Private recipe')).toBeInTheDocument();
+
+    useAuthContext.mockReturnValue({ user: null });
+    rerender(<HomePage />);
+
+    expect(screen.getByText('Log in to view your recipes and your favourites!')).toBeInTheDocument();
+    expect(screen.queryByText('Private recipe')).not.toBeInTheDocument();
   });
 
 });
