@@ -5,6 +5,7 @@ from types import SimpleNamespace
 import json
 import pytest
 from fastapi.testclient import TestClient
+from fastapi.exceptions import ResponseValidationError
 from src.dao import daos
 from src.controller.login_controller import LoginController
 from src.controller.profile_controller import ProfileController
@@ -906,6 +907,7 @@ def test_unfavourite_recipe(dao_result):
         server.app.dependency_overrides.pop(session_auth.get_current_user, None)
 
 
+
 @pytest.mark.parametrize("dao_result", [True, False])
 def test_add_comment(dao_result):
     try:
@@ -941,15 +943,19 @@ def test_add_comment(dao_result):
             comment_text
         )
 
-        assert response.status_code == 200
-        assert response.json() == {
-            "success": dao_result,
-            "message": ""
-        }
+        if dao_result:
+            assert response.status_code == 200
+            assert response.json() == {
+                "success": True,
+                "message": ""
+            }
+        else:
+            assert response.status_code == 404
 
     finally:
         server.app.dependency_overrides.pop(daos.get_comment_dao, None)
         server.app.dependency_overrides.pop(session_auth.get_current_user, None)
+
 
 @pytest.mark.parametrize(
     "recipe_id, delete_result",
@@ -984,6 +990,7 @@ def test_delete_recipe(recipe_id, delete_result):
     finally:  # clear the dependencies
         server.app.dependency_overrides.clear()
 
+
 @pytest.mark.parametrize(
     "comment_id, comment_text, edit_result",
     [
@@ -997,7 +1004,6 @@ def test_edit_comment(comment_id, comment_text, edit_result):
         mock_comment_dao = MagicMock()
         mock_comment_dao.edit_comment.return_value = edit_result
 
-        # Override the comment DAO dependency with our mock
         server.app.dependency_overrides[daos.get_comment_dao] = lambda: mock_comment_dao
 
         client = TestClient(server.app)
@@ -1006,22 +1012,23 @@ def test_edit_comment(comment_id, comment_text, edit_result):
             json={"comment_text": comment_text}
         )
 
-        # Check the API response
-        assert response.status_code == 200
-        assert response.json() == {
-            "success": edit_result,
-            "message": ""
-        }
-
-        # Check the DAO was called with the correct arguments
         mock_comment_dao.edit_comment.assert_called_once_with(
             comment_id,
             comment_text
         )
 
+        if edit_result:
+            assert response.status_code == 200
+            assert response.json() == {
+                "success": True,
+                "message": ""
+            }
+        else:
+            assert response.status_code == 404
+
     finally:
-        # Always clear dependency overrides, even if an assertion fails
-        server.app.dependency_overrides.clear()
+        server.app.dependency_overrides.pop(daos.get_comment_dao, None)
+
 
 @pytest.mark.parametrize(
     "comment_id, delete_result",
@@ -1570,3 +1577,48 @@ def test_get_measurement_options(user, units):
 
     finally:
         server.app.dependency_overrides.clear()
+
+def test_response_validation_exception_handler():
+    try:
+        @server.app.get("/test-response-validation")
+        def test_route():
+            raise ResponseValidationError(
+                errors=[],
+                body={}
+            )
+
+        client = TestClient(server.app, raise_server_exceptions=False)
+
+        response = client.get("/test-response-validation")
+
+        assert response.status_code == 500
+        assert response.json() == {
+            "detail": "An unexpected error occurred."
+        }
+
+    finally:
+        server.app.router.routes = [
+            route for route in server.app.router.routes
+            if getattr(route, "path", None) != "/test-response-validation"
+        ]
+
+def test_general_exception_handler():
+    try:
+        @server.app.get("/test-general-exception")
+        def test_route():
+            raise Exception("Unexpected error")
+
+        client = TestClient(server.app, raise_server_exceptions=False)
+
+        response = client.get("/test-general-exception")
+
+        assert response.status_code == 500
+        assert response.json() == {
+            "detail": "An unexpected error occurred."
+        }
+
+    finally:
+        server.app.router.routes = [
+            route for route in server.app.router.routes
+            if getattr(route, "path", None) != "/test-general-exception"
+        ]
