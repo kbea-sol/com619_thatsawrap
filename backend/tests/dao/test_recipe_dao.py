@@ -18,6 +18,8 @@ def test_get_recipe_by_id():
 
     # Define the expected recipe to be returned
     recipe_id = 13
+    #and account id
+    account_id = 2
 
     # How many likes the recipe has
     expected_nb_likes = (3,)
@@ -36,6 +38,7 @@ def test_get_recipe_by_id():
         {
             "comment_id": 2,
             "recipe_id": recipe_id,
+            "account_id": account_id,
             "account_username": "aidanwilliams67",
             "comment_text": "Wraparound Formatting",
             "created_at": datetime(2026, 10, 31, 13, 30, 0)
@@ -43,6 +46,7 @@ def test_get_recipe_by_id():
         {
             "comment_id": 63,
             "recipe_id": recipe_id,
+            "account_id": account_id,
             "account_username": "lanadelrey2",
             "comment_text": "Wraparound Coat",
             "created_at": datetime(2024, 10, 31, 13, 30, 0)

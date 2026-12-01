@@ -567,6 +567,7 @@ def test_get_recipe_successful(user_account_bool):
             comments=[Comment(
                 comment_id=2,
                 recipe_id=recipe_id,
+                account_id=account_id,
                 account_username="alisha",
                 comment_text="VeryMiniIndeed",
                 created_at=datetime.now()
@@ -708,6 +709,7 @@ def test_get_recipe_private(logged_in_user):
             is_private = True,
             comments=[Comment(
                 comment_id=2,
+                account_id=account_id,
                 recipe_id=recipe_id,
                 account_username="alisha",
                 comment_text="VeryMiniIndeed",
@@ -774,7 +776,14 @@ def test_like_recipe(dao_result):
         mock_dao = MagicMock()
         mock_dao.like_recipe.return_value = dao_result
 
+        mock_recipe_dao = MagicMock()
+        mock_recipe_dao.get_recipe_by_id.return_value = SimpleNamespace(
+            is_private=False,
+            created_by_account=account_id
+        )
+
         server.app.dependency_overrides[daos.get_like_dao] = lambda: mock_dao
+        server.app.dependency_overrides[daos.get_recipe_dao] = lambda: mock_recipe_dao
         server.app.dependency_overrides[session_auth.get_current_user] = lambda: user
 
         client = TestClient(server.app)
@@ -790,6 +799,7 @@ def test_like_recipe(dao_result):
 
     finally:
         server.app.dependency_overrides.pop(daos.get_like_dao, None)
+        server.app.dependency_overrides.pop(daos.get_recipe_dao, None)
         server.app.dependency_overrides.pop(session_auth.get_current_user, None)
 
 
@@ -812,7 +822,14 @@ def test_unlike_recipe(dao_result):
         mock_dao = MagicMock()
         mock_dao.unlike_recipe.return_value = dao_result
 
+        mock_recipe_dao = MagicMock()
+        mock_recipe_dao.get_recipe_by_id.return_value = SimpleNamespace(
+            is_private=False,
+            created_by_account=account_id
+        )
+
         server.app.dependency_overrides[daos.get_like_dao] = lambda: mock_dao
+        server.app.dependency_overrides[daos.get_recipe_dao] = lambda: mock_recipe_dao
         server.app.dependency_overrides[session_auth.get_current_user] = lambda: user
 
         client = TestClient(server.app)
@@ -828,6 +845,7 @@ def test_unlike_recipe(dao_result):
 
     finally:
         server.app.dependency_overrides.pop(daos.get_like_dao, None)
+        server.app.dependency_overrides.pop(daos.get_recipe_dao, None)
         server.app.dependency_overrides.pop(session_auth.get_current_user, None)
 
 
@@ -850,7 +868,14 @@ def test_favourite_recipe(dao_result):
         mock_dao = MagicMock()
         mock_dao.favourite_recipe.return_value = dao_result
 
+        mock_recipe_dao = MagicMock()
+        mock_recipe_dao.get_recipe_by_id.return_value = SimpleNamespace(
+            is_private=False,
+            created_by_account=account_id
+        )
+
         server.app.dependency_overrides[daos.get_favourite_dao] = lambda: mock_dao
+        server.app.dependency_overrides[daos.get_recipe_dao] = lambda: mock_recipe_dao
         server.app.dependency_overrides[session_auth.get_current_user] = lambda: user
 
         client = TestClient(server.app)
@@ -866,6 +891,7 @@ def test_favourite_recipe(dao_result):
 
     finally:
         server.app.dependency_overrides.pop(daos.get_favourite_dao, None)
+        server.app.dependency_overrides.pop(daos.get_recipe_dao, None)
         server.app.dependency_overrides.pop(session_auth.get_current_user, None)
 
 
@@ -888,7 +914,14 @@ def test_unfavourite_recipe(dao_result):
         mock_dao = MagicMock()
         mock_dao.unfavourite_recipe.return_value = dao_result
 
+        mock_recipe_dao = MagicMock()
+        mock_recipe_dao.get_recipe_by_id.return_value = SimpleNamespace(
+            is_private=False,
+            created_by_account=account_id
+        )
+
         server.app.dependency_overrides[daos.get_favourite_dao] = lambda: mock_dao
+        server.app.dependency_overrides[daos.get_recipe_dao] = lambda: mock_recipe_dao
         server.app.dependency_overrides[session_auth.get_current_user] = lambda: user
 
         client = TestClient(server.app)
@@ -904,6 +937,7 @@ def test_unfavourite_recipe(dao_result):
 
     finally:
         server.app.dependency_overrides.pop(daos.get_favourite_dao, None)
+        server.app.dependency_overrides.pop(daos.get_recipe_dao, None)
         server.app.dependency_overrides.pop(session_auth.get_current_user, None)
 
 
@@ -928,7 +962,14 @@ def test_add_comment(dao_result):
         mock_dao = MagicMock()
         mock_dao.add_comment.return_value = dao_result
 
+        mock_recipe_dao = MagicMock()
+        mock_recipe_dao.get_recipe_by_id.return_value = SimpleNamespace(
+            is_private=False,
+            created_by_account=account_id
+        )
+
         server.app.dependency_overrides[daos.get_comment_dao] = lambda: mock_dao
+        server.app.dependency_overrides[daos.get_recipe_dao] = lambda: mock_recipe_dao
         server.app.dependency_overrides[session_auth.get_current_user] = lambda: user
 
         client = TestClient(server.app)
@@ -950,10 +991,11 @@ def test_add_comment(dao_result):
                 "message": ""
             }
         else:
-            assert response.status_code == 404
+            assert response.status_code == 500
 
     finally:
         server.app.dependency_overrides.pop(daos.get_comment_dao, None)
+        server.app.dependency_overrides.pop(daos.get_recipe_dao, None)
         server.app.dependency_overrides.pop(session_auth.get_current_user, None)
 
 
@@ -969,11 +1011,20 @@ def test_delete_recipe(recipe_id, delete_result):
     try:
         client = TestClient(server.app)
 
-        # Create the magic mock (delete_recipe_by_id is tested elsewhere)
         mock_recipe_dao = MagicMock()
+
+        # Create the magic mock (delete_recipe_by_id is tested elsewhere)
+        mock_recipe = MagicMock()
+        mock_recipe.created_by_account = 1
+
+        mock_recipe_dao.get_recipe_by_id.return_value = mock_recipe
         mock_recipe_dao.delete_recipe_by_id.return_value = delete_result
 
+        mock_user = MagicMock()
+        mock_user.account_id = 1
+
         server.app.dependency_overrides[daos.get_recipe_dao] = lambda: mock_recipe_dao
+        server.app.dependency_overrides[session_auth.get_current_user] = lambda: mock_user
 
         # Call the method under test
         response = client.delete(f"/api/recipes/{recipe_id}")
@@ -985,9 +1036,38 @@ def test_delete_recipe(recipe_id, delete_result):
             "message": ""
         }
 
+        mock_recipe_dao.get_recipe_by_id.assert_called_once_with(recipe_id)
         mock_recipe_dao.delete_recipe_by_id.assert_called_once_with(recipe_id)
 
     finally:  # clear the dependencies
+        server.app.dependency_overrides.clear()
+
+def test_delete_recipe_invalid_account():
+    recipe_id = 1
+
+    mock_recipe_dao = MagicMock()
+    mock_recipe = MagicMock()
+    mock_recipe.created_by_account = 25
+
+    mock_recipe_dao.get_recipe_by_id.return_value = mock_recipe
+
+    mock_user = MagicMock()
+    mock_user.account_id = 10
+
+    server.app.dependency_overrides[daos.get_recipe_dao] = lambda: mock_recipe_dao
+    server.app.dependency_overrides[session_auth.get_current_user] = lambda: mock_user
+
+    client = TestClient(server.app)
+
+    try:
+        response = client.delete(f"/api/recipes/{recipe_id}")
+
+        assert response.status_code == 403
+
+        mock_recipe_dao.get_recipe_by_id.assert_called_once_with(recipe_id)
+        mock_recipe_dao.delete_recipe_by_id.assert_not_called()
+
+    finally:
         server.app.dependency_overrides.clear()
 
 
@@ -1002,9 +1082,32 @@ def test_delete_recipe(recipe_id, delete_result):
 def test_edit_comment(comment_id, comment_text, edit_result):
     try:
         mock_comment_dao = MagicMock()
+        mock_recipe_dao = MagicMock()
+
+        mock_comment = MagicMock()
+        mock_comment.account_id = 1
+        mock_comment.recipe_id = 10
+
+        mock_comment_dao.get_comment.return_value = mock_comment
         mock_comment_dao.edit_comment.return_value = edit_result
 
-        server.app.dependency_overrides[daos.get_comment_dao] = lambda: mock_comment_dao
+        mock_recipe = MagicMock()
+        mock_recipe.created_by_account = 1
+
+        mock_recipe_dao.get_recipe_by_id.return_value = mock_recipe
+
+        mock_user = MagicMock()
+        mock_user.account_id = 1
+
+        server.app.dependency_overrides[daos.get_comment_dao] = (
+                lambda: mock_comment_dao
+            )
+        server.app.dependency_overrides[daos.get_recipe_dao] = (
+            lambda: mock_recipe_dao
+        )
+        server.app.dependency_overrides[
+            session_auth.get_current_user
+        ] = lambda: mock_user
 
         client = TestClient(server.app)
         response = client.put(
@@ -1024,10 +1127,94 @@ def test_edit_comment(comment_id, comment_text, edit_result):
                 "message": ""
             }
         else:
-            assert response.status_code == 404
+            assert response.status_code == 500
+
+        if edit_result:
+            mock_comment_dao.edit_comment.assert_called_once_with(
+                comment_id, comment_text
+            )
 
     finally:
         server.app.dependency_overrides.pop(daos.get_comment_dao, None)
+        server.app.dependency_overrides.pop(daos.get_recipe_dao, None)
+        server.app.dependency_overrides.pop(session_auth.get_current_user, None)
+
+def test_edit_comment_not_found():
+    comment_id = 100
+
+    mock_recipe_dao = MagicMock()
+
+    mock_comment_dao = MagicMock()
+    mock_comment_dao.get_comment.return_value = None
+
+    mock_user = MagicMock()
+    mock_user.account_id = 1
+
+    mock_recipe = MagicMock()
+    mock_recipe.created_by_account = 1
+
+    mock_recipe_dao.get_recipe_by_id.return_value = mock_recipe
+
+    server.app.dependency_overrides[daos.get_comment_dao] = lambda: mock_comment_dao
+    server.app.dependency_overrides[session_auth.get_current_user] = lambda: mock_user
+    server.app.dependency_overrides[daos.get_recipe_dao] = (lambda: mock_recipe_dao)
+
+    client = TestClient(server.app)
+
+    try:
+        response = client.put(
+            f"/api/comments/{comment_id}",
+            json={"comment_text": "Updated comment"}
+        )
+
+        assert response.status_code == 404
+
+        mock_comment_dao.get_comment.assert_called_once_with(comment_id)
+        mock_comment_dao.edit_comment.assert_not_called()
+
+    finally:
+        server.app.dependency_overrides.clear()
+
+def test_edit_comment_invalid_account():
+    comment_id = 100
+
+    mock_recipe_dao = MagicMock()
+    mock_comment_dao = MagicMock()
+
+    mock_comment = MagicMock()
+    mock_comment.account_id = 25
+    mock_comment.recipe_id = 1
+
+    mock_comment_dao.get_comment.return_value = mock_comment
+
+    mock_user = MagicMock()
+    mock_user.account_id = 1
+
+    mock_recipe = MagicMock()
+    mock_recipe.created_by_account = 1
+
+    mock_recipe_dao.get_recipe_by_id.return_value = mock_recipe
+
+    server.app.dependency_overrides[daos.get_comment_dao] = lambda: mock_comment_dao
+    server.app.dependency_overrides[daos.get_recipe_dao] = lambda: mock_recipe_dao
+    server.app.dependency_overrides[session_auth.get_current_user] = lambda: mock_user
+
+    client = TestClient(server.app)
+
+    try:
+        response = client.put(
+            f"/api/comments/{comment_id}",
+            json={"comment_text": "Updated comment"}
+        )
+
+        assert response.status_code == 403
+
+        mock_comment_dao.get_comment.assert_called_once_with(comment_id)
+        mock_recipe_dao.get_recipe_by_id.assert_not_called()
+        mock_comment_dao.edit_comment.assert_not_called()
+
+    finally:
+        server.app.dependency_overrides.clear()
 
 
 @pytest.mark.parametrize(
@@ -1042,26 +1229,117 @@ def test_delete_comment(comment_id, delete_result):
     client = TestClient(server.app)
 
     mock_comment_dao = MagicMock()
+    mock_recipe_dao = MagicMock()
+
+    mock_comment = MagicMock()
+    mock_comment.account_id = 1
+    mock_comment.recipe_id = 10
+
+    mock_comment_dao.get_comment.return_value = mock_comment
     mock_comment_dao.delete_comment.return_value = delete_result
 
-    # Override the comment DAO dependency with our mock
-    server.app.dependency_overrides[daos.get_comment_dao] = lambda: mock_comment_dao
+    mock_recipe = MagicMock()
+    mock_recipe.created_by_account = 1
+
+    mock_recipe_dao.get_recipe_by_id.return_value = mock_recipe
+
+    mock_user = MagicMock()
+    mock_user.account_id = 1
+
+    # Override the DAO dependencies with our mocks
+    server.app.dependency_overrides[daos.get_comment_dao] = (
+                    lambda: mock_comment_dao
+                )
+    server.app.dependency_overrides[daos.get_recipe_dao] = (
+        lambda: mock_recipe_dao
+    )
+    server.app.dependency_overrides[
+        session_auth.get_current_user
+    ] = lambda: mock_user
     
     try:
         response = client.delete(f"/api/comments/{comment_id}")
 
         # Check the API response
-        assert response.status_code == 200
-        assert response.json() == {
-            "success": delete_result,
-            "message": ""
-        }
+        if delete_result:
+            assert response.status_code == 200
+            assert response.json() == {
+                "success": True,
+                "message": ""
+            }
+        else:
+            assert response.status_code == 500
 
         # Check the DAO was called with the correct comment ID
-        mock_comment_dao.delete_comment.assert_called_once_with(comment_id)
+        if delete_result:
+            mock_comment_dao.delete_comment.assert_called_once_with(
+                comment_id
+            )
+
 
     finally:
         # Always clear dependency overrides, even if an assertion fails
+        server.app.dependency_overrides.clear()
+
+def test_delete_comment_not_found():
+    comment_id = 100
+
+    mock_comment_dao = MagicMock()
+    mock_comment_dao.get_comment.return_value = None
+
+    mock_recipe_dao = MagicMock()
+
+    mock_user = MagicMock()
+    mock_user.account_id = 1
+
+    server.app.dependency_overrides[daos.get_comment_dao] = lambda: mock_comment_dao
+    server.app.dependency_overrides[daos.get_recipe_dao] = lambda: mock_recipe_dao
+    server.app.dependency_overrides[session_auth.get_current_user] = lambda: mock_user
+
+    client = TestClient(server.app)
+
+    try:
+        response = client.delete(f"/api/comments/{comment_id}")
+
+        assert response.status_code == 404
+
+        mock_comment_dao.get_comment.assert_called_once_with(comment_id)
+        mock_comment_dao.delete_comment.assert_not_called()
+        mock_recipe_dao.get_recipe_by_id.assert_not_called()
+
+    finally:
+        server.app.dependency_overrides.clear()
+
+def test_delete_comment_forbidden():
+    comment_id = 100
+
+    mock_comment_dao = MagicMock()
+    mock_comment = MagicMock()
+    mock_comment.account_id = 2
+    mock_comment.recipe_id = 42
+    mock_comment_dao.get_comment.return_value = mock_comment
+
+    mock_recipe_dao = MagicMock()
+
+    mock_user = MagicMock()
+    mock_user.account_id = 1
+
+    server.app.dependency_overrides[daos.get_comment_dao] = lambda: mock_comment_dao
+    server.app.dependency_overrides[daos.get_recipe_dao] = lambda: mock_recipe_dao
+    server.app.dependency_overrides[session_auth.get_current_user] = lambda: mock_user
+
+    client = TestClient(server.app)
+
+    try:
+        response = client.delete(f"/api/comments/{comment_id}")
+
+        assert response.status_code == 403
+
+        mock_comment_dao.get_comment.assert_called_once_with(comment_id)
+        mock_recipe_dao.get_recipe_by_id.assert_not_called()
+        mock_comment_dao.delete_comment.assert_not_called()
+
+    finally:
         server.app.dependency_overrides.clear()
 
 def test_update_recipe():

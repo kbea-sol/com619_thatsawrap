@@ -81,7 +81,7 @@ COMMENT_UPDATE_EXCEPTION = HTTPException(
     detail="Unable to edit comment"
 )
 
-COMMENT_UPDATE_EXCEPTION = HTTPException(
+COMMENT_DELETE_EXCEPTION = HTTPException(
     status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
     detail="Unable to delete comment"
 )
