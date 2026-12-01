@@ -9,7 +9,7 @@ SELECT
     ri.metric_quantity,
     ROUND(
         (ri.metric_quantity * mu.metric_to_imperial)::numeric, 2
-    )   AS imperial_quantity
+    ) AS imperial_quantity
 FROM recipe_ingredient AS ri
 INNER JOIN ingredient AS i
     ON ri.ingredient_id = i.ingredient_id
