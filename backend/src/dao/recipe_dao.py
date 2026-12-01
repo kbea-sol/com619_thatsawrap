@@ -210,7 +210,7 @@ class RecipeDao:
                 ingredient_id = self.ingredientDao.get_or_create_ingredient(ingredient.ingredient_name, meas_id)
 
                 # Add the ingredient/recipe to the link table
-                metric_quantity = int(ingredient.quantity) * self.measurement_unit_dao.get_conversion_to_metric(ingredient.unit)
+                metric_quantity = float(ingredient.quantity) * self.measurement_unit_dao.get_conversion_to_metric(ingredient.unit)
                 self.add_ingredient_to_recipe(recipe_id, ingredient_id, metric_quantity, ingredient.sort_order)
 
             # Save recipe steps
@@ -223,7 +223,7 @@ class RecipeDao:
         # Return ID of the newly added recipe
         return recipe_id
 
-    def add_ingredient_to_recipe(self, recipe_id: int, ingredient_id: int, metric_quantity: int, sort_order: int):
+    def add_ingredient_to_recipe(self, recipe_id: int, ingredient_id: int, metric_quantity: float, sort_order: int):
         with self._conn.transaction():
             self._conn.execute(
                 """
@@ -264,7 +264,7 @@ class RecipeDao:
                 ingredient_id = self.ingredientDao.get_or_create_ingredient(ingredient.ingredient_name, meas_id)
 
                 # Add the ingredient/recipe to the link table
-                metric_quantity = int(ingredient.quantity) * self.measurement_unit_dao.get_conversion_to_metric(ingredient.unit)
+                metric_quantity = float(ingredient.quantity) * self.measurement_unit_dao.get_conversion_to_metric(ingredient.unit)
                 self.add_ingredient_to_recipe(recipe_id, ingredient_id, metric_quantity, ingredient.sort_order)
 
             # Remove all recipe steps

@@ -7,5 +7,5 @@ class Ingredient:
     sort_order: int
     metric_unit : str
     imperial_unit : str
-    metric_quantity: int
-    imperial_quantity: int
+    metric_quantity: float
+    imperial_quantity: float
