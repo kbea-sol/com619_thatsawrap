@@ -5,6 +5,7 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import DisplayRecipe from './DisplayRecipe';
 import { getRecipe } from './DisplayRecipeService';
 import { useAuthContext } from '../../api/auth/AuthContext';
+import { usePreferencesContext } from '../../api/pref/PreferenceContext';
 import {
   likeRecipe,
 } from '../../Components/Recipe/RecipeActions/RecipeActionsService';
@@ -15,6 +16,10 @@ vi.mock('./DisplayRecipeService', () => ({
 
 vi.mock('../../api/auth/AuthContext', () => ({
   useAuthContext: vi.fn(),
+}));
+
+vi.mock('../../api/pref/PreferenceContext', () => ({
+  usePreferencesContext: vi.fn(),
 }));
 
 vi.mock('../../Components/Recipe/RecipeActions/RecipeActionsService', () => ({
@@ -88,10 +93,15 @@ describe('DisplayRecipe', () => {
     vi.clearAllMocks();
 
     useAuthContext.mockReturnValue({
-      user: {
-        account_id: 5,
-        username: 'Aidan',
-      },
+        user: {
+            account_id: 5,
+            username: 'Aidan',
+        },
+    });
+
+    usePreferencesContext.mockReturnValue({
+        darkMode: false,
+        metricUnits: true,
     });
 
     getRecipe.mockResolvedValue(mockRecipe);

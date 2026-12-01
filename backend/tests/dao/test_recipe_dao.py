@@ -1,11 +1,16 @@
 import pytest
 from datetime import datetime
+from unittest.mock import MagicMock, call
 
 from src.dao.daos import RecipeDao
 from src.models.ingredient import Ingredient
 from src.models.recipe import Recipe
 from src.models.comment import Comment
+from src.models.requests.recipe_request import RecipeRequest
+from src.models.requests.ingredient_request import IngredientRequest
 from src.models.step import Step
+from src.models.requests.recipe_request import RecipeRequest
+from src.models.requests.ingredient_request import IngredientRequest
 from tests.fakes.fake_database import FakeDatabase
 
 
@@ -403,3 +408,198 @@ def test_delete_recipe_by_id_database_error():
 
     # Check no commit occurred
     fake_db.connection.commit.assert_not_called()
+
+def test_add_ingredient_to_recipe():
+    recipe_id = 30
+    ingredient_id = 12
+    metric_quantity = 200
+    sort_order = 3
+
+    db = FakeDatabase()
+    db.mock_execute((None))
+
+    dao = RecipeDao(db.get_connection())
+    dao.add_ingredient_to_recipe(recipe_id, ingredient_id, metric_quantity, sort_order)
+
+    db.connection.execute.assert_called_once_with(
+    """
+                INSERT INTO recipe_ingredient (recipe_id, ingredient_id, metric_quantity, sort_order)
+                VALUES (%s, %s, %s, %s)
+                """,
+    (recipe_id, ingredient_id, metric_quantity, sort_order)
+)
+
+def test_create_recipe():
+    created_by_account_id = 67
+    recipe_request = RecipeRequest(
+        "Yummy Wrap",
+        b"fake-recipe-picture",
+        False,
+        [
+            IngredientRequest("Chicken", 200, "g", 1),
+            IngredientRequest("Tortilla", 50, "g", 2)
+        ],
+        [
+            Step(1, "Cook the chicken."),
+            Step(2, "Wrap it up!")
+        ]
+    )
+    expected_recipe_id = 20
+    test_measurement_id = 0
+    test_ingredients = [1, 2]
+    test_metric_quantity = 100
+
+    db = FakeDatabase()
+    db.mock_fetchone((expected_recipe_id,))
+
+    dao = RecipeDao(db.get_connection())
+
+    dao.measurement_unit_dao = MagicMock()
+    dao.ingredientDao = MagicMock()
+    dao.stepDao = MagicMock()
+
+    dao.measurement_unit_dao.get_measurement_id.return_value = test_measurement_id
+    dao.ingredientDao.get_or_create_ingredient.side_effect = test_ingredients
+    dao.measurement_unit_dao.get_conversion_to_metric.return_value = test_metric_quantity
+
+    recipe_id = dao.create_recipe(recipe_request, created_by_account_id)
+
+    db.connection.execute.assert_any_call(
+        """
+                INSERT INTO recipe (created_by_account, title, recipe_image, is_private)
+                VALUES (%s, %s, %s, %s)
+                RETURNING recipe_id
+                """,
+        (
+            created_by_account_id,
+            recipe_request.title,
+            recipe_request.image_blob,
+            recipe_request.is_private
+        )
+    )
+    db.connection.commit.assert_called_once_with()
+
+    dao.measurement_unit_dao.get_measurement_id.assert_has_calls([
+        call(recipe_request.ingredients[0].unit),
+        call(recipe_request.ingredients[1].unit),
+    ], any_order=False)
+
+    dao.ingredientDao.get_or_create_ingredient.assert_has_calls([
+        call(recipe_request.ingredients[0].ingredient_name, test_measurement_id),
+        call(recipe_request.ingredients[1].ingredient_name, test_measurement_id),
+    ], any_order=False)
+
+    dao.measurement_unit_dao.get_conversion_to_metric.assert_has_calls([
+        call(recipe_request.ingredients[0].unit),
+        call(recipe_request.ingredients[1].unit),
+    ], any_order=False)
+
+    dao.stepDao.add_step_to_recipe.assert_has_calls([
+        call(expected_recipe_id, recipe_request.steps[0]),
+        call(expected_recipe_id, recipe_request.steps[1]),
+    ], any_order=False)
+
+    assert recipe_id == expected_recipe_id
+
+def test_remove_all_ingredient_from_recipe():
+    recipe_id = 19
+    
+    # Set up the FakeDatabase
+    db = FakeDatabase()
+    db.mock_rowcount(1)
+
+    # Create the DAO
+    dao = RecipeDao(db.get_connection())
+
+    # Execute the method under test
+    dao.remove_all_ingredients_from_recipe(recipe_id)
+
+    # Assert the behaviour is as expected
+    db.connection.execute.assert_called_once_with(
+        "DELETE FROM recipe_ingredient WHERE recipe_id = %s",
+        (recipe_id,)
+    )
+
+def test_edit_recipe():
+    recipe_id = 12
+
+    recipe_request = RecipeRequest(
+        title="testTitle",
+        image_blob=None,
+        is_private=True,
+        ingredients=[
+            IngredientRequest(
+                ingredient_name="ingredient1",
+                quantity=10,
+                unit="g",
+                sort_order=1,
+            ),
+            IngredientRequest(
+                ingredient_name="ingredient2",
+                quantity=20,
+                unit="ml",
+                sort_order=2,
+            )
+        ],
+        steps=[
+            Step(
+                step_number=1,
+                instruction="Fill It",
+            ),
+            Step(
+                step_number=2,
+                instruction="Wrap It"
+            )
+        ]
+    )
+
+    # Set up fake database
+    db = FakeDatabase()
+    db.mock_fetchone((recipe_id,))
+    
+    # Create the DAO
+    dao = RecipeDao(db.get_connection())
+
+    # Set up the MagicMock
+    mock = MagicMock()
+    dao.measurement_unit_dao = mock
+    dao.ingredientDao = mock
+    dao.stepDao = mock
+
+    remove_all_ingredients_from_recipe_mock = MagicMock()
+    dao.remove_all_ingredients_from_recipe =  remove_all_ingredients_from_recipe_mock
+    mock.get_measurement_id.side_effect = [1, 2]
+    mock.get_or_create_ingredient.side_effect = [1, 2]
+    mock.get_conversion_to_metric.side_effect = [1,5]
+    add_ingredient_to_recipe_mock = MagicMock()
+    dao.add_ingredient_to_recipe = add_ingredient_to_recipe_mock
+    mock.remove_all_steps_from_recipe.return_value = None
+    mock.add_step_to_recipe.return_value = None
+    
+
+    # Execute the method under test
+    dao.edit_recipe(recipe_request, recipe_id)
+
+    # Assert the results are as expected
+    remove_all_ingredients_from_recipe_mock.assert_called_once()
+    mock.get_measurement_id.assert_has_calls([
+        call(recipe_request.ingredients[0].unit),
+        call(recipe_request.ingredients[1].unit)
+    ], any_order=False)
+    mock.get_or_create_ingredient.assert_has_calls([
+        call(recipe_request.ingredients[0].ingredient_name, 1),
+        call(recipe_request.ingredients[1].ingredient_name, 2)
+    ], any_order=False)
+    mock.get_conversion_to_metric.assert_has_calls([
+        call(recipe_request.ingredients[0].unit),
+        call(recipe_request.ingredients[1].unit)
+    ], any_order=False)
+    add_ingredient_to_recipe_mock.assert_has_calls([
+        call(recipe_id, 1, recipe_request.ingredients[0].quantity*1, recipe_request.ingredients[0].sort_order),
+        call(recipe_id, 2, recipe_request.ingredients[1].quantity*5, recipe_request.ingredients[1].sort_order)
+    ], any_order=False)
+    mock.remove_all_steps_from_recipe.assert_called_once_with(recipe_id)
+    mock.add_step_to_recipe.assert_has_calls([
+        call(recipe_id, recipe_request.steps[0]),
+        call(recipe_id, recipe_request.steps[1])
+    ], any_order=False)

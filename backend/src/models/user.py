@@ -17,11 +17,16 @@ class User:
 class UserProfile(BaseModel):
     user_id : int
     username : str
-    dark_mode : bool
-    units : str
 
 class UserProfileUpdate(BaseModel):
     username: str | None = None
+
+class UserPreferences(BaseModel):
+    user_id : int
+    dark_mode : bool
+    units : str
+
+class UserPreferencesUpdate(BaseModel):
     dark_mode: bool | None = None
     units: str | None = None
 

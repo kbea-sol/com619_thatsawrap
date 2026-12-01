@@ -1,6 +1,7 @@
 from typing import Annotated
 from fastapi import Depends
 from src.dao.user_dao import UserDao
+from src.dao.recipe_dao import RecipeDao
 import src.dao.daos as daos
 from src.controller.login_controller import LoginController
 from src.controller.profile_controller import ProfileController

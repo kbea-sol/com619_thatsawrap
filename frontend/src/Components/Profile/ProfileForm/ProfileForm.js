@@ -2,9 +2,12 @@ import { useState } from 'react'
 import './ProfileForm.css'
 import ProfileService from '../../../api/profile/ProfileService'
 import Validator from '../../../validation/Validator'
+import PreferencesService from '../../../api/pref/PreferencesService';
 
 function ProfileForm({
     user,
+    darkMode,
+    metricUnits,
     onSuccess = () => {},
     onCancel = () => {},
     onAttempt = () => {},
@@ -32,10 +35,10 @@ function ProfileForm({
             const unit = formData.get('units');
             const theme = formData.get('theme');
 
-            const patchFields = getPatchFields(username, unit, theme)
+            const { profileFields, preferenceFields } = getPatchFields(username, unit, theme)
 
             //perform validation, if there are errors return these to the caller.
-            const err = validate(patchFields);
+            const err = validate(profileFields, preferenceFields);
             if (err !== null) {
                 onError(err);
                 console.log(err);
@@ -43,13 +46,19 @@ function ProfileForm({
             }
 
            //update through profile service
-           const updatedUser = await ProfileService.updateProfile(patchFields)
+            const updatedUser = (Object.keys(profileFields).length > 0) ? 
+                                    await ProfileService.updateProfile(profileFields) :
+                                    user
+
+            const updatedPreferences = (Object.keys(preferenceFields).length > 0) ?
+                                            await PreferencesService.updatePreferences(preferenceFields) :
+                                            null
 
             //log success
             console.log('Profile updated successfully');
             
             //pass new user info back on success
-            onSuccess(updatedUser);
+            onSuccess(updatedUser, updatedPreferences);
         } catch (err) {
             console.log(err.message);
             onError(err.message);
@@ -59,24 +68,24 @@ function ProfileForm({
     }
 
     function getPatchFields(username, units, theme) {
-        const patchFields = {};
+        const profileFields = {};
+        const preferenceFields = {};
 
-        //AND operation
-        const darkMode = theme === 'dark';
+        const newDarkMode = theme === 'dark';
 
         if (username !== user.username) {
-            patchFields.username = username;
+            profileFields.username = username;
         }
 
-        if (units !== user.units) {
-            patchFields.units = units;
+        if (units !== (metricUnits ? 'metric' : 'imperial')) {
+            preferenceFields.units = units;
         }
 
-        if (darkMode !== user.dark_mode) {
-            patchFields.dark_mode = darkMode;
+        if (newDarkMode !== darkMode) {
+            preferenceFields.dark_mode = newDarkMode;
         }
 
-        return patchFields;
+        return { profileFields, preferenceFields };
     }
 
     return(
@@ -85,13 +94,13 @@ function ProfileForm({
 
             <form className="profile-form" onSubmit={handleSubmit}>
 
-                <div>
+                <div className="profile-form-fields">
                     <div>
                         <input className="entry-field" type="text" name="username" defaultValue={user.username} placeholder="username"/>
                     </div>
                     <div className="selection-box-wrapper">
                         {/* <p>Unit</p> */}
-                        <select className="selection-box-select" name="units" defaultValue={user.units}>
+                        <select className="selection-box-select" name="units" defaultValue={metricUnits ? 'metric' : 'imperial'}>
                             <option value="metric">Metric</option>
                             <option value="imperial">Imperial</option>
                         </select>
@@ -99,7 +108,7 @@ function ProfileForm({
                     </div>
                     <div className="selection-box-wrapper">
                         {/* <p>Theme</p> */}
-                        <select className="selection-box-select" name="theme" defaultValue={user.dark_mode ? "dark" : "light"}>
+                        <select className="selection-box-select" name="theme" defaultValue={darkMode ? 'dark' : 'light'}>
                             <option value="light">Light Mode</option>
                             <option value="dark">Dark Mode</option>
                         </select>
@@ -117,16 +126,18 @@ function ProfileForm({
     )
 }
 
-function validate(patchFields) {
+function validate(profileFields, preferenceFields) {
 
     // Nothing to update
-    if (Object.keys(patchFields).length === 0) {
+    if (Object.keys(profileFields).length === 0
+            && Object.keys(preferenceFields).length === 0) 
+    {
         return 'No changes have been made.';
     }
 
     // Username validation
-    if ('username' in patchFields) {
-        const username = patchFields.username
+    if ('username' in profileFields) {
+        const username = profileFields.username
 
         // Consider whether there is a max length
         const err = Validator.validateUsername(username)
@@ -134,16 +145,16 @@ function validate(patchFields) {
     }
 
     // Units validation
-    if ('units' in patchFields) {
-        const units = patchFields.units
+    if ('units' in preferenceFields) {
+        const units = preferenceFields.units
 
         const err = Validator.validateUnits(units)
         if (err) return err
     }
 
     // Theme validation
-    if ('dark_mode' in patchFields) {
-        const theme = patchFields.dark_mode
+    if ('dark_mode' in preferenceFields) {
+        const theme = preferenceFields.dark_mode
 
         const err = Validator.validateTheme(theme)
         if (err) return err
