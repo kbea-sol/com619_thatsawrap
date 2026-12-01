@@ -2,8 +2,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { callApi } from '../../../api/api';
 
 import {
-  interactWithComment,
-  deleteComment,
+    interactWithComment,
+    deleteComment,
+    editComment,
 } from './CommentService';
 
 vi.mock('../../../api/api', () => ({
@@ -65,8 +66,8 @@ describe('CommentService', () => {
       callApi.mockResolvedValue({ success: false });
 
       await expect(
-        interactWithComment(5, 'DELETE'),
-      ).rejects.toThrow('Failed to like recipe:');
+          interactWithComment(5, 'DELETE'),
+      ).rejects.toThrow('Failed to delete comment:');
     });
 
     it('propagates errors thrown by callApi', async () => {
@@ -91,6 +92,19 @@ describe('CommentService', () => {
     });
   });
 
+  it('includes the API error message when the request fails', async () => {
+      callApi.mockResolvedValue({
+          success: false,
+          message: 'Comment not found'
+      });
+
+      await expect(
+          interactWithComment(5, 'DELETE')
+      ).rejects.toThrow(
+          'Failed to delete comment: Comment not found'
+      );
+  });
+
   describe('deleteComment', () => {
     it('sends a DELETE request for the specified comment', async () => {
       callApi.mockResolvedValue({ success: true });
@@ -106,5 +120,38 @@ describe('CommentService', () => {
 
       expect(result).toEqual({ success: true });
     });
+  });
+
+  describe('editComment', () => {
+      it('sends a PUT request with the updated comment', async () => {
+          callApi.mockResolvedValue({ success: true });
+
+          const result = await editComment(5, 'Updated comment');
+
+          expect(callApi).toHaveBeenCalledWith(
+              '/api/comments/5',
+              expect.objectContaining({
+                  method: 'PUT',
+                  body: JSON.stringify({
+                      comment_text: 'Updated comment'
+                  })
+              })
+          );
+
+          expect(result).toEqual({ success: true });
+      });
+
+      it('throws an error when editing a comment fails', async () => {
+          callApi.mockResolvedValue({
+              success: false,
+              message: 'Comment not found'
+          });
+
+          await expect(
+              editComment(5, 'Updated comment')
+          ).rejects.toThrow(
+              'Failed to edit comment: Comment not found'
+          );
+      });
   });
 });
