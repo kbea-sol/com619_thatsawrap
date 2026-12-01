@@ -29,36 +29,31 @@ function CreateEditRecipe() {
   const isEditing = Boolean(recipe_id);
 
   async function handleImageChange(event) {
-      setError('');
-      setSuccess('');
+    setError('');
+    setSuccess('');
 
-      const file = event.target.files?.[0];
+    const file = event.target.files?.[0];
 
-      if (!file) return;
+    if (!file) return;
 
-      // Clear previous image selection
-      setImage(null);
+    if (!file.type.startsWith('image/')) {
+      setError('Please select an image file.');
+      event.target.value = '';
+      return;
+    }
 
-      if (!file.type.startsWith('image/')) {
-          setError('Please select an image file.');
-          event.target.value = '';
-          return;
-      }
+    setConvertingImage(true);
 
-      setConvertingImage(true);
-
-      try {
-          const resizedImg = await convertImage(file, 800, 0.8);
-          setImage(resizedImg);
-
-      } catch (error) {
-          console.error('Image conversion failed:', error);
-          setError(error.message || 'Unable to process image.');
-          event.target.value = '';
-
-      } finally {
-          setConvertingImage(false);
-      }
+    try {
+      const resizedImg = await convertImage(file, 800, 0.8);
+      setImage(resizedImg);
+    } catch (error) {
+      console.error('Image conversion failed:', error);
+      setError(error.message || 'Unable to process image.');
+      event.target.value = '';
+    } finally {
+      setConvertingImage(false);
+    }
   }
 
 

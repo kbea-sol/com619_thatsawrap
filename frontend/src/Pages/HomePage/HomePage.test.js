@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import HomePage from './HomePage';
 
@@ -55,22 +55,30 @@ beforeEach(() => {
 
 describe('HomePage', () => {
 
-  it('displays banner image', () => {
+  it('displays banner image', async () => {
     render(<HomePage />);
 
-    expect(screen.getByRole('img')).toBeInTheDocument();
+    expect(
+        await screen.findByRole('img', {
+            name: 'Yorkshire Pudding Wrap'
+        })
+    ).toBeInTheDocument();
   });
 
-  it('displays banner test', () => {
+  it('displays banner text', async () => {
     render(<HomePage />);
 
-    expect(screen.getByText("Wrap yourself in joy")).toBeInTheDocument();
+    expect(
+        await screen.findByText('Wrap yourself in joy')
+    ).toBeInTheDocument();
   });
 
-  it('displays all recipes heading', () => {
+  it('displays all recipes heading', async () => {
     render(<HomePage />);
 
-    expect(screen.getByText("All recipes")).toBeInTheDocument();
+    expect(
+        await screen.findByText('All recipes')
+    ).toBeInTheDocument();
   });
 
   it('displays all recipes from getAllRecipes', async () => {
@@ -149,5 +157,92 @@ describe('HomePage', () => {
     expect(await screen.findByText("Recipe 6")).toBeInTheDocument();
 
   });
+
+
+  it('displays an error when fetching all recipes fails', async () => {
+    getAllRecipes.mockRejectedValueOnce(
+      new Error('Failed to fetch recipes')
+    );
+
+    render(<HomePage />);
+
+    expect(await screen.findByRole('alert'))
+      .toHaveTextContent('Failed to fetch recipes');
+
+    expect(screen.getByRole('button', { name: 'Try again' }))
+      .toBeInTheDocument();
+  });
+
+  it('displays an error when fetching the current user fails', async () => {
+    getCurrentUser.mockRejectedValueOnce(
+      new Error('Failed to fetch current user')
+    );
+
+    render(<HomePage />);
+
+    expect(await screen.findByRole('alert'))
+      .toHaveTextContent('Failed to fetch current user');
+
+    expect(screen.getByRole('button', { name: 'Try again' }))
+      .toBeInTheDocument();
+  });
+
+  it('displays an error when fetching user recipes fails', async () => {
+    getCurrentUser.mockResolvedValue(1);
+
+    getUsersRecipes.mockRejectedValueOnce(
+      new Error('Failed to fetch user recipes')
+    );
+
+    render(<HomePage />);
+
+    expect(await screen.findByRole('alert'))
+      .toHaveTextContent('Failed to fetch user recipes');
+  });
+
+  it('displays an error when fetching favourite recipes fails', async () => {
+    getCurrentUser.mockResolvedValue(1);
+
+    getUsersRecipes.mockResolvedValue([]);
+
+    getUsersFavouriteRecipes.mockRejectedValueOnce(
+      new Error('Failed to fetch favourite recipes')
+    );
+
+    render(<HomePage />);
+
+    expect(await screen.findByRole('alert'))
+      .toHaveTextContent('Failed to fetch favourite recipes');
+  });
+
+  it('retries loading homepage data when Try again is clicked', async () => {
+    getAllRecipes
+      .mockRejectedValueOnce(new Error('Network error'))
+      .mockResolvedValueOnce([
+        {
+          recipe_id: 1,
+          recipe_title: 'Successfully Loaded Recipe'
+        }
+      ]);
+
+    render(<HomePage />);
+
+    // Wait for the initial error
+    expect(await screen.findByRole('alert'))
+      .toHaveTextContent('Network error');
+
+    // Retry
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Try again' })
+    );
+
+    // Check that the homepage loads successfully
+    expect(
+      await screen.findByText('Successfully Loaded Recipe')
+    ).toBeInTheDocument();
+
+    expect(getAllRecipes).toHaveBeenCalledTimes(2);
+  });
+
 
 });

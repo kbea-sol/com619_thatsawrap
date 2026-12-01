@@ -38,7 +38,7 @@ function HomePage() {
             console.error("Failed to load homepage:", error);
 
             setError(
-                error.message || "An unexpected error occurred while loading the homepage."
+                err.message || "An unexpected error occurred while loading the homepage."
             );
         } 
         finally {
