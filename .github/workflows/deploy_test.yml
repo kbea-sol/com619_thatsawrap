@@ -6,7 +6,7 @@
 
 name: Deploy to Test
 on:
-  workflow_dipatch:
+  workflow_dispatch:
     inputs:
         tag:
             description: 'Release tag to deploy'
@@ -18,7 +18,6 @@ env:
     AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 permissions:
   packages: read
-  id_token: write
   contents: read
 jobs:
   deploy-backend:
