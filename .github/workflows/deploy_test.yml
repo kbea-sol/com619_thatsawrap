@@ -23,7 +23,6 @@ jobs:
   deploy-backend:
     name: Deploy Backend
     runs-on: ubuntu-latest
-    environment: test
     permissions:
         id-token: write
     steps:
