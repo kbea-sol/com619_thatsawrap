@@ -31,7 +31,7 @@ jobs:
 
       - name: Tag Backend Image
         run: |
-          docker tag backend:latest ghcr.io/${{ github.repository_owner }}/backend:${{ github.ref_name }}
+          docker tag backend:${{ github.sha }} ghcr.io/${{ github.repository_owner }}/backend:${{ github.ref_name }}
 
       - name: Push Backend Image
         run: |
