@@ -7,8 +7,39 @@
 name: Deploy to Test
 on:
   workflow_dipatch:
+    inputs:
+        tag:
+            description: 'Release tag to deploy'
+            required: true
+            type: string
+env:
+    AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+    AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+    AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+permissions:
+  packages: read
+  id_token: write
+  contents: read
 jobs:
-  deploy_backend:
-    uses: ./.github/workflows/component_test.yml
-    needs: build
-    secrets: inherit
+  deploy-backend:
+    name: Deploy Backend
+    runs-on: ubuntu-latest
+    environment: test
+
+    steps:
+      - name: Login to container registry
+      - uses: docker/login-action@v3
+        with:
+        registry: ghcr.io
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+            client-id: ${{ secrets.AZURE_CLIENT_ID }}
+            tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+            subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Deploy Backend
+        run: echo "stub"
+
+
