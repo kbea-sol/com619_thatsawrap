@@ -24,7 +24,8 @@ jobs:
     name: Deploy Backend
     runs-on: ubuntu-latest
     environment: test
-
+    permissions:
+        id-token: write
     steps:
       - name: Login to container registry
         uses: docker/login-action@v3
