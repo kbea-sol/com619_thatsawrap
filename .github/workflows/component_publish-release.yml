@@ -3,25 +3,33 @@
 name: Publish Release
 on:
   workflow_call:
+permissions:
+  contents: write
+  actions: read
 jobs:
-  publish:
+  publish-backend:
+    name: Publish Backend Release Binary
     runs-on: ubuntu-latest
+    if: github.ref_type == 'tag'
     steps:
-      - name: Stub Publish Release
-        run: 'echo "Stub publish release called"'
+      - name: Download Backend Artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: backend-image
+          path: backend
 
-      # retrieve build artifact
-      # https://github.com/actions/download-artifact
-      # - name: Download build artifact
-      #   uses: actions/download-artifact@v8
-      #   with:
-      #     name: artifact-name
-      #     path: destination/for/artifact
+      - name: Rename Backend Artifact
+        run: mv backend/backend-image backend/${{ github.ref_name }}-backend-image.tar.gz
 
-      # publish to Github Release
-      # https://github.com/softprops/action-gh-release
-      # - name: Publish tagged release binary
-      #   uses: softprops/action-gh-release@v3
-      #   if: github.ref_type == 'tag'
-      #   with:
-      #       files: artifact_loc
+      - name: Publish Backend Release Binary
+        uses: softprops/action-gh-release@v3
+        with:
+          files: backend/${{ github.ref_name }}-backend-image.tar.gz
+
+  publish-frontend:
+    name: Publish Frontend Release Binary
+    runs-on: ubuntu-latest
+    if: github.ref_type == 'tag'
+    steps:
+      - name: Stub Call
+        run: echo "Frontend release stub"
