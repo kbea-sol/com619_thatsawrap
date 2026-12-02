@@ -20,7 +20,8 @@ jobs:
     uses: ./.github/workflows/component_publish-release.yml
     needs: [build, test]
     permissions:
-      contents: write
+      contents: read
+      packages: write
       actions: read
     secrets: inherit
 

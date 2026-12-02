@@ -4,7 +4,8 @@ name: Publish Release
 on:
   workflow_call:
 permissions:
-  contents: write
+  contents: read
+  packages: write
   actions: read
 jobs:
   publish-backend:
@@ -18,14 +19,31 @@ jobs:
         with:
           name: backend-image
           path: backend
-      #rename to match the release
-      - name: Rename Backend Artifact
-        run: mv backend/backend-image.tar.gz backend/${{ github.ref_name }}-backend-image.tar.gz
-      #and publish
-      - name: Publish Backend Release Binary
-        uses: softprops/action-gh-release@v3
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
         with:
-          files: backend/${{ github.ref_name }}-backend-image.tar.gz
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Load Backend Image
+        run: docker load --input backend/backend-image
+
+      - name: Tag Backend Image
+        run: |
+          docker tag backend:latest ghcr.io/${{ github.repository_owner }}/backend:${{ github.ref_name }}
+
+      - name: Push Backend Image
+        run: |
+          docker push ghcr.io/${{ github.repository_owner }}/backend:${{ github.ref_name }}
+      #rename to match the release
+      # - name: Rename Backend Artifact
+      #   run: mv backend/backend-image.tar.gz backend/${{ github.ref_name }}-backend-image.tar.gz
+      # #and publish
+      # - name: Publish Backend Release Binary
+      #   uses: softprops/action-gh-release@v3
+      #   with:
+      #     files: backend/${{ github.ref_name }}-backend-image.tar.gz
 
   publish-frontend:
     name: Publish Frontend Release Binary
