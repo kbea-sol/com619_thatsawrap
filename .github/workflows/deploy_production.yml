@@ -1,0 +1,12 @@
+# Deploy workflow
+
+#We want inputs allowing us to select the tag to deploy (e.g. v1.0.0, etc.)
+#Inputs will trigger a simultaneous frontend & backend push to azure, which will accept and run the provided image
+#This should point to the test, but we will want a separate Deploy to prod eventually
+
+name: Deploy to Production
+on:
+  workflow_dipatch:
+jobs:
+  deploy_backend:
+    secrets: inherit
