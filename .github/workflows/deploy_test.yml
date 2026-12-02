@@ -1,48 +1,77 @@
-# Deploy workflow
-
-#We want inputs allowing us to select the tag to deploy (e.g. v1.0.0, etc.)
-#Inputs will trigger a simultaneous frontend & backend push to azure, which will accept and run the provided image
-#This should point to the test, but we will want a separate Deploy to prod eventually
 
 name: Deploy to Test
+
 on:
   workflow_dispatch:
     inputs:
-        tag:
-            description: 'Release tag to deploy'
-            required: true
-            type: string
-env:
-    AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
-    AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
-    AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUB_ID_THROWAWAY }}
+      tag:
+        description: 'Release tag to deploy'
+        required: true
+        type: string
+
 permissions:
-  packages: read
   contents: read
+  packages: read
+
+env:
+  AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+  AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+  AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUB_ID_THROWAWAY }}
+  AZURE_CONTAINER_REGISTRY_NAME: thatsawrapcrtest
+
 jobs:
   deploy-backend:
     name: Deploy Backend
     runs-on: ubuntu-latest
+
     permissions:
-        id-token: write
+      contents: read
+      packages: read
+      id-token: write
+
     steps:
-      - name: Login to container registry
+      - name: Login to GHCR
         uses: docker/login-action@v3
         with:
-            registry: ghcr.io
-            username: ${{ github.actor }}
-            password: ${{ secrets.GITHUB_TOKEN }}
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Login to Azure
-        uses: azure/login@v2
+        uses: azure/login@v3
         with:
-            client-id: ${{ secrets.AZURE_CLIENT_ID }}
-            tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-            subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-      - name: Verify Azure Account
+          client-id: ${{ env.AZURE_CLIENT_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Pull Backend Image
+        env:
+          IMAGE: ghcr.io/kbea-sol/thatsawrap-backend:${{ inputs.tag }}
+        run: docker pull "$IMAGE"
+
+      - name: Login to Azure Container Registry
+        run: az acr login --name "$AZURE_CONTAINER_REGISTRY_NAME"
+
+      - name: Tag Backend Image
+        env:
+          TAG: ${{ inputs.tag }}
         run: |
-            az account show --output table
-            az account list --output table
+          docker tag \
+            "ghcr.io/kbea-sol/thatsawrap-backend:$TAG" \
+            "$AZURE_CONTAINER_REGISTRY_NAME.azurecr.io/thatsawrap/backend:$TAG"
+
+      - name: Push Backend Image
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          docker push \
+            "$AZURE_CONTAINER_REGISTRY_NAME.azurecr.io/thatsawrap/backend:$TAG"
+
       - name: Deploy Backend
-        run: echo "stub"
-
-
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          az containerapp update \
+            --name backend \
+            --resource-group thatsawrap-test \
+            --image "$AZURE_CONTAINER_REGISTRY_NAME.azurecr.io/thatsawrap/backend:$TAG"
