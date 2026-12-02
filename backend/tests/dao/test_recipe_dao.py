@@ -524,6 +524,56 @@ def test_remove_all_ingredient_from_recipe():
         (recipe_id,)
     )
 
+
+def test_create_recipe_handles_float_quantities():
+    recipe_request = RecipeRequest(
+        "Float Recipe",
+        None,
+        False,
+        [
+            IngredientRequest("Flour", 12.5, "g", 1),
+            IngredientRequest("Milk", 2.75, "ml", 2)
+        ],
+        []
+    )
+
+    expected_recipe_id = 20
+
+    db = FakeDatabase()
+    db.mock_fetchone((expected_recipe_id,))
+
+    dao = RecipeDao(db.get_connection())
+
+    dao.measurement_unit_dao = MagicMock()
+    dao.ingredientDao = MagicMock()
+    dao.stepDao = MagicMock()
+    dao.add_ingredient_to_recipe = MagicMock()
+
+    dao.measurement_unit_dao.get_measurement_id.side_effect = [1, 2]
+    dao.ingredientDao.get_or_create_ingredient.side_effect = [10, 11]
+
+    #return these values on successive calls
+    dao.measurement_unit_dao.get_conversion_to_metric.side_effect = [
+        0.453592,
+        0.001
+    ]
+
+    recipe_id = dao.create_recipe(recipe_request, 67)
+
+    calls = dao.add_ingredient_to_recipe.call_args_list
+
+    #check that conversion is applied successfully between the two float values (original value and conversion ratio). Allow for approximation
+    assert calls[0].args == (
+        expected_recipe_id, 10, pytest.approx(12.5 * 0.453592), 1
+    )
+
+    assert calls[1].args == (
+        expected_recipe_id, 11, pytest.approx(2.75 * 0.001), 2
+    )
+
+    assert recipe_id == expected_recipe_id
+
+
 def test_edit_recipe():
     recipe_id = 12
 
@@ -607,3 +657,52 @@ def test_edit_recipe():
         call(recipe_id, recipe_request.steps[0]),
         call(recipe_id, recipe_request.steps[1])
     ], any_order=False)
+
+
+def test_edit_recipe_handles_float_quantities():
+    recipe_id = 12
+
+    recipe_request = RecipeRequest(
+        title="Float Recipe",
+        image_blob=None,
+        is_private=True,
+        ingredients=[
+            IngredientRequest("Flour", 12.5, "g", 1),
+            IngredientRequest("Milk", 2.75, "ml", 2)
+        ],
+        steps=[]
+    )
+
+    db = FakeDatabase()
+    db.mock_fetchone((recipe_id,))
+
+    dao = RecipeDao(db.get_connection())
+
+    mock = MagicMock()
+    dao.measurement_unit_dao = mock
+    dao.ingredientDao = mock
+    dao.stepDao = mock
+
+    dao.remove_all_ingredients_from_recipe = MagicMock()
+    dao.add_ingredient_to_recipe = MagicMock()
+
+    #return these values on successive calls
+    mock.get_measurement_id.side_effect = [1, 2]
+    mock.get_or_create_ingredient.side_effect = [10, 11]
+    mock.get_conversion_to_metric.side_effect = [
+        0.453592,
+        0.001
+    ]
+
+    dao.edit_recipe(recipe_request, recipe_id)
+
+    calls = dao.add_ingredient_to_recipe.call_args_list
+
+    #check that conversion is applied successfully between the two float values (original value and conversion ratio). Allow for approximation
+    assert calls[0].args == (
+        recipe_id, 10, pytest.approx(12.5 * 0.453592), 1
+    )
+
+    assert calls[1].args == (
+        recipe_id, 11, pytest.approx(2.75 * 0.001), 2
+    )
