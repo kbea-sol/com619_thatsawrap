@@ -13,13 +13,16 @@ jobs:
   test:
     uses: ./.github/workflows/component_test.yml
     needs: build
+    secrets: inherit
   #TODO: If required, additional checks should go here in the dependency chain.
   publish-release:
     uses: ./.github/workflows/component_publish-release.yml
     needs: [build, test]
     permissions:
       contents: write
+    secrets: inherit
 
   #run parallel to other jobs. May be preferrable to pass artifacts at a later date from build.
   lint:
     uses: ./.github/workflows/component_lint.yml
+    secrets: inherit
