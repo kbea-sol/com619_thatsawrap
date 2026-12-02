@@ -27,7 +27,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Load Backend Image
-        run: docker load --input backend/backend-image
+        run: docker load --input backend/backend-image.tar.gz
 
       - name: Tag Backend Image
         run: |
@@ -36,14 +36,6 @@ jobs:
       - name: Push Backend Image
         run: |
           docker push ghcr.io/${{ github.repository_owner }}/backend:${{ github.ref_name }}
-      #rename to match the release
-      # - name: Rename Backend Artifact
-      #   run: mv backend/backend-image.tar.gz backend/${{ github.ref_name }}-backend-image.tar.gz
-      # #and publish
-      # - name: Publish Backend Release Binary
-      #   uses: softprops/action-gh-release@v3
-      #   with:
-      #     files: backend/${{ github.ref_name }}-backend-image.tar.gz
 
   publish-frontend:
     name: Publish Frontend Release Binary
