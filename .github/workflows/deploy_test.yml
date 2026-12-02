@@ -1,0 +1,32 @@
+# Deploy workflow
+
+#We want inputs allowing us to select the tag to deploy (e.g. v1.0.0, etc.)
+#Inputs will trigger a simultaneous frontend & backend push to azure, which will accept and run the provided image
+#This should point to the test, but we will want a separate Deploy to prod eventually
+
+name: Deploy to Test
+on:
+  workflow_dispatch:
+    inputs:
+        tag:
+            description: 'Release tag to deploy'
+            required: true
+            type: string
+env:
+    AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+    AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+    AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+permissions:
+  packages: read
+  contents: read
+jobs:
+  deploy-backend:
+    name: Deploy Backend
+    runs-on: ubuntu-latest
+    environment: test
+
+    steps:
+      - name: Login to container registry
+        run: echo "Stub"
+
+
