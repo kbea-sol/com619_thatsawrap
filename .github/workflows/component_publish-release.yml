@@ -29,6 +29,12 @@ jobs:
       - name: Load Backend Image
         run: docker load --input backend/backend-image.tar.gz
 
+      - name: Verify Loaded Image
+        run: |
+          docker image inspect thatsawrap-backend:${{ github.sha }}
+          docker image inspect thatsawrap-backend:${{ github.sha }} \
+            --format 'Image ID: {{.Id}} | Layers: {{len .RootFS.Layers}}'
+
       - name: Tag Backend Image
         run: |
           docker tag thatsawrap-backend:${{ github.sha }} ghcr.io/${{ github.repository_owner }}/thatsawrap-backend:${{ github.ref_name }}
