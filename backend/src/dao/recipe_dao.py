@@ -143,10 +143,13 @@ class RecipeDao:
                     ON recipe.created_by_account = account.account_id
                 INNER JOIN favourite 
                     ON favourite.recipe_id = recipe.recipe_id
-                WHERE recipe.is_private = False AND
-                favourite.account_id = %s;
+                WHERE favourite.account_id = %s
+                AND (
+                    recipe.is_private = FALSE
+                    OR recipe.created_by_account = %s
+                );
             """,
-            (user_id,),
+            (user_id, user_id),
         ).fetchall()
 
         if rows is None:

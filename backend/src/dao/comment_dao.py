@@ -15,6 +15,7 @@ class CommentDao:
             SELECT 
                 c.comment_id,
                 c.recipe_id,
+                a.account_id AS account_id,
                 a.username AS account_username,
                 c.comment_text,
                 c.created_at
@@ -33,6 +34,30 @@ class CommentDao:
             return comments
         else:
             return []  # Return an empty list if there are no comments
+
+    #retrieve a comment by its ID
+    def get_comment(self, comment_id : int) -> Comment|None:
+        row = self._conn.execute(
+            """
+            SELECT 
+                c.comment_id,
+                c.recipe_id,
+                a.account_id AS account_id,
+                a.username AS account_username,
+                c.comment_text,
+                c.created_at
+            FROM comment c
+            JOIN account a
+                ON c.account_id = a.account_id
+            WHERE c.comment_id = %s
+            """,
+            (comment_id,),
+        ).fetchone()
+
+        if row is None:
+            return None
+
+        return Comment(*row)
 
     def add_comment(self, recipe_id: int, account_id: int, comment_text: str) -> bool:
 
