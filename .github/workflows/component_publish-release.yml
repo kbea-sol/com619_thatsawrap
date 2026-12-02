@@ -12,15 +12,16 @@ jobs:
     runs-on: ubuntu-latest
     if: github.ref_type == 'tag'
     steps:
+      #saves as backend-image.tar.gz
       - name: Download Backend Artifact
         uses: actions/download-artifact@v8
         with:
           name: backend-image
           path: backend
-
+      #rename to match the release
       - name: Rename Backend Artifact
-        run: mv backend/backend-image backend/${{ github.ref_name }}-backend-image.tar.gz
-
+        run: mv backend/backend-image.tar.gz backend/${{ github.ref_name }}-backend-image.tar.gz
+      #and publish
       - name: Publish Backend Release Binary
         uses: softprops/action-gh-release@v3
         with:
