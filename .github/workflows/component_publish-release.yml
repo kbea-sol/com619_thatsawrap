@@ -31,11 +31,11 @@ jobs:
 
       - name: Tag Backend Image
         run: |
-          docker tag backend:${{ github.sha }} ghcr.io/${{ github.repository_owner }}/backend:${{ github.ref_name }}
+          docker tag thatsawrap-backend:${{ github.sha }} ghcr.io/${{ github.repository_owner }}/thatsawrap-backend:${{ github.ref_name }}
 
       - name: Push Backend Image
         run: |
-          docker push ghcr.io/${{ github.repository_owner }}/backend:${{ github.ref_name }}
+          docker push ghcr.io/${{ github.repository_owner }}/thatsawrap-backend:${{ github.ref_name }}
 
   publish-frontend:
     name: Publish Frontend Release Binary
