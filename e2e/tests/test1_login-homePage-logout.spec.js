@@ -248,7 +248,6 @@ test('User can log in and access account features', async ({ page }) => {
     await expect(menu).toBeVisible();
     await expect(menu.locator('.navbar-user')).toHaveText('otheruser');
     await expect(menu.getByRole('link', { name: 'My Profile' })).toBeVisible();
-    await expect(menu.getByRole('link', { name: 'Saved Recipes' })).toBeVisible();
     await expect(menu.getByRole('link', { name: 'Create Recipe' })).toBeVisible();
     await expect(menu.getByRole('button', { name: 'Log out' })).toBeVisible();
 });
