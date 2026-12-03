@@ -22,6 +22,8 @@ services:
     environment:
       - DEBUG=false
       - PYTHONPATH=/usr/src/app
+      - ARG_SECRET_KEY=dev_secret_key
+      - ARG_DUMMY_HASH=dev_dummy_hash
     env_file:
       - path: ./.env
         required: true
