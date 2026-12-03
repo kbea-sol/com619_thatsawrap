@@ -11,36 +11,67 @@ function HomePage() {
     const [userRecipes, setUserRecipes] = useState([]);
     const [userFavouriteRecipes, setUserFavouriteRecipes] = useState([]);
 
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+    const [retryCount, setRetryCount] = useState(0);
+
     useEffect(() => {
         let isCurrent = true;
 
-        if (!currentUser) {
-            setUserRecipes([]);
-            setUserFavouriteRecipes([]);
-        }
-
         async function loadPageData() {
-            const recipes = await getAllRecipes();
-            if (!isCurrent) return;
-            setAllRecipes(recipes)
+            setLoading(true);
+            setError(null);
 
-            if (!currentUser) return;
+            if (!currentUser) {
+                setUserRecipes([]);
+                setUserFavouriteRecipes([]);
+            }
 
-            const currentUserRecipes = await getUsersRecipes();
-            if (!isCurrent) return;
-            setUserRecipes(currentUserRecipes)
+            try {
+                const recipes = await getAllRecipes();
+                if (!isCurrent) return;
+                setAllRecipes(recipes);
 
-            const favouriteRecipes = await getUsersFavouriteRecipes();
-            if (!isCurrent) return;
-            setUserFavouriteRecipes(favouriteRecipes);
+                if (!currentUser) return;
+
+                const [currentUserRecipes, favouriteRecipes] = await Promise.all([
+                    getUsersRecipes(),
+                    getUsersFavouriteRecipes()
+                ]);
+                if (!isCurrent) return;
+                setUserRecipes(currentUserRecipes);
+                setUserFavouriteRecipes(favouriteRecipes);
+            } catch (err) {
+                if (!isCurrent) return;
+                console.error('Failed to load homepage:', err);
+                setError(
+                    err.message || 'An unexpected error occurred while loading the homepage.'
+                );
+            } finally {
+                if (isCurrent) {
+                    setLoading(false);
+                }
+            }
         }
 
-        loadPageData()
+        loadPageData();
 
         return () => {
             isCurrent = false;
         };
-    }, [currentUser]);
+    }, [currentUser, retryCount]);
+    if(loading){
+        return <p>Loading Homepage...</p>
+    }
+
+    if(error){
+        return (
+            <div className="auth-error" role="alert">
+                <p>{error}</p>
+                <button onClick={() => setRetryCount(count => count + 1)}>Try again</button>
+            </div>
+        )
+    }
 
     return (
         <div className='page-container'>

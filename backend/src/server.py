@@ -5,7 +5,10 @@ import base64
 
 import uvicorn
 import json
-from fastapi import FastAPI, Depends, Response, Form, File, UploadFile
+import logging
+from fastapi import FastAPI, Depends, Response, Form, File, UploadFile, Request
+from fastapi.responses import JSONResponse
+from fastapi.exceptions import ResponseValidationError
 from fastapi.security import OAuth2PasswordRequestForm
 from fastapi.encoders import jsonable_encoder
 from typing import Annotated
@@ -33,7 +36,7 @@ import src.controller.controllers as controllers
 import src.auth.session_auth as session_auth
 import src.http_exceptions as http_exceptions
 
-
+logger = logging.getLogger(__name__)
 
 DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
 
@@ -190,6 +193,17 @@ def get_user_avatar(
         media_type="image/jpeg"
     )
 
+
+# helper for recipes
+def check_recipe_access(recipe: Recipe, user: User | None):
+    """
+    Private recipes can only be accessed by their owner.
+    Public recipes can be accessed by anyone.
+    """
+    if recipe.is_private:
+        if user is None or user.account_id != recipe.created_by_account:
+            raise http_exceptions.FORBIDDEN_EXCEPTION
+
 @app.get("/api/recipes")
 def list_recipes(dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)]):
     recipe = dao.get_all_public_recipes()
@@ -212,20 +226,21 @@ async def create_recipe(
     steps_in: Annotated[str, Form(...)],
     image_in: Annotated[UploadFile | None, File()] = None
 ):
-    
-    ingredients_data = json.loads(ingredients_in)
-    steps_data = json.loads(steps_in)
-    
-    image_data = await image_in.read() if image_in else None
+    try:
+        ingredients_data = json.loads(ingredients_in)
+        steps_data = json.loads(steps_in)
+        
+        image_data = await image_in.read() if image_in else None
 
-    recipe = RecipeRequest(
-        title=title_in,
-        image_blob=image_data,
-        is_private=is_private_in,
-        ingredients=[IngredientRequest(**ingredient) for ingredient in ingredients_data],
-        steps=[Step(**step) for step in steps_data],
-    )
-
+        recipe = RecipeRequest(
+            title=title_in,
+            image_blob=image_data,
+            is_private=is_private_in,
+            ingredients=[IngredientRequest(**ingredient) for ingredient in ingredients_data],
+            steps=[Step(**step) for step in steps_data],
+        )
+    except Exception as e:
+        raise http_exceptions.INVALID_RECIPE_DETAILS
     try:
         created_recipe_id = recipe_dao.create_recipe(recipe, user.account_id)
     except Exception as e:
@@ -253,8 +268,7 @@ def get_recipe(
     recipe = recipe_dao.get_recipe_by_id(recipe_id)
 
     # Check the privacy settings
-    if recipe.is_private and account_id != recipe.created_by_account:
-        raise http_exceptions.FORBIDDEN_EXCEPTION
+    check_recipe_access(recipe, user)
 
     recipe_response = RecipeResponse(
         recipe = recipe,
@@ -350,9 +364,22 @@ async def update_recipe(
 @app.delete("/api/recipes/{recipe_id}")
 def delete_recipe(
     recipe_id: int,
-    recipe_dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)]
+    recipe_dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)],
+    user: Annotated[User, Depends(session_auth.get_current_user)]
 ) -> CommonResponse: 
+    #Extract user id
+    account_id = user.account_id
+
+    # Grab the recipe
+    current_recipe = recipe_dao.get_recipe_by_id(recipe_id)
+
+    # Check the privacy settings
+    if account_id != current_recipe.created_by_account:
+        raise http_exceptions.FORBIDDEN_EXCEPTION
+
+    # and delete
     result = recipe_dao.delete_recipe_by_id(recipe_id)
+
     return CommonResponse(success=result, message="")
 
 
@@ -375,11 +402,16 @@ def get_recipe_photo(recipe_id: int): # pragma: no cover
 def like_recipe(
         recipe_id: int,
         user: Annotated[User, Depends(session_auth.get_current_user)],
-        like_dao: Annotated[LikeDao, Depends(daos.get_like_dao)]
+        like_dao: Annotated[LikeDao, Depends(daos.get_like_dao)],
+        recipe_dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)]
     ) -> CommonResponse:
 
+    recipe = recipe_dao.get_recipe_by_id(recipe_id)
+
+    check_recipe_access(recipe, user)
+
     result = like_dao.like_recipe(recipe_id, user.account_id)
-        
+
     return CommonResponse(
         success=result, 
         message=""
@@ -390,8 +422,13 @@ def like_recipe(
 def unlike_recipe(
         recipe_id: int,
         user: Annotated[User, Depends(session_auth.get_current_user)],
-        like_dao: Annotated[LikeDao, Depends(daos.get_like_dao)]
+        like_dao: Annotated[LikeDao, Depends(daos.get_like_dao)],
+        recipe_dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)]
     ) -> CommonResponse:
+
+    recipe = recipe_dao.get_recipe_by_id(recipe_id)
+
+    check_recipe_access(recipe, user)
 
     result = like_dao.unlike_recipe(recipe_id, user.account_id)
         
@@ -405,7 +442,12 @@ def unlike_recipe(
 def favourite_recipe(
         recipe_id: int,
         user: Annotated[User, Depends(session_auth.get_current_user)],
-        fav_dao: Annotated[FavouriteDao, Depends(daos.get_favourite_dao)]):
+        fav_dao: Annotated[FavouriteDao, Depends(daos.get_favourite_dao)],
+        recipe_dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)]):
+
+    recipe = recipe_dao.get_recipe_by_id(recipe_id)
+
+    check_recipe_access(recipe, user)
 
     result = fav_dao.favourite_recipe(recipe_id, user.account_id)
         
@@ -419,7 +461,12 @@ def favourite_recipe(
 def unfavourite_recipe(
         recipe_id: int,
         user: Annotated[User, Depends(session_auth.get_current_user)],
-        fav_dao: Annotated[FavouriteDao, Depends(daos.get_favourite_dao)]):
+        fav_dao: Annotated[FavouriteDao, Depends(daos.get_favourite_dao)],
+        recipe_dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)]):
+
+    recipe = recipe_dao.get_recipe_by_id(recipe_id)
+
+    check_recipe_access(recipe, user)
 
     result = fav_dao.unfavourite_recipe(recipe_id, user.account_id)
         
@@ -441,14 +488,23 @@ def add_comment(
     recipe_id: int,
     comment: CommentRequest,
     user: Annotated[User, Depends(session_auth.get_current_user)],
-    comment_dao: Annotated[CommentDao, Depends(daos.get_comment_dao)]
+    comment_dao: Annotated[CommentDao, Depends(daos.get_comment_dao)],
+    recipe_dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)]
 ) -> CommonResponse:
+
+    recipe = recipe_dao.get_recipe_by_id(recipe_id)
+
+    check_recipe_access(recipe, user)
 
     result = comment_dao.add_comment(
         recipe_id,
         user.account_id,
         comment.comment_text
     )
+
+
+    if not result:
+        raise http_exceptions.COMMENT_ADD_EXCEPTION
 
     return CommonResponse(
         success=result,
@@ -458,23 +514,71 @@ def add_comment(
 
 @app.put("/api/comments/{comment_id}")
 def edit_comment(
+    user: Annotated[User, Depends(session_auth.get_current_user)],
     comment_id: int,
     comment: CommentRequest,
-    comment_dao: Annotated[CommentDao, Depends(daos.get_comment_dao)]#
+    comment_dao: Annotated[CommentDao, Depends(daos.get_comment_dao)],
+    recipe_dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)]
 ) -> CommonResponse:
-    
+
+    #Extract user id
+    user_id = user.account_id
+
+    #retrieve comment details
+    comm = comment_dao.get_comment(comment_id)
+
+    #validate the comment exists
+    if comm is None:
+        raise http_exceptions.COMMENT_NOT_FOUND_EXCEPTION
+
+    # Check for matching account
+    if user_id != comm.account_id:
+        raise http_exceptions.FORBIDDEN_EXCEPTION
+
+    # Check recipe privacy
+    recipe = recipe_dao.get_recipe_by_id(comm.recipe_id)
+    check_recipe_access(recipe, user)
+
+    #and edit
     result = comment_dao.edit_comment(comment_id, comment.comment_text)
+
+    if not result:
+        raise http_exceptions.COMMENT_UPDATE_EXCEPTION
+
     return CommonResponse(success=result, message="")
     
 
 
 @app.delete("/api/comments/{comment_id}")
 def delete_comment(
+        user: Annotated[User, Depends(session_auth.get_current_user)],
         comment_id: int,
-        comment_dao: Annotated[CommentDao, Depends(daos.get_comment_dao)]
+        comment_dao: Annotated[CommentDao, Depends(daos.get_comment_dao)],
+        recipe_dao: Annotated[RecipeDao, Depends(daos.get_recipe_dao)]
     ) -> CommonResponse: 
-    
+
+    #Extract user id
+    user_id = user.account_id
+
+    comment = comment_dao.get_comment(comment_id)
+
+    if comment is None:
+        raise http_exceptions.COMMENT_NOT_FOUND_EXCEPTION
+
+    # Check the privacy settings
+    if user_id != comment.account_id:
+        raise http_exceptions.FORBIDDEN_EXCEPTION
+
+    # Check recipe privacy
+    recipe = recipe_dao.get_recipe_by_id(comment.recipe_id)
+    check_recipe_access(recipe, user)
+
+    #and delete
     result = comment_dao.delete_comment(comment_id)
+
+    if not result:
+        raise http_exceptions.COMMENT_DELETE_EXCEPTION
+
     return CommonResponse(success=result, message="")
 
 @app.get("/api/measurement-options")
@@ -493,6 +597,44 @@ def get_measurement_options(
 
     # Return the result
     return measurement_options
+
+@app.exception_handler(ResponseValidationError)
+async def response_validation_exception_handler(
+    request: Request,
+    exc: ResponseValidationError
+):
+    logger.error(
+        "Response validation failed for %s %s: %s",
+        request.method,
+        request.url.path,
+        exc.errors()
+    )
+
+    return JSONResponse(
+        status_code=500,
+        content={
+            "detail": "An unexpected error occurred."
+        }
+    )
+
+
+@app.exception_handler(Exception)
+async def general_exception_handler(
+    request: Request,
+    exc: Exception
+):
+    logger.exception(
+        "Unhandled exception on %s %s",
+        request.method,
+        request.url.path
+    )
+
+    return JSONResponse(
+        status_code=500,
+        content={
+            "detail": "An unexpected error occurred."
+        }
+    )
     
 
 def main(argv=sys.argv[1:]): # pragma: no cover 
