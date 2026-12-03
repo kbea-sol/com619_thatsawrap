@@ -3,6 +3,13 @@
 #image to use as skeleton
 FROM python:3
 
+#pass in environment variables as arguments
+ARG ARG_SECRET_KEY
+ENV LOGIN_SECRET_KEY=${ARG_SECRET_KEY}
+
+ARG ARG_DUMMY_HASH
+ENV LOGIN_DUMMY_HASH=${ARG_DUMMY_HASH}
+
 #in app dir
 WORKDIR /usr/src/app
 
