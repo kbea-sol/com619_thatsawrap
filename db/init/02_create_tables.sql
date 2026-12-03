@@ -44,12 +44,14 @@ CREATE TABLE recipe (
 
 -- 2FK
 
+
 CREATE TABLE recipe_ingredient (
     recipe_id INTEGER NOT NULL
     REFERENCES recipe (recipe_id) ON DELETE CASCADE,
     ingredient_id INTEGER NOT NULL
     REFERENCES ingredient (ingredient_id),
-    metric_quantity NUMERIC NOT NULL CHECK (metric_quantity > 0),
+    --Round metric quantity to 2dp
+    metric_quantity NUMERIC(12, 2) NOT NULL CHECK (metric_quantity > 0),
     sort_order INTEGER NOT NULL CHECK (sort_order > 0),
     PRIMARY KEY (recipe_id, ingredient_id),
 
