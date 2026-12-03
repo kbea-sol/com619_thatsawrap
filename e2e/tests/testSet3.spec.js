@@ -186,7 +186,7 @@ test('no image errors', async ({ page }) => {
 });
 
 // test that changing units changes the options presented to the user
-test('logged in user can create a recipe', async ({ page }) => {
+test('logged in user can change unit preference', async ({ page }) => {
 
     // log in and go to create recipe page
     await login(page, 'testuser', 'testpass123')
@@ -203,7 +203,9 @@ test('logged in user can create a recipe', async ({ page }) => {
     // add ingredient and display measurement options
     await page.getByRole('button', { name: '+ Add ingredient' }).click();
     // check that metric unit is displayed
-    await expect(page.getByText('ml')).toBeVisible();
+    const measurement = page.getByRole('combobox', { name: 'Measurement for ingredient 1' });
+    await measurement.selectOption('ml');
+    await expect(measurement).toHaveValue('ml');
     // close measurement options dropdown
 
     // swap units to imperial
@@ -211,7 +213,7 @@ test('logged in user can create a recipe', async ({ page }) => {
     await page.getByRole('checkbox', { name: 'Toggle unit type'}).uncheck();
     
     // check that imperial unit is displayed
-    await page.getByRole('combobox', { name: 'Measurement for ingredient 1' }).selectOption('0z');
+    await page.getByRole('combobox', { name: 'Measurement for ingredient 1' }).selectOption('oz');
 
     
 });
