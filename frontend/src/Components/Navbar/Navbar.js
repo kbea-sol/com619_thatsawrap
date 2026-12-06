@@ -39,7 +39,6 @@ function Navbar() {
                     {user ? (
                         <>
                             <li><Link to="/profile">My Profile</Link></li>
-                            <li><Link to="/">Saved Recipes</Link></li>
                             <li><Link to="/create-recipe">Create Recipe</Link></li>
                         </>
                     ) : (

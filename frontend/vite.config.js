@@ -41,6 +41,14 @@ export default defineConfig({
         statements: 70,
       },
     },
+  },  
+  
+  build: {
+    rolldownOptions: {
+      moduleTypes: {
+        '.js': 'jsx',
+      },
+    },
   },
 
   server: {

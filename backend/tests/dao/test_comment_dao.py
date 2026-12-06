@@ -7,13 +7,76 @@ from src.models.comment import Comment
 from tests.fakes.fake_database import FakeDatabase
 
 
+def test_get_comment_successful():
+    comment_id = 1
+    created_at = datetime(2026, 11, 8, 12, 0, 0)
+
+    row = (comment_id, 42, 1, "Aidan", "Absolutely delicious!", created_at)
+
+    db = FakeDatabase()
+    db.mock_fetchone(row)
+
+    dao = CommentDao(db.get_connection())
+    result = dao.get_comment(comment_id)
+
+    db.connection.execute.assert_called_once_with(
+        """
+            SELECT 
+                c.comment_id,
+                c.recipe_id,
+                a.account_id AS account_id,
+                a.username AS account_username,
+                c.comment_text,
+                c.created_at
+            FROM comment c
+            JOIN account a
+                ON c.account_id = a.account_id
+            WHERE c.comment_id = %s
+            """,
+        (comment_id,)
+    )
+    db._cursor.fetchone.assert_called_once_with()
+
+    assert result == Comment(
+        comment_id, 42, 1, "Aidan", "Absolutely delicious!", created_at
+    )
+
+def test_get_comment_not_found():
+    comment_id = 100
+
+    db = FakeDatabase()
+    db.mock_fetchone(None)
+
+    dao = CommentDao(db.get_connection())
+    result = dao.get_comment(comment_id)
+
+    db.connection.execute.assert_called_once_with(
+        """
+            SELECT 
+                c.comment_id,
+                c.recipe_id,
+                a.account_id AS account_id,
+                a.username AS account_username,
+                c.comment_text,
+                c.created_at
+            FROM comment c
+            JOIN account a
+                ON c.account_id = a.account_id
+            WHERE c.comment_id = %s
+            """,
+        (comment_id,)
+    )
+    db._cursor.fetchone.assert_called_once_with()
+
+    assert result is None
+
 def test_get_comments_for_recipe_successful():
     recipe_id = 42
     created_at = datetime(2026, 11, 8, 12, 0, 0)
 
     rows = [
-        (1, recipe_id, "Aidan", "Absolutely delicious!", created_at),
-        (2, recipe_id, "Kathryn", "Great recipe!", created_at)
+        (1, recipe_id, 1, "Aidan", "Absolutely delicious!", created_at),
+        (2, recipe_id, 2, "Kathryn", "Great recipe!", created_at)
     ]
 
     db = FakeDatabase()
@@ -23,10 +86,11 @@ def test_get_comments_for_recipe_successful():
     result = dao.get_comments_for_recipe(recipe_id)
 
     db.connection.execute.assert_called_once_with(
-        """
+            """
             SELECT 
                 c.comment_id,
                 c.recipe_id,
+                a.account_id AS account_id,
                 a.username AS account_username,
                 c.comment_text,
                 c.created_at
@@ -41,8 +105,8 @@ def test_get_comments_for_recipe_successful():
     db._cursor.fetchall.assert_called_once_with()
 
     assert result == [
-        Comment(1, recipe_id, "Aidan", "Absolutely delicious!", created_at),
-        Comment(2, recipe_id, "Kathryn", "Great recipe!", created_at)
+        Comment(1, recipe_id, 1, "Aidan", "Absolutely delicious!", created_at),
+        Comment(2, recipe_id, 2, "Kathryn", "Great recipe!", created_at)
     ]
 
 
@@ -56,10 +120,11 @@ def test_get_comments_for_recipe_with_none():
     result = dao.get_comments_for_recipe(recipe_id)
 
     db.connection.execute.assert_called_once_with(
-        """
+            """
             SELECT 
                 c.comment_id,
                 c.recipe_id,
+                a.account_id AS account_id,
                 a.username AS account_username,
                 c.comment_text,
                 c.created_at
@@ -69,7 +134,7 @@ def test_get_comments_for_recipe_with_none():
             WHERE c.recipe_id = %s
             ORDER BY c.created_at DESC;
             """,
-        (recipe_id,)
+    (recipe_id,)
     )
     db._cursor.fetchall.assert_called_once_with()
 

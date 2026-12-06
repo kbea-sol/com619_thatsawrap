@@ -51,13 +51,19 @@ function CreateEditRecipe() {
           setImagePreview(`data:image/webp;base64,${data.recipe.image_blob}`);
         }
       })
-      .catch((error) => console.error(error));
+      .catch((error) => {
+        console.error(error)
+        setError(error.message);
+      });
   }, [recipe_id, isEditing]);
   
   useEffect(() => {
     getMeasurementOptions()
       .then((data) => setMeasurement_options(data))
-      .catch((error) => console.error(error));
+      .catch((error) => {
+        console.error(error)
+        setError(error.message);
+      });
   }, []);
 
   const imageInputRef = useRef(null);

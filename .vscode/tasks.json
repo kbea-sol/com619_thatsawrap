@@ -38,7 +38,7 @@
       "problemMatcher": []
     },
     {
-      "label": "Launch Compose",
+      "label": "Launch Dev Environment",
       "type": "shell",
       "command": "docker compose -f compose.dev.yaml up -d --build --remove-orphans",
       "options": {
@@ -47,7 +47,7 @@
       "problemMatcher": []
     },
     {
-      "label": "Stop Compose",
+      "label": "Stop Dev Environment",
       "type": "shell",
       "command": "docker compose -f compose.dev.yaml down",
       "options": {
@@ -56,7 +56,7 @@
       "problemMatcher": []
     },
     {
-      "label": "Restart Compose",
+      "label": "Restart Dev Environment",
       "type": "shell",
       "command": "docker compose -f compose.dev.yaml down -v; docker compose -f compose.dev.yaml up -d --build --remove-orphans",
       "options": {
@@ -65,7 +65,7 @@
       "problemMatcher": []
     },
     {
-      "label": "Delete Environment",
+      "label": "Delete Dev Environment",
       "type": "shell",
       "command": "docker compose -f compose.dev.yaml down -v",
       "options": {
@@ -103,9 +103,45 @@
     {
       "label": "Run E2E Tests",
       "type": "shell",
-      "command": "npx playwright test",
+      "command": "docker compose -f compose.e2e.yaml run --rm playwright",
       "options": {
-          "cwd": "${workspaceFolder}/e2e"
+          "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Launch Prod Environment",
+      "type": "shell",
+      "command": "docker compose -f compose.prod.yaml up -d --build --remove-orphans",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Stop Prod Environment",
+      "type": "shell",
+      "command": "docker compose -f compose.prod.yaml down",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Restart Prod Environment",
+      "type": "shell",
+      "command": "docker compose -f compose.prod.yaml down; docker compose -f compose.prod.yaml up -d --build --remove-orphans",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Delete Prod Environment",
+      "type": "shell",
+      "command": "docker compose -f compose.prod.yaml down -v",
+      "options": {
+        "cwd": "${workspaceFolder}"
       },
       "problemMatcher": []
     }

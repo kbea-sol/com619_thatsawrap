@@ -1,32 +1,77 @@
 import RecipeCard from "../../Components/RecipeCard/RecipeCard"
-import { getAllRecipes, getCurrentUser, getUsersFavouriteRecipes, getUsersRecipes } from './HomePageService';
+import { getAllRecipes, getUsersFavouriteRecipes, getUsersRecipes } from './HomePageService';
+import { useAuthContext } from '../../api/auth/AuthContext';
 import './HomePage.css'
 import { useEffect, useState } from "react";
 
 function HomePage() {
 
+    const { user: currentUser } = useAuthContext();
     const [allRecipes, setAllRecipes] = useState([]);
-    const [currentUser, setCurrentUser] = useState([]);
     const [userRecipes, setUserRecipes] = useState([]);
     const [userFavouriteRecipes, setUserFavouriteRecipes] = useState([]);
 
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+    const [retryCount, setRetryCount] = useState(0);
+
     useEffect(() => {
+        let isCurrent = true;
+
         async function loadPageData() {
-            const recipes = await getAllRecipes();
-            setAllRecipes(recipes)
+            setLoading(true);
+            setError(null);
 
-            const user = await getCurrentUser();
-            setCurrentUser(user)
-            
-            const currentUserRecipes = await getUsersRecipes();
-            setUserRecipes(currentUserRecipes)
+            if (!currentUser) {
+                setUserRecipes([]);
+                setUserFavouriteRecipes([]);
+            }
 
-            const favouriteRecipes = await getUsersFavouriteRecipes();
-            setUserFavouriteRecipes(favouriteRecipes);
+            try {
+                const recipes = await getAllRecipes();
+                if (!isCurrent) return;
+                setAllRecipes(recipes);
+
+                if (!currentUser) return;
+
+                const [currentUserRecipes, favouriteRecipes] = await Promise.all([
+                    getUsersRecipes(),
+                    getUsersFavouriteRecipes()
+                ]);
+                if (!isCurrent) return;
+                setUserRecipes(currentUserRecipes);
+                setUserFavouriteRecipes(favouriteRecipes);
+            } catch (err) {
+                if (!isCurrent) return;
+                console.error('Failed to load homepage:', err);
+                setError(
+                    err.message || 'An unexpected error occurred while loading the homepage.'
+                );
+            } finally {
+                if (isCurrent) {
+                    setLoading(false);
+                }
+            }
         }
 
-        loadPageData()
-    }, []);
+        loadPageData();
+
+        return () => {
+            isCurrent = false;
+        };
+    }, [currentUser, retryCount]);
+    if(loading){
+        return <p>Loading Homepage...</p>
+    }
+
+    if(error){
+        return (
+            <div className="auth-error" role="alert">
+                <p>{error}</p>
+                <button onClick={() => setRetryCount(count => count + 1)}>Try again</button>
+            </div>
+        )
+    }
 
     return (
         <div className='page-container'>

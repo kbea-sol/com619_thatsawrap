@@ -1,18 +1,21 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import HomePage from './HomePage';
+import { useAuthContext } from '../../api/auth/AuthContext';
 
 // mock all api calls
 import {
     getAllRecipes,
-    getCurrentUser,
     getUsersRecipes,
     getUsersFavouriteRecipes
 } from './HomePageService'
 
+vi.mock('../../api/auth/AuthContext', () => ({
+    useAuthContext: vi.fn()
+}));
+
 vi.mock('./HomePageService', () => ({
     getAllRecipes: vi.fn(),
-    getCurrentUser: vi.fn(),
     getUsersRecipes: vi.fn(),
     getUsersFavouriteRecipes: vi.fn()
 }));
@@ -47,30 +50,37 @@ beforeEach(() => {
         }
     ,]);
 
-    // set other return values to mock guest user
-    getCurrentUser.mockResolvedValue(null);
+    useAuthContext.mockReturnValue({ user: null });
     getUsersRecipes.mockResolvedValue([]);
     getUsersFavouriteRecipes.mockResolvedValue([]);
 })
 
 describe('HomePage', () => {
 
-  it('displays banner image', () => {
+  it('displays banner image', async () => {
     render(<HomePage />);
 
-    expect(screen.getByRole('img')).toBeInTheDocument();
+    expect(
+        await screen.findByRole('img', {
+            name: 'Yorkshire Pudding Wrap'
+        })
+    ).toBeInTheDocument();
   });
 
-  it('displays banner test', () => {
+  it('displays banner text', async () => {
     render(<HomePage />);
 
-    expect(screen.getByText("Wrap yourself in joy")).toBeInTheDocument();
+    expect(
+        await screen.findByText('Wrap yourself in joy')
+    ).toBeInTheDocument();
   });
 
-  it('displays all recipes heading', () => {
+  it('displays all recipes heading', async () => {
     render(<HomePage />);
 
-    expect(screen.getByText("All recipes")).toBeInTheDocument();
+    expect(
+        await screen.findByText('All recipes')
+    ).toBeInTheDocument();
   });
 
   it('displays all recipes from getAllRecipes', async () => {
@@ -92,7 +102,7 @@ describe('HomePage', () => {
 
   it('displays user recipes when available', async () => {
 
-    getCurrentUser.mockResolvedValue(1);
+    useAuthContext.mockReturnValue({ user: { username: 'testuser' } });
     
     getUsersRecipes.mockResolvedValue([
         {
@@ -122,7 +132,7 @@ describe('HomePage', () => {
   });
 
   it('displays user favourite recipes when available', async () => {
-    getCurrentUser.mockResolvedValue(1);
+    useAuthContext.mockReturnValue({ user: { username: 'testuser' } });
 
     getUsersFavouriteRecipes.mockResolvedValue([
         {
@@ -149,5 +159,109 @@ describe('HomePage', () => {
     expect(await screen.findByText("Recipe 6")).toBeInTheDocument();
 
   });
+
+  it('hides user recipes when the user logs out', async () => {
+    useAuthContext.mockReturnValue({ user: { username: 'testuser' } });
+    getUsersRecipes.mockResolvedValue([
+      {
+        "recipe_id": 3,
+        "recipe_title": "Private recipe",
+        "recipe_image_blob": "SeCrEtEnCoDeDwRaP",
+        "username": "testuser",
+      }
+    ]);
+
+    const { rerender } = render(<HomePage />);
+    expect(await screen.findByText('Private recipe')).toBeInTheDocument();
+
+    useAuthContext.mockReturnValue({ user: null });
+    rerender(<HomePage />);
+
+    expect(await screen.findByText('Log in to view your recipes and your favourites!'))
+      .toBeInTheDocument();
+    expect(screen.queryByText('Private recipe')).not.toBeInTheDocument();
+  });
+
+
+  it('displays an error when fetching all recipes fails', async () => {
+    getAllRecipes.mockRejectedValueOnce(
+      new Error('Failed to fetch recipes')
+    );
+
+    render(<HomePage />);
+
+    expect(await screen.findByRole('alert'))
+      .toHaveTextContent('Failed to fetch recipes');
+
+    expect(screen.getByRole('button', { name: 'Try again' }))
+      .toBeInTheDocument();
+  });
+
+  it('does not fetch personal recipes for a guest', async () => {
+    render(<HomePage />);
+
+    expect(await screen.findByText('Log in to view your recipes and your favourites!'))
+      .toBeInTheDocument();
+    expect(getUsersRecipes).not.toHaveBeenCalled();
+    expect(getUsersFavouriteRecipes).not.toHaveBeenCalled();
+  });
+
+  it('displays an error when fetching user recipes fails', async () => {
+    useAuthContext.mockReturnValue({ user: { username: 'testuser' } });
+
+    getUsersRecipes.mockRejectedValueOnce(
+      new Error('Failed to fetch user recipes')
+    );
+
+    render(<HomePage />);
+
+    expect(await screen.findByRole('alert'))
+      .toHaveTextContent('Failed to fetch user recipes');
+  });
+
+  it('displays an error when fetching favourite recipes fails', async () => {
+    useAuthContext.mockReturnValue({ user: { username: 'testuser' } });
+
+    getUsersRecipes.mockResolvedValue([]);
+
+    getUsersFavouriteRecipes.mockRejectedValueOnce(
+      new Error('Failed to fetch favourite recipes')
+    );
+
+    render(<HomePage />);
+
+    expect(await screen.findByRole('alert'))
+      .toHaveTextContent('Failed to fetch favourite recipes');
+  });
+
+  it('retries loading homepage data when Try again is clicked', async () => {
+    getAllRecipes
+      .mockRejectedValueOnce(new Error('Network error'))
+      .mockResolvedValueOnce([
+        {
+          recipe_id: 1,
+          recipe_title: 'Successfully Loaded Recipe'
+        }
+      ]);
+
+    render(<HomePage />);
+
+    // Wait for the initial error
+    expect(await screen.findByRole('alert'))
+      .toHaveTextContent('Network error');
+
+    // Retry
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Try again' })
+    );
+
+    // Check that the homepage loads successfully
+    expect(
+      await screen.findByText('Successfully Loaded Recipe')
+    ).toBeInTheDocument();
+
+    expect(getAllRecipes).toHaveBeenCalledTimes(2);
+  });
+
 
 });
