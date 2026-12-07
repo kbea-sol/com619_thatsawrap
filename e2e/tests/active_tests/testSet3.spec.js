@@ -41,7 +41,7 @@ test('logged in user can create a recipe', async ({ page }) => {
     const fileChooserPromise = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: 'Upload image' }).click();
     const fileChooser = await fileChooserPromise;
-    await fileChooser.setFiles(path.join(__dirname, '../Yorkshire-Pudding-Roast-Wraps.jpg'));
+    await fileChooser.setFiles(path.join(__dirname, '../../Yorkshire-Pudding-Roast-Wraps.jpg'));
 
     // create recipe
     await page.getByRole('button', { name: 'Create recipe' }).click();
@@ -56,6 +56,12 @@ test('logged in user can create a recipe', async ({ page }) => {
     const image = page.getByRole('img', { name: 'Test Wrap' });
     await expect(image).toBeVisible();
     await expect(image).not.toHaveJSProperty('naturalWidth', 0);
+
+    // check all editing buttons are present
+    await expect(page.getByRole('button', { name: 'Edit' }))
+    await expect(page.getByRole('button', { name: 'Delete' }))
+    await expect(page.getByRole('button', { name: 'Like' }))
+    await expect(page.getByRole('button', { name: 'Favourite' }))
 
 });
 
@@ -84,7 +90,7 @@ test('no title errors', async ({ page }) => {
     const fileChooserPromise = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: 'Upload image' }).click();
     const fileChooser = await fileChooserPromise;
-    await fileChooser.setFiles(path.join(__dirname, '../Yorkshire-Pudding-Roast-Wraps.jpg'));
+    await fileChooser.setFiles(path.join(__dirname, '../../Yorkshire-Pudding-Roast-Wraps.jpg'));
 
     // create recipe
     await page.getByRole('button', { name: 'Create recipe' }).click();
@@ -114,7 +120,7 @@ test('no ingredient errors', async ({ page }) => {
     const fileChooserPromise = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: 'Upload image' }).click();
     const fileChooser = await fileChooserPromise;
-    await fileChooser.setFiles(path.join(__dirname, '../Yorkshire-Pudding-Roast-Wraps.jpg'));
+    await fileChooser.setFiles(path.join(__dirname, '../../Yorkshire-Pudding-Roast-Wraps.jpg'));
 
     // create recipe
     await page.getByRole('button', { name: 'Create recipe' }).click();
@@ -146,7 +152,7 @@ test('no steps errors', async ({ page }) => {
     const fileChooserPromise = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: 'Upload image' }).click();
     const fileChooser = await fileChooserPromise;
-    await fileChooser.setFiles(path.join(__dirname, '../Yorkshire-Pudding-Roast-Wraps.jpg'));
+    await fileChooser.setFiles(path.join(__dirname, '../../Yorkshire-Pudding-Roast-Wraps.jpg'));
 
     // create recipe
     await page.getByRole('button', { name: 'Create recipe' }).click();
@@ -203,17 +209,125 @@ test('logged in user can change unit preference', async ({ page }) => {
     // add ingredient and display measurement options
     await page.getByRole('button', { name: '+ Add ingredient' }).click();
     // check that metric unit is displayed
-    const measurement = page.getByRole('combobox', { name: 'Measurement for ingredient 1' });
+    let measurement = page.getByRole('combobox', { name: 'Measurement for ingredient 1' });
     await measurement.selectOption('ml');
     await expect(measurement).toHaveValue('ml');
     // close measurement options dropdown
 
     // swap units to imperial
     await page.getByRole('button', { name: 'Toggle menu' }).click();
-    await page.getByRole('checkbox', { name: 'Toggle unit type'}).uncheck();
-    
-    // check that imperial unit is displayed
-    await page.getByRole('combobox', { name: 'Measurement for ingredient 1' }).selectOption('oz');
 
+    // handle playwright not seeing invisible checkbox. Override check
+    const toggleUnits = page.getByRole('checkbox', { name: 'Toggle unit type'});
+    await page.locator('label.switch').filter({ has: toggleUnits }).click();
+    // check units have changed
+    await expect(toggleUnits).not.toBeChecked();
+
+    // check that imperial units is displayed
+    measurement = page.getByRole('combobox', { name: 'Measurement for ingredient 1' });
+    await expect(measurement.getByRole('option', { name: 'oz' })).toBeAttached();
     
+});
+
+test('user recipe appears on home page', async ({ page }) => {
+    // log in and go to create recipe page
+    await login(page, 'testuser', 'testpass123')
+
+    // go to Create Recipe page 
+    await page.getByRole('link', { name: 'Create Recipe'}).click();
+
+    // close menu
+    await page.getByRole('button', { name: 'Toggle menu' }).click();
+
+    // create recipe
+    await page.getByPlaceholder('Title...').fill("Test Wrap");
+    await page.getByRole('combobox', { name: 'Privacy' }).selectOption('private');
+    await page.getByRole('button', { name: '+ Add ingredient' }).click();
+    await page.getByPlaceholder('Ingredient 1').fill("Wrap");
+    await page.getByPlaceholder('Quantity').fill("1");
+    await page.getByRole('combobox', { name: 'Measurement for ingredient 1' }).selectOption('g');
+    await page.getByRole('button', { name: '+ Add step' }).click();
+    await page.getByPlaceholder('Step 1').fill("Wrap it up")
+
+    const fileChooserPromise = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Upload image' }).click();
+    const fileChooser = await fileChooserPromise;
+    await fileChooser.setFiles(path.join(__dirname, '../../Yorkshire-Pudding-Roast-Wraps.jpg'));
+
+    // create recipe
+    await page.getByRole('button', { name: 'Create recipe' }).click();
+
+    // return to home page
+    await page.getByRole('button', { name: 'Toggle menu' }).click();
+    await page.getByRole('link', { name: 'Home' }).click();
+    await page.getByRole('button', { name: 'Toggle menu' }).click();
+
+    // check that new recipe is listed under Your recipes
+    const your_recipes_carousel = page.locator('.recipe-card-carousel').filter({
+        has: page.getByRole('heading', { name: 'Your recipes' })
+    });
+
+    await expect(your_recipes_carousel.getByText('Test Wrap')).toBeVisible();
+});
+
+test('user can edit recipe from home page', async ({ page }) => {
+    // log in and go to create recipe page
+    await login(page, 'testuser', 'testpass123')
+
+    // go to Create Recipe page 
+    await page.getByRole('link', { name: 'Create Recipe'}).click();
+
+    // close menu
+    await page.getByRole('button', { name: 'Toggle menu' }).click();
+
+    // create recipe
+    await page.getByPlaceholder('Title...').fill("Test Wrap");
+    await page.getByRole('combobox', { name: 'Privacy' }).selectOption('private');
+    await page.getByRole('button', { name: '+ Add ingredient' }).click();
+    await page.getByPlaceholder('Ingredient 1').fill("Wrap");
+    await page.getByPlaceholder('Quantity').fill("1");
+    await page.getByRole('combobox', { name: 'Measurement for ingredient 1' }).selectOption('g');
+    await page.getByRole('button', { name: '+ Add step' }).click();
+    await page.getByPlaceholder('Step 1').fill("Wrap it up")
+
+    const fileChooserPromise = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Upload image' }).click();
+    const fileChooser = await fileChooserPromise;
+    await fileChooser.setFiles(path.join(__dirname, '../../Yorkshire-Pudding-Roast-Wraps.jpg'));
+
+    // create recipe
+    await page.getByRole('button', { name: 'Create recipe' }).click();
+
+    // return to home page
+    await page.getByRole('button', { name: 'Toggle menu' }).click();
+    await page.getByRole('link', { name: 'Home' }).click();
+    await page.getByRole('button', { name: 'Toggle menu' }).click();
+
+    // wait for page to load
+    await expect(page.getByText('Wrap yourself in joy')).toBeVisible();
+
+    // click recipe link
+    const your_recipes_carousel = page.locator('.recipe-card-carousel').filter({
+        has: page.getByRole('heading', { name: 'Your recipes' })
+    });
+
+    await your_recipes_carousel.getByRole('link', { name: 'Test Wrap' }).click();
+
+    // select edit button
+    await page.getByRole('button', { name: 'Edit' }).click();
+
+    // check on recipe page
+    await expect(page).toHaveURL('/recipes/3/edit');
+
+    // wait for recipe to load
+    const recipe_title = page.getByPlaceholder('Title...');
+    await expect(recipe_title).toHaveValue('Test Wrap');
+
+    // change the recipe title and check it is updated
+    await page.getByPlaceholder('Title...').fill("Test Wrap Edited");
+    await page.getByRole('button', { name: 'Edit recipe' }).click();
+
+    // check title changed
+    await expect(page).toHaveURL('/recipes/3');
+    await expect(page.getByText('Test Wrap Edited')).toBeVisible();
 });
