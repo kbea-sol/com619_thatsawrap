@@ -37,6 +37,11 @@ vi.mock('../../api/auth/AuthContext', () => ({
     user: { units: 'metric' }
   }))
 }));
+vi.mock('../../api/pref/PreferenceContext', () => ({
+  usePreferencesContext: vi.fn(() => ({
+    metricUnits: true
+  }))
+}));
 vi.mock('../../utils/convertImage', () => ({
   convertImage: vi.fn().mockImplementation(async (file) => file),
 }));

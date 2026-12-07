@@ -223,9 +223,9 @@ test('logged in user can change unit preference', async ({ page }) => {
     // check units have changed
     await expect(toggleUnits).not.toBeChecked();
 
-    // check that imperial units is displayed
+    // The imperial unit paired with ml (volume) is fl oz.
     measurement = page.getByRole('combobox', { name: 'Measurement for ingredient 1' });
-    await expect(measurement.getByRole('option', { name: 'oz' })).toBeAttached();
+    await expect(measurement.getByRole('option', { name: 'fl oz' })).toBeAttached();
     
 });
 

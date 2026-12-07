@@ -4,10 +4,12 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { addIngredient, addStep,  getMeasurementOptions, handleSubmit, removeIngredient, removeStep, updateIngredient, updateStep } from './CreateEditRecipeService';
 import {getRecipe} from '../DisplayRecipe/DisplayRecipeService'
 import { useAuthContext } from '../../api/auth/AuthContext';
+import { usePreferencesContext } from '../../api/pref/PreferenceContext';
 
 function CreateEditRecipe() {
   const navigate = useNavigate();
   const { user } = useAuthContext();
+  const { metricUnits } = usePreferencesContext();
 
   // Recipe Details
   const [title, setTitle] = useState('');
@@ -69,13 +71,23 @@ function CreateEditRecipe() {
   }, [recipe_id, isEditing, user]);
   
   useEffect(() => {
-    getMeasurementOptions()
-      .then((data) => setMeasurement_options(data))
+    let isCurrent = true;
+
+    getMeasurementOptions(metricUnits ? 'metric' : 'imperial')
+      .then((data) => {
+        if (isCurrent) setMeasurement_options(data);
+      })
       .catch((error) => {
+        if (!isCurrent) return;
+
         console.error(error)
         setError(error.message);
       });
-  }, []);
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [metricUnits]);
 
   const imageInputRef = useRef(null);
 
