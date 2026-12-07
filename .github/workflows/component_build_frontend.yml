@@ -2,7 +2,7 @@
 
 name: Build Frontend
 on:
-  push:
+  workflow_call:
 jobs:
   build-frontend:
     runs-on: ubuntu-latest

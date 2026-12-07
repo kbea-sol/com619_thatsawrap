@@ -3,7 +3,7 @@
 
 name: Pull Request
 on:
-  push:
+  workflow_call:
 jobs:
   #TODO: may want a dependency retrieval step here as a requirement before anything else.
   #Not deciding this yet as project structure is not fully established, and this may end up being redundant.
