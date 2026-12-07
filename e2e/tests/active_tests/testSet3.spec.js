@@ -323,8 +323,38 @@ test('user can edit recipe from home page', async ({ page }) => {
     const recipe_title = page.getByPlaceholder('Title...');
     await expect(recipe_title).toHaveValue('Test Wrap');
 
-    // change the recipe title and check it is updated
+    // change the recipe title
     await page.getByPlaceholder('Title...').fill("Test Wrap Edited");
+
+    // change an ingredient name
+    await page.getByPlaceholder('Ingredient 1').fill("New Wrap");
+
+    // change an ingredient measure
+    await page.getByPlaceholder('Quantity').fill("3");
+
+    // change an ingredient unit
+    await page.getByRole('combobox', { name: 'Measurement for ingredient 1' }).selectOption('ml');
+
+    // add an ingredient
+    await page.getByRole('button', { name: '+ Add ingredient' }).click();
+    await page.getByPlaceholder('Ingredient 2').fill("Potatoes");
+    await page.getByLabel('Quantity for ingredient 2').fill("6");
+    await page.getByRole('combobox', { name: 'Measurement for ingredient 2' }).selectOption('cm');
+
+    // change a step
+    await page.getByPlaceholder('Step 1').fill("Cook potatoes");
+
+    // add a step
+    await page.getByRole('button', { name: '+ Add step' }).click();
+    await page.getByPlaceholder('Step 2').fill("Wrap potatoes");
+
+    // change the image
+    const fileChooserPromise2 = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Change image' }).click();
+    const fileChooser2 = await fileChooserPromise2;
+    await fileChooser2.setFiles(path.join(__dirname, '../../Yorkshire-Pudding-Roast-Wraps_copy.jpg'));
+
+    // save the edited recipe
     await page.getByRole('button', { name: 'Edit recipe' }).click();
 
     // check title changed
