@@ -29,11 +29,16 @@ function CreateEditRecipe() {
   useEffect(() => {
     if (!isEditing || !user) return;
 
+    // Ignore stale responses so an earlier recipe load cannot overwrite the current form
+    let isCurrent = true;
+
     // Define the units
     let is_imperial = user.units == "imperial"
 
     getRecipe(recipe_id)
       .then((data) => {
+        if (!isCurrent) return;
+
         // Set the primitive attributes
         setTitle(data.recipe.title);
         setPrivacy(data.recipe.is_private ? 'private' : 'public');
@@ -52,10 +57,16 @@ function CreateEditRecipe() {
         }
       })
       .catch((error) => {
+        if (!isCurrent) return;
+
         console.error(error)
         setError(error.message);
       });
-  }, [recipe_id, isEditing]);
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [recipe_id, isEditing, user]);
   
   useEffect(() => {
     getMeasurementOptions()

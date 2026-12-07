@@ -357,7 +357,70 @@ test('user can edit recipe from home page', async ({ page }) => {
     // save the edited recipe
     await page.getByRole('button', { name: 'Edit recipe' }).click();
 
-    // check title changed
+    // Verify the edited recipe title, both ingredient rows, and both method steps.
     await expect(page).toHaveURL('/recipes/3');
-    await expect(page.getByText('Test Wrap Edited')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Test Wrap Edited' })).toBeVisible();
+
+    const ingredients = page.locator('.Ingredients');
+    await expect(ingredients.locator('li')).toHaveCount(2);
+    await expect(ingredients.getByText('3ml New Wrap')).toBeVisible();
+    await expect(ingredients.getByText('6cm Potatoes')).toBeVisible();
+
+    const method = page.locator('.Method');
+    await expect(method.locator('li')).toHaveCount(2);
+    await expect(method.getByText('Cook potatoes')).toBeVisible();
+    await expect(method.getByText('Wrap potatoes')).toBeVisible();
+
+    // The recipe image should still render after being replaced and saved.
+    const editedImage = page.getByRole('img', { name: 'Test Wrap Edited' });
+    await expect(editedImage).toBeVisible();
+    await expect(editedImage).not.toHaveJSProperty('naturalWidth', 0);
+
+    // Return home and verify the user's recipe card reflects the saved title.
+    await page.getByRole('button', { name: 'Toggle menu' }).click();
+    await page.getByRole('link', { name: 'Home' }).click();
+    await page.getByRole('button', { name: 'Toggle menu' }).click();
+    await expect(page.getByText('Wrap yourself in joy')).toBeVisible();
+
+    const updatedRecipeCard = your_recipes_carousel.getByRole('link', {
+        name: 'Test Wrap Edited'
+    });
+    await expect(updatedRecipeCard).toBeVisible();
+    await expect(updatedRecipeCard).toHaveAttribute('href', '/recipes/3');
+    await expect(updatedRecipeCard.locator('.recipe-author')).toHaveText('testuser');
+    await expect(
+        your_recipes_carousel.getByRole('link', { name: 'Test Wrap', exact: true })
+    ).toHaveCount(0);
+
+    // Open the edited recipe from the carousel and delete it.
+    await updatedRecipeCard.click();
+    await expect(page).toHaveURL('/recipes/3');
+    await expect(page.getByRole('heading', { name: 'Test Wrap Edited' })).toBeVisible();
+
+    const deleteResponsePromise = page.waitForResponse(response =>
+        new URL(response.url()).pathname === '/api/recipes/3' &&
+        response.request().method() === 'DELETE'
+    );
+    await page.getByRole('button', { name: 'Delete' }).click();
+
+    // Deleting should navigate home and complete successfully.
+    await expect(page).toHaveURL('/');
+    expect((await deleteResponsePromise).status()).toBe(200);
+
+    // Reload after deletion completes so the carousel reflects the persisted state.
+    await expect(page.getByText('Wrap yourself in joy')).toBeVisible();
+    await expect(
+        your_recipes_carousel.getByRole('link', { name: 'Test Wrap Edited', exact: true })
+    ).toHaveCount(0);
+
+    // A direct request for the deleted recipe should return 404 and show the not-found error.
+    const missingRecipeResponsePromise = page.waitForResponse(response =>
+        new URL(response.url()).pathname === '/api/recipes/3' &&
+        response.request().method() === 'GET'
+    );
+    await page.goto('/recipes/3');
+    expect((await missingRecipeResponsePromise).status()).toBe(404);
+    await expect(page.getByText('Recipe Not Found')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Test Wrap Edited' })).toHaveCount(0);
+
 });

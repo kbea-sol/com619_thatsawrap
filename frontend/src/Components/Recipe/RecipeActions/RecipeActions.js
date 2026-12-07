@@ -15,9 +15,9 @@ function RecipeActions({ recipe_response, handleRecipeAction }) {
                         }}>
                         Edit
                     </button>
-                    <button onClick={() => {
-                            handleRecipeAction(deleteRecipe)
-                            navigate("/")
+                    <button onClick={async () => {
+                            const deleted = await handleRecipeAction(deleteRecipe)
+                            if (deleted) navigate("/")
                         }}>
                         Delete
                     </button>
