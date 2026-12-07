@@ -1,5 +1,5 @@
-import { login }from '../helpers.js'
 const { test, expect } = require('../fixtures.js');
+import { login }from '../helpers.js'
 import path from 'path'
 
 // prepopulating database is done through automatic fixture resetDb
