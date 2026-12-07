@@ -76,4 +76,4 @@ jobs:
 
       - name: Push Frontend Image
         run: |
-          docker push ghcr.io/${{ github.repository_owner }}/thatsawrap-frontend:${{ github.ref_name }}
+          docker push ghcr.io/${{ github.repository_owner }}/thatsawrap-nginxfrontend:${{ github.ref_name }}
