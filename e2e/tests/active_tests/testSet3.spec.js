@@ -1,5 +1,5 @@
-const { test, expect } = require('../fixtures.js');
-import { login }from '../helpers.js'
+const { test, expect } = require('../../fixtures.js');
+import { login }from '../../helpers.js'
 import path from 'path'
 
 // prepopulating database is done through automatic fixture resetDb
@@ -10,7 +10,7 @@ test('login option on navbar', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Toggle menu' }).click();
     await expect(page.getByRole('link', { name: 'Login'})).toBeVisible();
-});
+}); 
 
 // check login works
 test('check user login', async ({ page }) => {
