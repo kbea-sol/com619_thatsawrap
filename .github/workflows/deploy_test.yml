@@ -49,6 +49,11 @@ jobs:
           IMAGE: ghcr.io/kbea-sol/thatsawrap-backend:${{ inputs.tag }}
         run: docker pull "$IMAGE"
 
+      - name: Pull Frontend Image
+        env:
+          IMAGE: ghcr.io/kbea-sol/thatsawrap-nginxfrontend:${{ inputs.tag }}
+        run: docker pull "$IMAGE"
+
       - name: Login to Azure Container Registry
         run: az acr login --name "$AZURE_CONTAINER_REGISTRY_NAME"
 
@@ -60,12 +65,27 @@ jobs:
             "ghcr.io/kbea-sol/thatsawrap-backend:$TAG" \
             "$AZURE_CONTAINER_REGISTRY_NAME.azurecr.io/thatsawrap/backend:$TAG"
 
+      - name: Tag Frontend Image
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          docker tag \
+            "ghcr.io/kbea-sol/thatsawrap-nginxfrontend:$TAG" \
+            "$AZURE_CONTAINER_REGISTRY_NAME.azurecr.io/thatsawrap/nginxfrontend:$TAG"
+
       - name: Push Backend Image
         env:
           TAG: ${{ inputs.tag }}
         run: |
           docker push \
             "$AZURE_CONTAINER_REGISTRY_NAME.azurecr.io/thatsawrap/backend:$TAG"
+
+      - name: Push Frontend Image
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          docker push \
+            "$AZURE_CONTAINER_REGISTRY_NAME.azurecr.io/thatsawrap/nginxfrontend:$TAG"
 
       - name: Deploy Backend
         env:
@@ -75,3 +95,12 @@ jobs:
             --name backend \
             --resource-group thatsawrap-test \
             --image "$AZURE_CONTAINER_REGISTRY_NAME.azurecr.io/thatsawrap/backend:$TAG"
+
+      - name: Deploy Frontend
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          az containerapp update \
+            --name frontend \
+            --resource-group thatsawrap-test \
+            --image "$AZURE_CONTAINER_REGISTRY_NAME.azurecr.io/thatsawrap/nginxfrontend:$TAG"
