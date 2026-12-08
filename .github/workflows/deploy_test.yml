@@ -20,7 +20,7 @@ env:
   AZURE_CONTAINER_REGISTRY_NAME: thatsawrapcrtest
 
 jobs:
-  deploy-backend:
+  deploy:
     name: Deploy Backend
     runs-on: ubuntu-latest
 
