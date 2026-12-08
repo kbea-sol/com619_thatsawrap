@@ -6,7 +6,7 @@
 
 name: Deploy to Production
 on:
-  workflow_dipatch:
+  workflow_dispatch:
 jobs:
   deploy_backend:
     secrets: inherit
