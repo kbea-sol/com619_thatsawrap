@@ -13,6 +13,10 @@ jobs:
     uses: ./.github/workflows/component_test.yml
     needs: build
     secrets: inherit
+  component_e2e_production_test:
+    uses: ./.github/workflows/component_test_e2e_production.yml
+    needs: build
+    secrets: inherit
   #run parallel to other jobs. May be preferrable to pass artifacts at a later date from build.
   lint:
     uses: ./.github/workflows/component_lint.yml
