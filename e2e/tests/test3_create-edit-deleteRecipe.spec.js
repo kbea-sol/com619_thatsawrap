@@ -4,6 +4,48 @@ import path from 'path'
 
 // prepopulating database is done through automatic fixture resetDb
 
+const recipeImagePath = path.join(__dirname, '../Yorkshire-Pudding-Roast-Wraps.jpg');
+
+async function openCreateRecipePage(page, { closeMenu = true } = {}) {
+    await login(page, 'testuser', 'testpass123');
+    await page.getByRole('link', { name: 'Create Recipe' }).click();
+    if (closeMenu) {
+        await page.getByRole('button', { name: 'Toggle menu' }).click();
+    }
+}
+
+async function fillRecipeForm(page, {
+    includeTitle = true,
+    includeIngredient = true,
+    includeStep = true,
+    includeImage = true
+} = {}) {
+    if (includeTitle) {
+        await page.getByPlaceholder('Title...').fill('Test Wrap');
+    }
+
+    await page.getByRole('combobox', { name: 'Privacy' }).selectOption('private');
+
+    if (includeIngredient) {
+        await page.getByRole('button', { name: '+ Add ingredient' }).click();
+        await page.getByPlaceholder('Ingredient 1').fill('Wrap');
+        await page.getByPlaceholder('Quantity').fill('1');
+        await page.getByRole('combobox', { name: 'Measurement for ingredient 1' }).selectOption('g');
+    }
+
+    if (includeStep) {
+        await page.getByRole('button', { name: '+ Add step' }).click();
+        await page.getByPlaceholder('Step 1').fill('Wrap it up');
+    }
+
+    if (includeImage) {
+        const fileChooserPromise = page.waitForEvent('filechooser');
+        await page.getByRole('button', { name: 'Upload image' }).click();
+        const fileChooser = await fileChooserPromise;
+        await fileChooser.setFiles(recipeImagePath);
+    }
+}
+
 // login as a user
 // toggle navbar menu & check for login option
 test('login option on navbar', async ({ page }) => {
@@ -19,29 +61,8 @@ test('check user login', async ({ page }) => {
 
 test('logged in user can create a recipe', async ({ page }) => {
 
-    // log in and go to create recipe page
-    await login(page, 'testuser', 'testpass123')
-
-    // go to Create Recipe page 
-    await page.getByRole('link', { name: 'Create Recipe'}).click();
-
-    // close menu
-    await page.getByRole('button', { name: 'Toggle menu' }).click();
-
-    // interact with elements on the page
-    await page.getByPlaceholder('Title...').fill("Test Wrap");
-    await page.getByRole('combobox', { name: 'Privacy' }).selectOption('private');
-    await page.getByRole('button', { name: '+ Add ingredient' }).click();
-    await page.getByPlaceholder('Ingredient 1').fill("Wrap");
-    await page.getByPlaceholder('Quantity').fill("1");
-    await page.getByRole('combobox', { name: 'Measurement for ingredient 1' }).selectOption('g');
-    await page.getByRole('button', { name: '+ Add step' }).click();
-    await page.getByPlaceholder('Step 1').fill("Wrap it up")
-
-    const fileChooserPromise = page.waitForEvent('filechooser');
-    await page.getByRole('button', { name: 'Upload image' }).click();
-    const fileChooser = await fileChooserPromise;
-    await fileChooser.setFiles(path.join(__dirname, '../Yorkshire-Pudding-Roast-Wraps.jpg'));
+    await openCreateRecipePage(page);
+    await fillRecipeForm(page);
 
     // create recipe
     await page.getByRole('button', { name: 'Create recipe' }).click();
@@ -69,28 +90,8 @@ test('logged in user can create a recipe', async ({ page }) => {
 
 test('no title errors', async ({ page }) => {
 
-    // log in and go to create recipe page
-    await login(page, 'testuser', 'testpass123')
-
-    // go to Create Recipe page 
-    await page.getByRole('link', { name: 'Create Recipe'}).click();
-
-    // close menu
-    await page.getByRole('button', { name: 'Toggle menu' }).click();
-
-    // interact with elements on the page
-    await page.getByRole('combobox', { name: 'Privacy' }).selectOption('private');
-    await page.getByRole('button', { name: '+ Add ingredient' }).click();
-    await page.getByPlaceholder('Ingredient 1').fill("Wrap");
-    await page.getByPlaceholder('Quantity').fill("1");
-    await page.getByRole('combobox', { name: 'Measurement for ingredient 1' }).selectOption('g');
-    await page.getByRole('button', { name: '+ Add step' }).click();
-    await page.getByPlaceholder('Step 1').fill("Wrap it up")
-
-    const fileChooserPromise = page.waitForEvent('filechooser');
-    await page.getByRole('button', { name: 'Upload image' }).click();
-    const fileChooser = await fileChooserPromise;
-    await fileChooser.setFiles(path.join(__dirname, '../Yorkshire-Pudding-Roast-Wraps.jpg'));
+    await openCreateRecipePage(page);
+    await fillRecipeForm(page, { includeTitle: false });
 
     // create recipe
     await page.getByRole('button', { name: 'Create recipe' }).click();
@@ -102,25 +103,8 @@ test('no title errors', async ({ page }) => {
 
 test('no ingredient errors', async ({ page }) => {
 
-    // log in and go to create recipe page
-    await login(page, 'testuser', 'testpass123')
-
-    // go to Create Recipe page 
-    await page.getByRole('link', { name: 'Create Recipe'}).click();
-
-    // close menu
-    await page.getByRole('button', { name: 'Toggle menu' }).click();
-
-    // interact with elements on the page
-    await page.getByPlaceholder('Title...').fill("Test Wrap");
-    await page.getByRole('combobox', { name: 'Privacy' }).selectOption('private');
-    await page.getByRole('button', { name: '+ Add step' }).click();
-    await page.getByPlaceholder('Step 1').fill("Wrap it up")
-
-    const fileChooserPromise = page.waitForEvent('filechooser');
-    await page.getByRole('button', { name: 'Upload image' }).click();
-    const fileChooser = await fileChooserPromise;
-    await fileChooser.setFiles(path.join(__dirname, '../Yorkshire-Pudding-Roast-Wraps.jpg'));
+    await openCreateRecipePage(page);
+    await fillRecipeForm(page, { includeIngredient: false });
 
     // create recipe
     await page.getByRole('button', { name: 'Create recipe' }).click();
@@ -132,27 +116,8 @@ test('no ingredient errors', async ({ page }) => {
 
 test('no steps errors', async ({ page }) => {
 
-    // log in and go to create recipe page
-    await login(page, 'testuser', 'testpass123')
-
-    // go to Create Recipe page 
-    await page.getByRole('link', { name: 'Create Recipe'}).click();
-
-    // close menu
-    await page.getByRole('button', { name: 'Toggle menu' }).click();
-
-    // interact with elements on the page
-    await page.getByPlaceholder('Title...').fill("Test Wrap");
-    await page.getByRole('combobox', { name: 'Privacy' }).selectOption('private');
-    await page.getByRole('button', { name: '+ Add ingredient' }).click();
-    await page.getByPlaceholder('Ingredient 1').fill("Wrap");
-    await page.getByPlaceholder('Quantity').fill("1");
-    await page.getByRole('combobox', { name: 'Measurement for ingredient 1' }).selectOption('g');
-
-    const fileChooserPromise = page.waitForEvent('filechooser');
-    await page.getByRole('button', { name: 'Upload image' }).click();
-    const fileChooser = await fileChooserPromise;
-    await fileChooser.setFiles(path.join(__dirname, '../Yorkshire-Pudding-Roast-Wraps.jpg'));
+    await openCreateRecipePage(page);
+    await fillRecipeForm(page, { includeStep: false });
 
     // create recipe
     await page.getByRole('button', { name: 'Create recipe' }).click();
@@ -164,26 +129,9 @@ test('no steps errors', async ({ page }) => {
 
 test('no image errors', async ({ page }) => {
 
-    // log in and go to create recipe page
-    await login(page, 'testuser', 'testpass123')
+    await openCreateRecipePage(page);
+    await fillRecipeForm(page, { includeImage: false });
 
-    // go to Create Recipe page 
-    await page.getByRole('link', { name: 'Create Recipe'}).click();
-
-    // close menu
-    await page.getByRole('button', { name: 'Toggle menu' }).click();
-
-    // interact with elements on the page
-    await page.getByPlaceholder('Title...').fill("Test Wrap");
-    await page.getByRole('combobox', { name: 'Privacy' }).selectOption('private');
-    await page.getByRole('button', { name: '+ Add ingredient' }).click();
-    await page.getByPlaceholder('Ingredient 1').fill("Wrap");
-    await page.getByPlaceholder('Quantity').fill("1");
-    await page.getByRole('combobox', { name: 'Measurement for ingredient 1' }).selectOption('g');
-    await page.getByRole('button', { name: '+ Add step' }).click();
-    await page.getByPlaceholder('Step 1').fill("Wrap it up");
-
-    // create recipe
     await page.getByRole('button', { name: 'Create recipe' }).click();
     
     // error should show
@@ -194,11 +142,7 @@ test('no image errors', async ({ page }) => {
 // test that changing units changes the options presented to the user
 test('logged in user can change unit preference', async ({ page }) => {
 
-    // log in and go to create recipe page
-    await login(page, 'testuser', 'testpass123')
-
-    // go to Create Recipe page 
-    await page.getByRole('link', { name: 'Create Recipe'}).click();
+    await openCreateRecipePage(page, { closeMenu: false });
 
     // reset measurement preference to metric
     await page.getByRole('checkbox', { name: 'Toggle unit type'}).check();
@@ -230,29 +174,8 @@ test('logged in user can change unit preference', async ({ page }) => {
 });
 
 test('user recipe appears on home page', async ({ page }) => {
-    // log in and go to create recipe page
-    await login(page, 'testuser', 'testpass123')
-
-    // go to Create Recipe page 
-    await page.getByRole('link', { name: 'Create Recipe'}).click();
-
-    // close menu
-    await page.getByRole('button', { name: 'Toggle menu' }).click();
-
-    // create recipe
-    await page.getByPlaceholder('Title...').fill("Test Wrap");
-    await page.getByRole('combobox', { name: 'Privacy' }).selectOption('private');
-    await page.getByRole('button', { name: '+ Add ingredient' }).click();
-    await page.getByPlaceholder('Ingredient 1').fill("Wrap");
-    await page.getByPlaceholder('Quantity').fill("1");
-    await page.getByRole('combobox', { name: 'Measurement for ingredient 1' }).selectOption('g');
-    await page.getByRole('button', { name: '+ Add step' }).click();
-    await page.getByPlaceholder('Step 1').fill("Wrap it up")
-
-    const fileChooserPromise = page.waitForEvent('filechooser');
-    await page.getByRole('button', { name: 'Upload image' }).click();
-    const fileChooser = await fileChooserPromise;
-    await fileChooser.setFiles(path.join(__dirname, '../Yorkshire-Pudding-Roast-Wraps.jpg'));
+    await openCreateRecipePage(page);
+    await fillRecipeForm(page);
 
     // create recipe
     await page.getByRole('button', { name: 'Create recipe' }).click();
@@ -271,31 +194,8 @@ test('user recipe appears on home page', async ({ page }) => {
 });
 
 test('user can edit recipe from home page', async ({ page }) => {
-    // log in and go to create recipe page
-    await login(page, 'testuser', 'testpass123')
-
-    // go to Create Recipe page 
-    await page.getByRole('link', { name: 'Create Recipe'}).click();
-
-    // close menu
-    await page.getByRole('button', { name: 'Toggle menu' }).click();
-
-    // create recipe
-    await page.getByPlaceholder('Title...').fill("Test Wrap");
-    await page.getByRole('combobox', { name: 'Privacy' }).selectOption('private');
-    await page.getByRole('button', { name: '+ Add ingredient' }).click();
-    await page.getByPlaceholder('Ingredient 1').fill("Wrap");
-    await page.getByPlaceholder('Quantity').fill("1");
-    await page.getByRole('combobox', { name: 'Measurement for ingredient 1' }).selectOption('g');
-    await page.getByRole('button', { name: '+ Add step' }).click();
-    await page.getByPlaceholder('Step 1').fill("Wrap it up")
-
-    const fileChooserPromise = page.waitForEvent('filechooser');
-    await page.getByRole('button', { name: 'Upload image' }).click();
-    const fileChooser = await fileChooserPromise;
-    await fileChooser.setFiles(path.join(__dirname, '../Yorkshire-Pudding-Roast-Wraps.jpg'));
-
-    // create recipe
+    await openCreateRecipePage(page);
+    await fillRecipeForm(page);
     await page.getByRole('button', { name: 'Create recipe' }).click();
 
     // return to home page
