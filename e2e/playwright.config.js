@@ -1,7 +1,7 @@
 const { defineConfig } = require('@playwright/test');
 
 module.exports = defineConfig({
-    testDir: './tests/active_tests',
+    testDir: './tests',
     reporter: [['html', { open: 'never' }]],
     workers: 1,
     fullyParallel: false,

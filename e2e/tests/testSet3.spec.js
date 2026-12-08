@@ -1,5 +1,5 @@
-const { test, expect } = require('../../fixtures.js');
-import { login }from '../../helpers.js'
+const { test, expect } = require('../fixtures.js');
+import { login }from '../helpers.js'
 import path from 'path'
 
 // prepopulating database is done through automatic fixture resetDb
@@ -41,7 +41,7 @@ test('logged in user can create a recipe', async ({ page }) => {
     const fileChooserPromise = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: 'Upload image' }).click();
     const fileChooser = await fileChooserPromise;
-    await fileChooser.setFiles(path.join(__dirname, '../../Yorkshire-Pudding-Roast-Wraps.jpg'));
+    await fileChooser.setFiles(path.join(__dirname, '../Yorkshire-Pudding-Roast-Wraps.jpg'));
 
     // create recipe
     await page.getByRole('button', { name: 'Create recipe' }).click();
@@ -90,7 +90,7 @@ test('no title errors', async ({ page }) => {
     const fileChooserPromise = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: 'Upload image' }).click();
     const fileChooser = await fileChooserPromise;
-    await fileChooser.setFiles(path.join(__dirname, '../../Yorkshire-Pudding-Roast-Wraps.jpg'));
+    await fileChooser.setFiles(path.join(__dirname, '../Yorkshire-Pudding-Roast-Wraps.jpg'));
 
     // create recipe
     await page.getByRole('button', { name: 'Create recipe' }).click();
@@ -120,7 +120,7 @@ test('no ingredient errors', async ({ page }) => {
     const fileChooserPromise = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: 'Upload image' }).click();
     const fileChooser = await fileChooserPromise;
-    await fileChooser.setFiles(path.join(__dirname, '../../Yorkshire-Pudding-Roast-Wraps.jpg'));
+    await fileChooser.setFiles(path.join(__dirname, '../Yorkshire-Pudding-Roast-Wraps.jpg'));
 
     // create recipe
     await page.getByRole('button', { name: 'Create recipe' }).click();
@@ -152,7 +152,7 @@ test('no steps errors', async ({ page }) => {
     const fileChooserPromise = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: 'Upload image' }).click();
     const fileChooser = await fileChooserPromise;
-    await fileChooser.setFiles(path.join(__dirname, '../../Yorkshire-Pudding-Roast-Wraps.jpg'));
+    await fileChooser.setFiles(path.join(__dirname, '../Yorkshire-Pudding-Roast-Wraps.jpg'));
 
     // create recipe
     await page.getByRole('button', { name: 'Create recipe' }).click();
@@ -252,7 +252,7 @@ test('user recipe appears on home page', async ({ page }) => {
     const fileChooserPromise = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: 'Upload image' }).click();
     const fileChooser = await fileChooserPromise;
-    await fileChooser.setFiles(path.join(__dirname, '../../Yorkshire-Pudding-Roast-Wraps.jpg'));
+    await fileChooser.setFiles(path.join(__dirname, '../Yorkshire-Pudding-Roast-Wraps.jpg'));
 
     // create recipe
     await page.getByRole('button', { name: 'Create recipe' }).click();
@@ -293,7 +293,7 @@ test('user can edit recipe from home page', async ({ page }) => {
     const fileChooserPromise = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: 'Upload image' }).click();
     const fileChooser = await fileChooserPromise;
-    await fileChooser.setFiles(path.join(__dirname, '../../Yorkshire-Pudding-Roast-Wraps.jpg'));
+    await fileChooser.setFiles(path.join(__dirname, '../Yorkshire-Pudding-Roast-Wraps.jpg'));
 
     // create recipe
     await page.getByRole('button', { name: 'Create recipe' }).click();
@@ -352,7 +352,7 @@ test('user can edit recipe from home page', async ({ page }) => {
     const fileChooserPromise2 = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: 'Change image' }).click();
     const fileChooser2 = await fileChooserPromise2;
-    await fileChooser2.setFiles(path.join(__dirname, '../../Yorkshire-Pudding-Roast-Wraps_copy.jpg'));
+    await fileChooser2.setFiles(path.join(__dirname, '../Yorkshire-Pudding-Roast-Wraps_copy.jpg'));
 
     // save the edited recipe
     await page.getByRole('button', { name: 'Edit recipe' }).click();

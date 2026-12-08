@@ -1,6 +1,6 @@
 import pg from 'pg'
-import fs from 'fs'
-import path from 'path'
+import fs from 'node:fs'
+import path from 'node:path'
 const { Pool } = pg
 
 // password stored here as the database is just for testing with throwaway data
