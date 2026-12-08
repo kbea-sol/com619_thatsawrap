@@ -34,7 +34,7 @@ vi.mock('../DisplayRecipe/DisplayRecipeService', () => ({
 }));
 vi.mock('../../api/auth/AuthContext', () => ({
   useAuthContext: vi.fn(() => ({
-    user: { units: 'metric' }
+    user: { username: 'test-user', units: 'metric' }
   }))
 }));
 vi.mock('../../api/pref/PreferenceContext', () => ({

@@ -9,6 +9,8 @@ import { usePreferencesContext } from '../../api/pref/PreferenceContext';
 function CreateEditRecipe() {
   const navigate = useNavigate();
   const { user } = useAuthContext();
+  const username = user?.username;
+  const userUnits = user?.units;
   const { metricUnits } = usePreferencesContext();
 
   // Recipe Details
@@ -29,13 +31,13 @@ function CreateEditRecipe() {
   const isEditing = Boolean(recipe_id);
 
   useEffect(() => {
-    if (!isEditing || !user) return;
+    if (!isEditing || !username) return;
 
     // Ignore stale responses so an earlier recipe load cannot overwrite the current form
     let isCurrent = true;
 
     // Define the units
-    let is_imperial = user.units == "imperial"
+    let is_imperial = userUnits == "imperial"
 
     getRecipe(recipe_id)
       .then((data) => {
@@ -68,7 +70,7 @@ function CreateEditRecipe() {
     return () => {
       isCurrent = false;
     };
-  }, [recipe_id, isEditing, user]);
+  }, [recipe_id, isEditing, username, userUnits]);
   
   useEffect(() => {
     let isCurrent = true;
