@@ -25,6 +25,7 @@ function Navbar() {
             </div>
             <button
                 className="navbar-toggle"
+                aria-label="Toggle menu"
                 onClick={() => setMenuOpen(!menuOpen)}
             >
                 &#9776;

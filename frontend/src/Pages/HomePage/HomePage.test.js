@@ -1,18 +1,21 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import HomePage from './HomePage';
+import { useAuthContext } from '../../api/auth/AuthContext';
 
 // mock all api calls
 import {
     getAllRecipes,
-    getCurrentUser,
     getUsersRecipes,
     getUsersFavouriteRecipes
 } from './HomePageService'
 
+vi.mock('../../api/auth/AuthContext', () => ({
+    useAuthContext: vi.fn()
+}));
+
 vi.mock('./HomePageService', () => ({
     getAllRecipes: vi.fn(),
-    getCurrentUser: vi.fn(),
     getUsersRecipes: vi.fn(),
     getUsersFavouriteRecipes: vi.fn()
 }));
@@ -47,8 +50,7 @@ beforeEach(() => {
         }
     ,]);
 
-    // set other return values to mock guest user
-    getCurrentUser.mockResolvedValue(null);
+    useAuthContext.mockReturnValue({ user: null });
     getUsersRecipes.mockResolvedValue([]);
     getUsersFavouriteRecipes.mockResolvedValue([]);
 })
@@ -100,7 +102,7 @@ describe('HomePage', () => {
 
   it('displays user recipes when available', async () => {
 
-    getCurrentUser.mockResolvedValue(1);
+    useAuthContext.mockReturnValue({ user: { username: 'testuser' } });
     
     getUsersRecipes.mockResolvedValue([
         {
@@ -130,7 +132,7 @@ describe('HomePage', () => {
   });
 
   it('displays user favourite recipes when available', async () => {
-    getCurrentUser.mockResolvedValue(1);
+    useAuthContext.mockReturnValue({ user: { username: 'testuser' } });
 
     getUsersFavouriteRecipes.mockResolvedValue([
         {
@@ -158,6 +160,28 @@ describe('HomePage', () => {
 
   });
 
+  it('hides user recipes when the user logs out', async () => {
+    useAuthContext.mockReturnValue({ user: { username: 'testuser' } });
+    getUsersRecipes.mockResolvedValue([
+      {
+        "recipe_id": 3,
+        "recipe_title": "Private recipe",
+        "recipe_image_blob": "SeCrEtEnCoDeDwRaP",
+        "username": "testuser",
+      }
+    ]);
+
+    const { rerender } = render(<HomePage />);
+    expect(await screen.findByText('Private recipe')).toBeInTheDocument();
+
+    useAuthContext.mockReturnValue({ user: null });
+    rerender(<HomePage />);
+
+    expect(await screen.findByText('Log in to view your recipes and your favourites!'))
+      .toBeInTheDocument();
+    expect(screen.queryByText('Private recipe')).not.toBeInTheDocument();
+  });
+
 
   it('displays an error when fetching all recipes fails', async () => {
     getAllRecipes.mockRejectedValueOnce(
@@ -173,22 +197,17 @@ describe('HomePage', () => {
       .toBeInTheDocument();
   });
 
-  it('displays an error when fetching the current user fails', async () => {
-    getCurrentUser.mockRejectedValueOnce(
-      new Error('Failed to fetch current user')
-    );
-
+  it('does not fetch personal recipes for a guest', async () => {
     render(<HomePage />);
 
-    expect(await screen.findByRole('alert'))
-      .toHaveTextContent('Failed to fetch current user');
-
-    expect(screen.getByRole('button', { name: 'Try again' }))
+    expect(await screen.findByText('Log in to view your recipes and your favourites!'))
       .toBeInTheDocument();
+    expect(getUsersRecipes).not.toHaveBeenCalled();
+    expect(getUsersFavouriteRecipes).not.toHaveBeenCalled();
   });
 
   it('displays an error when fetching user recipes fails', async () => {
-    getCurrentUser.mockResolvedValue(1);
+    useAuthContext.mockReturnValue({ user: { username: 'testuser' } });
 
     getUsersRecipes.mockRejectedValueOnce(
       new Error('Failed to fetch user recipes')
@@ -201,7 +220,7 @@ describe('HomePage', () => {
   });
 
   it('displays an error when fetching favourite recipes fails', async () => {
-    getCurrentUser.mockResolvedValue(1);
+    useAuthContext.mockReturnValue({ user: { username: 'testuser' } });
 
     getUsersRecipes.mockResolvedValue([]);
 
