@@ -10,3 +10,4 @@ on:
 jobs:
   deploy_backend:
     secrets: inherit
+    uses: ./.github/workflows/deploy_test.yml
