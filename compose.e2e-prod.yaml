@@ -1,0 +1,31 @@
+name: e2e-prod-tests
+
+services:
+  db:
+    environment:
+      - POSTGRES_PASSWORD=e2e-test-prod-password
+    volumes:
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+      - ./db/images:/images:ro
+  
+  backend:
+    environment:
+      - DATABASE_URL=postgresql://postgres:e2e-test-prod-password@db:5432/thatsawrap
+      - LOGIN_SECRET_KEY=e2e-prod-test-login-secret
+
+  playwright:
+    image: mcr.microsoft.com/playwright:v1.65.1-noble
+    working_dir: /app
+    ipc: host
+    network_mode: "service:nginx"
+    volumes:
+      - ./e2e:/app
+      - /app/node_modules
+    environment:
+      - BASE_URL=http://localhost:8080
+      - E2E_DATABASE_URL=postgresql://postgres:e2e-test-prod-password@db:5432/thatsawrap
+    depends_on:
+      - nginx
+      - db
+    profiles: ["test"]
+    command: sh -c "npm ci && npx playwright test"

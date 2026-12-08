@@ -1,0 +1,46 @@
+name: E2E production tests
+
+on: 
+  workflow_call:
+
+jobs:
+  e2e-test-prod:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # set dummmy postgres password for test only
+    env:
+      POSTGRES_PASSWORD: e2e-test-prod-password
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # create .env file to hold necessary variables
+      - name: Create .env file for tests
+        run: |
+          cat > .env <<'EOF'
+          POSTGRES_PASSWORD=e2e-test-prod-password
+          EOF
+
+      # build production images but replace database with test database, wait for database to load
+      - name: Build production images
+        run: |
+          docker compose -f compose.prod.yaml -f compose.e2e-prod.yaml up -d --build
+          sleep 15
+
+      - name: Run playwright tests
+        run: docker compose -f compose.prod.yaml -f compose.e2e-prod.yaml run --rm playwright
+
+      - name: Show container logs if test failed
+        if: failure()
+        run: docker compose -f compose.prod.yaml -f compose.e2e-prod.yaml logs
+
+      - name: Save test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+          retention-days: 1
