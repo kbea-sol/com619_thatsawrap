@@ -6,7 +6,10 @@
 
 name: Deploy to Production
 on:
-  workflow_dipatch:
+  workflow_dispatch:
 jobs:
-  deploy_backend:
-    secrets: inherit
+  deploy_prod:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Placeholder
+        run: echo "Placeholder as deploy-prod isn't set up yet"
