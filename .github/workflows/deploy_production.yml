@@ -8,6 +8,8 @@ name: Deploy to Production
 on:
   workflow_dispatch:
 jobs:
-  deploy_backend:
-    secrets: inherit
-    uses: ./.github/workflows/deploy_test.yml
+  deploy_prod:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Placeholder
+        run: echo "Placeholder as deploy-prod isn't set up yet"
