@@ -72,8 +72,7 @@ jobs:
           exit 1
 
       - name: Run Playwright tests
-        working-directory: e2e
-        run: npx playwright test
+        run: docker compose -f compose.e2e.yaml run --rm playwright
 
       - name: Upload Playwright report
         if: always()

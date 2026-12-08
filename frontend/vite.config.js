@@ -41,11 +41,20 @@ export default defineConfig({
         statements: 70,
       },
     },
+  },  
+  
+  build: {
+    rolldownOptions: {
+      moduleTypes: {
+        '.js': 'jsx',
+      },
+    },
   },
 
   server: {
     host: '0.0.0.0',
     port: 3000,
     strictPort: true,
+    allowedHosts: ['nginx']
   },
 });
