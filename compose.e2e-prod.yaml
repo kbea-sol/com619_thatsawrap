@@ -5,12 +5,13 @@ services:
     image: postgres:17
     volumes:
       - ./e2e/dbScripts/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./db/images:/images:ro
     environment:
       POSTGRES_DB: thatsawrap
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: e2e-test-prod-password
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U postgres -d thatsawrap']
+      test: ['CMD-SHELL', 'pg_isready -h localhost -U postgres -d thatsawrap']
       interval: 5s
       timeout: 5s
       retries: 10

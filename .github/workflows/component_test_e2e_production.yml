@@ -55,7 +55,7 @@ jobs:
 
       # wait for services to start
       - name: Wait for services to start
-        run: sleep 20
+        run: sleep 30
 
       # run tests
       - name: Run playwright tests
