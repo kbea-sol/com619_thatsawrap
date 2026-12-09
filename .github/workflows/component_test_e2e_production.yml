@@ -36,8 +36,9 @@ jobs:
           path: images
 
       - name: Pull third party dependencies
-        run: docker pull mcr.microsoft.com/playwright:v1.65.1-noble
-        run: docker pull postgres:17
+        run: |
+          docker pull mcr.microsoft.com/playwright:v1.65.1-noble
+          docker pull postgres:17
 
       # load images in docker
       - name: Load frontend image
