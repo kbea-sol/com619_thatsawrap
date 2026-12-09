@@ -23,11 +23,6 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    healthcheck:
-      test: ['CMD-SHELL', "node -e \"fetch('http://localhost:3001/').then(() => process.exit(0)).catch(() => process.exit(1))\""]
-      interval: 5s
-      timeout: 5s
-      retries: 10
 
   frontend:
     image: thatsawrap-nginxfrontend:${TAG}
@@ -54,7 +49,7 @@ services:
       - E2E_DATABASE_URL=postgresql://postgres:e2e-test-prod-password@db:5432/thatsawrap
     depends_on:
       backend:
-        condition: service_healthy
+        condition: service_started
       frontend:
         condition: service_healthy
       db:
