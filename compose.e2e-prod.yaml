@@ -30,11 +30,6 @@ services:
       - "8080:80"
     depends_on:
       - backend
-    healthcheck:
-      test: ['CMD-SHELL', 'wget -qO- http://localhost/ > /dev/null || exit 1']
-      interval: 5s
-      timeout: 5s
-      retries: 10
 
   playwright:
     image: mcr.microsoft.com/playwright:v1.65.1-noble
@@ -51,7 +46,7 @@ services:
       backend:
         condition: service_started
       frontend:
-        condition: service_healthy
+        condition: service_started
       db:
         condition: service_healthy
     profiles: ["test"]
