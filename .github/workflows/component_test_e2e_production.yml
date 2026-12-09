@@ -27,13 +27,13 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: frontend-image
-          path: frontend-image.tar.gz
+          path: images
 
       - name: Load backend build image
         uses: actions/download-artifact@v4
         with:
           name: backend-image
-          path: backend-image.tar.gz
+          path: images
 
       # load images in docker
       - name: Load frontend image
