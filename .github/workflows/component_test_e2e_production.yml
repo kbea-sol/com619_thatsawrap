@@ -37,10 +37,10 @@ jobs:
 
       # load images in docker
       - name: Load frontend image
-        run: docker load --input frontend-image.tar.gz
+        run: docker load --input images/frontend-image.tar.gz
 
       - name: Load backend image
-        run: docker load --input backend-image.tar.gz
+        run: docker load --input images/backend-image.tar.gz
 
       # run images
       - name: Start app from images
