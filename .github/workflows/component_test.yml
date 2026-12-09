@@ -17,7 +17,6 @@ jobs:
     uses:
       ./.github/workflows/component_react_test.yml
   component_e2e_production_test:
-    needs: build
     uses: ./.github/workflows/component_test_e2e_production.yml
     secrets: inherit
 
