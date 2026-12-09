@@ -3,6 +3,8 @@ name: e2e-prod-tests
 services:
   db:
     image: postgres:17
+    volumes:
+      - ./e2e/dbScripts/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     environment:
       POSTGRES_DB: thatsawrap
       POSTGRES_USER: postgres
@@ -21,6 +23,11 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://localhost:3001/health || exit 1']
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   frontend:
     image: thatsawrap-nginxfrontend:${TAG}
@@ -28,6 +35,11 @@ services:
       - "8080:80"
     depends_on:
       - backend
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://localhost/ > /dev/null || exit 1']
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   playwright:
     image: mcr.microsoft.com/playwright:v1.65.1-noble
@@ -41,7 +53,11 @@ services:
       - BASE_URL=http://localhost
       - E2E_DATABASE_URL=postgresql://postgres:e2e-test-prod-password@db:5432/thatsawrap
     depends_on:
-      - frontend
-      - db
+      backend:
+        condition: service_healthy
+      frontend:
+        condition: service_healthy
+      db:
+        condition: service_healthy
     profiles: ["test"]
     command: sh -c "npm ci && npx playwright test"
