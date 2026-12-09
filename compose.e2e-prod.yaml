@@ -41,7 +41,7 @@ services:
       - ./e2e:/app
       - /app/node_modules
     environment:
-      - BASE_URL=http://localhost
+      - BASE_URL=http://localhost:8080
       - E2E_DATABASE_URL=postgresql://postgres:e2e-test-prod-password@db:5432/thatsawrap
     depends_on:
       backend:
