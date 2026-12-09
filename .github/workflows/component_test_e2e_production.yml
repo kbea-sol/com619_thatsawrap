@@ -84,6 +84,9 @@ jobs:
         run: |
           docker inspect --format '{{json .State.Health}}' e2e-prod-tests-backend-1
           docker compose -f compose.e2e-prod.yaml logs backend
+          docker compose -f compose.e2e-prod.yaml ps -a
+          docker compose -f compose.e2e-prod.yaml logs frontend
+          docker exec e2e-prod-tests-frontend-1 sh -c "grep -r listen /etc/nginx/" || true
         env:
           TAG: ${{ github.sha }}
 
