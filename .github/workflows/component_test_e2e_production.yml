@@ -22,18 +22,43 @@ jobs:
           POSTGRES_PASSWORD=e2e-test-prod-password
           EOF
 
-      # build production images but replace database with test database, wait for database to load
-      - name: Build production images
-        run: |
-          docker compose -f compose.prod.yaml -f compose.e2e-prod.yaml up -d --build
-          sleep 15
+      # download build images
+      - name: Load frontend build image
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-image
+          path: frontend-image.tar.gz
 
+      - name: Load backend build image
+        uses: actions/download-artifact@v4
+        with:
+          name: backend-image
+          path: backend-image.tar.gz
+
+      # load images in docker
+      - name: Load frontend image
+        run: docker load --input frontend-image.tar.gz
+
+      - name: Load backend image
+        run: docker load --input backend-image.tar.gz
+
+      # run images
+      - name: Start app from images
+        run: docker compose -f compose.e2e-prod.yaml up -d --no-build --pull never
+        env:
+          TAG: ${{ github.sha }}
+
+      # run tests
       - name: Run playwright tests
-        run: docker compose -f compose.prod.yaml -f compose.e2e-prod.yaml run --rm playwright
+        run: docker compose -f compose.e2e-prod.yaml run --rm playwright
+        env:
+          TAG: ${{ github.sha }}
 
       - name: Show container logs if test failed
         if: failure()
-        run: docker compose -f compose.prod.yaml -f compose.e2e-prod.yaml logs
+        run: docker compose -f compose.e2e-prod.yaml logs
+        env:
+          TAG: ${{ github.sha }}
 
       - name: Save test report
         if: always()
@@ -44,3 +69,10 @@ jobs:
             e2e/playwright-report
             e2e/test-results
           retention-days: 1
+
+      # stop test, close containers
+      - name: Stop e2e test containers
+        if: always()
+        run: docker compose -f compose.e2e-prod.yml down
+        env:
+          TAG: ${{ github.sha }}
