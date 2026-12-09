@@ -73,6 +73,6 @@ jobs:
       # stop test, close containers
       - name: Stop e2e test containers
         if: always()
-        run: docker compose -f compose.e2e-prod.yml down
+        run: docker compose -f compose.e2e-prod.yaml down
         env:
           TAG: ${{ github.sha }}
