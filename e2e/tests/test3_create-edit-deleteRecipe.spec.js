@@ -297,15 +297,22 @@ test('user can edit recipe from home page', async ({ page }) => {
     await expect(page).toHaveURL('/recipes/3');
     await expect(page.getByRole('heading', { name: 'Test Wrap Edited' })).toBeVisible();
 
-    const deleteResponsePromise = page.waitForResponse(response =>
-        new URL(response.url()).pathname === '/api/recipes/3' &&
-        response.request().method() === 'DELETE'
-    );
-    await page.getByRole('button', { name: 'Delete' }).click();
+    // The recipe can load before the auth context finishes loading after navigation.
+    await page.getByRole('button', { name: 'Toggle menu' }).click();
+    await expect(page.getByRole('link', { name: 'My Profile' })).toBeVisible();
+    await page.getByRole('button', { name: 'Toggle menu' }).click();
+
+    const [deleteResponse] = await Promise.all([
+        page.waitForResponse(response =>
+            new URL(response.url()).pathname === '/api/recipes/3' &&
+            response.request().method() === 'DELETE'
+        ),
+        page.getByRole('button', { name: 'Delete' }).click()
+    ]);
 
     // Deleting should navigate home and complete successfully.
+    expect(deleteResponse.status()).toBe(200);
     await expect(page).toHaveURL('/');
-    expect((await deleteResponsePromise).status()).toBe(200);
 
     // Reload after deletion completes so the carousel reflects the persisted state.
     await expect(page.getByText('Wrap yourself in joy')).toBeVisible();
