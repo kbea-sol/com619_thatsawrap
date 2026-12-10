@@ -12,6 +12,9 @@ RUN npm run build
 
 FROM nginx:alpine
 
+#Restrict templating to just the backend port. Otherwise, all variables are null'd.
+ENV NGINX_ENVSUBST_FILTER=^BACKEND_PORT_SUFFIX$
+
 COPY --from=build /app/dist /usr/share/nginx/html
 COPY nginx/nginx_template.prod.conf /etc/nginx/templates/default.conf.template
 
