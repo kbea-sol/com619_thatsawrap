@@ -173,7 +173,7 @@ const cleanedIngredients = ingredients
   }
 }
 
-export async function getMeasurementOptions() {
-  const data = await callApi(`/api/measurement-options`);
+export async function getMeasurementOptions(unitType = 'metric') {
+  const data = await callApi(`/api/measurement-options?unit_type=${unitType}`);
   return data;
 }

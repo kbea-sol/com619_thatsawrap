@@ -2,6 +2,7 @@ import './DisplayRecipe.css';
 import RecipeDetails from '../../Components/Recipe/RecipeDetails/RecipeDetails';
 import RecipeImage from '../../Components/Recipe/RecipeImage/RecipeImage';
 import CommentsSection from '../../Components/Recipe/CommentsSection/CommentsSection';
+import { deleteRecipe } from '../../Components/Recipe/RecipeActions/RecipeActionsService';
 import { getRecipe } from './DisplayRecipeService';
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -44,6 +45,10 @@ function DisplayRecipe() {
       setErrorAction(null)
       
       await actionFunction(id, ...args);
+
+      if (actionFunction === deleteRecipe) {
+        return true;
+      }
 
       const updatedRecipe = await getRecipe(recipe_id);
 

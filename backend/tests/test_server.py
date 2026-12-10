@@ -1814,12 +1814,14 @@ def test_create_recipe_invalid_details():
         server.app.dependency_overrides.clear()
     
 @pytest.mark.parametrize(
-    "user, units", 
+    "user, units, query",
     [
-        (User(1, "username", "passHash", None, datetime.now(), False, "imperial"), "imperial"), 
-        (None, "metric")]
+        (User(1, "username", "passHash", None, datetime.now(), False, "imperial"), "imperial", {}),
+        (None, "metric", {}),
+        (User(1, "username", "passHash", None, datetime.now(), False, "metric"), "imperial", {"unit_type": "imperial"})
+    ]
 )
-def test_get_measurement_options(user, units):
+def test_get_measurement_options(user, units, query):
     try:
         client = TestClient(server.app)
         expected_meas_options = [
@@ -1845,7 +1847,8 @@ def test_get_measurement_options(user, units):
 
         # Execute method under test
         response = client.get(
-            "/api/measurement-options"
+            "/api/measurement-options",
+            params=query
         )
 
         # Assert behaviour is as expected

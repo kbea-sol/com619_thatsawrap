@@ -460,9 +460,9 @@ it('gets the available measurement options from the API', async () => {
 
   callApi.mockResolvedValue(options);
 
-  const result = await getMeasurementOptions();
+  const result = await getMeasurementOptions('imperial');
 
-  expect(callApi).toHaveBeenCalledWith('/api/measurement-options');
+  expect(callApi).toHaveBeenCalledWith('/api/measurement-options?unit_type=imperial');
   expect(result).toEqual(options);
 });
 
