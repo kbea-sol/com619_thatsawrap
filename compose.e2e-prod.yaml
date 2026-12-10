@@ -21,16 +21,25 @@ services:
     environment:
       - DATABASE_URL=postgresql://postgres:e2e-test-prod-password@db:5432/thatsawrap
       - LOGIN_SECRET_KEY=e2e-prod-test-login-secret
+      - LOGIN_DUMMY_HASH=e2e-prod-test-login-hash-secret
     depends_on:
       db:
         condition: service_healthy
+    #configure a health check to ensure the api can be accessed before testing
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:3001/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
 
   frontend:
     image: thatsawrap-nginxfrontend:${TAG}
     ports: 
-      - "8080:8080"
+      - "80:80"
     depends_on:
       - backend
+    environment:
+      BACKEND_PORT_SUFFIX: ":3001"
 
   playwright:
     image: mcr.microsoft.com/playwright:v1.65.1-noble
@@ -41,11 +50,11 @@ services:
       - ./e2e:/app
       - /app/node_modules
     environment:
-      - BASE_URL=http://localhost:8080
+      - BASE_URL=http://localhost:80
       - E2E_DATABASE_URL=postgresql://postgres:e2e-test-prod-password@db:5432/thatsawrap
     depends_on:
       backend:
-        condition: service_started
+        condition: service_healthy
       frontend:
         condition: service_started
       db:

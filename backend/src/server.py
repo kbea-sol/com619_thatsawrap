@@ -636,7 +636,11 @@ async def general_exception_handler(
             "detail": "An unexpected error occurred."
         }
     )
-    
+
+#health check to ensure callers can access the API
+@app.get("/health")
+async def health():
+    return {"status": "ok"}
 
 def main(argv=sys.argv[1:]): # pragma: no cover 
     # TODO Exclusion to be remove once implementation is done

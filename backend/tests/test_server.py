@@ -1903,3 +1903,11 @@ def test_general_exception_handler():
             route for route in server.app.router.routes
             if getattr(route, "path", None) != "/test-general-exception"
         ]
+
+def test_health():
+    client = TestClient(server.app)
+
+    response = client.get("/health")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
