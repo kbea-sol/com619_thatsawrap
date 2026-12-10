@@ -10,6 +10,8 @@ services:
       - 8000:80
     depends_on:
       - backend
+    environment:
+      BACKEND_PORT_SUFFIX: ":3001"
   backend:
     image: thatsawrap/backend
     build: 

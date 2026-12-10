@@ -31,6 +31,8 @@ services:
       - "80:80"
     depends_on:
       - backend
+    environment:
+      BACKEND_PORT_SUFFIX: ":3001"
 
   playwright:
     image: mcr.microsoft.com/playwright:v1.65.1-noble
