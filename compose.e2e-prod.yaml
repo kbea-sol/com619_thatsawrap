@@ -25,6 +25,12 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    #configure a health check to ensure the api can be accessed before testing
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:3001/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
 
   frontend:
     image: thatsawrap-nginxfrontend:${TAG}
@@ -48,7 +54,7 @@ services:
       - E2E_DATABASE_URL=postgresql://postgres:e2e-test-prod-password@db:5432/thatsawrap
     depends_on:
       backend:
-        condition: service_started
+        condition: service_healthy
       frontend:
         condition: service_started
       db:
