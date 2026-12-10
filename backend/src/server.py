@@ -599,43 +599,43 @@ def get_measurement_options(
     # Return the result
     return measurement_options
 
-# @app.exception_handler(ResponseValidationError)
-# async def response_validation_exception_handler(
-#     request: Request,
-#     exc: ResponseValidationError
-# ):
-#     logger.error(
-#         "Response validation failed for %s %s: %s",
-#         request.method,
-#         request.url.path,
-#         exc.errors()
-#     )
+@app.exception_handler(ResponseValidationError)
+async def response_validation_exception_handler(
+    request: Request,
+    exc: ResponseValidationError
+):
+    logger.error(
+        "Response validation failed for %s %s: %s",
+        request.method,
+        request.url.path,
+        exc.errors()
+    )
 
-#     return JSONResponse(
-#         status_code=500,
-#         content={
-#             "detail": "An unexpected error occurred."
-#         }
-#     )
+    return JSONResponse(
+        status_code=500,
+        content={
+            "detail": "An unexpected error occurred."
+        }
+    )
 
 
-# @app.exception_handler(Exception)
-# async def general_exception_handler(
-#     request: Request,
-#     exc: Exception
-# ):
-#     logger.exception(
-#         "Unhandled exception on %s %s",
-#         request.method,
-#         request.url.path
-#     )
+@app.exception_handler(Exception)
+async def general_exception_handler(
+    request: Request,
+    exc: Exception
+):
+    logger.exception(
+        "Unhandled exception on %s %s",
+        request.method,
+        request.url.path
+    )
 
-#     return JSONResponse(
-#         status_code=500,
-#         content={
-#             "detail": "An unexpected error occurred."
-#         }
-#     )
+    return JSONResponse(
+        status_code=500,
+        content={
+            "detail": "An unexpected error occurred."
+        }
+    )
     
 
 def main(argv=sys.argv[1:]): # pragma: no cover 
