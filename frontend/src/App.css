@@ -7,8 +7,20 @@
   pointer-events: none;
 }
 
+a {
+  color: var(--md-on-primary);
+}
+
+h1 {
+  color: var(--md-tertiary);
+}
+
 h2 {
   color: var(--md-tertiary);
+}
+
+::placeholder {
+  color: var(--md-on-surface);
 }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -18,7 +18,7 @@
     height: 40vh;
     flex-shrink: 0;
     position: relative;
-    background-color: var(--md-secondary);
+    background-color: var(--md-on-tertiary);
 }
 
 .banner-image {
@@ -36,7 +36,7 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    color: var(--md-secondary-container);
+    color: var(--md-secondary);
     margin: 0;
     font-size: clamp(10px, 50vw, 72px);
 }
@@ -113,6 +113,6 @@
 }
 
 .recipe-card-list::column::scroll-marker:target-current {
-    background-color: var(--md-on-primary-container);
+    background-color: var(--md-on-surface-variant);
     transition: all 0.7s;
 }
