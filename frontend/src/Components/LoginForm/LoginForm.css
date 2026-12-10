@@ -3,6 +3,7 @@
   flex-direction: column;
   width: 100%;
   min-width: 0;
+  color: var(--md-secondary-container);
 }
 
 .login-form form{
