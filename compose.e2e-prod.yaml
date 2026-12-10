@@ -21,6 +21,7 @@ services:
     environment:
       - DATABASE_URL=postgresql://postgres:e2e-test-prod-password@db:5432/thatsawrap
       - LOGIN_SECRET_KEY=e2e-prod-test-login-secret
+      - LOGIN_DUMMY_HASH=e2e-prod-test-login-hash-secret
     depends_on:
       db:
         condition: service_healthy
