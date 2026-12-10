@@ -222,6 +222,7 @@ function CreateEditRecipe() {
                     type="text"
                     placeholder={`Ingredient ${index + 1}`}
                     aria-label={`Ingredient ${index + 1}`}
+                    className="entry-field"
                     value={ingredient.name}
                     onChange={(event) =>
                       updateIngredient(
@@ -239,6 +240,7 @@ function CreateEditRecipe() {
                     step="any"
                     placeholder="Quantity"
                     aria-label={`Quantity for ingredient ${index + 1}`}
+                    className="entry-field"
                     value={ingredient.quantity}
                     onChange={(event) =>
                       updateIngredient(
