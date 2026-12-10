@@ -23,6 +23,7 @@ vi.mock('../../api/pref/PreferenceContext', () => ({
 }));
 
 vi.mock('../../Components/Recipe/RecipeActions/RecipeActionsService', () => ({
+  deleteRecipe: vi.fn(),
   favouriteRecipe: vi.fn(),
   likeRecipe: vi.fn(),
   unfavouriteRecipe: vi.fn(),

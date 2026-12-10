@@ -4,10 +4,14 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { addIngredient, addStep,  getMeasurementOptions, handleSubmit, removeIngredient, removeStep, updateIngredient, updateStep } from './CreateEditRecipeService';
 import {getRecipe} from '../DisplayRecipe/DisplayRecipeService'
 import { useAuthContext } from '../../api/auth/AuthContext';
+import { usePreferencesContext } from '../../api/pref/PreferenceContext';
 
 function CreateEditRecipe() {
   const navigate = useNavigate();
   const { user } = useAuthContext();
+  const username = user?.username;
+  const userUnits = user?.units;
+  const { metricUnits } = usePreferencesContext();
 
   // Recipe Details
   const [title, setTitle] = useState('');
@@ -27,13 +31,18 @@ function CreateEditRecipe() {
   const isEditing = Boolean(recipe_id);
 
   useEffect(() => {
-    if (!isEditing || !user) return;
+    if (!isEditing || !username) return;
+
+    // Ignore stale responses so an earlier recipe load cannot overwrite the current form
+    let isCurrent = true;
 
     // Define the units
-    let is_imperial = user.units == "imperial"
+    let is_imperial = userUnits == "imperial"
 
     getRecipe(recipe_id)
       .then((data) => {
+        if (!isCurrent) return;
+
         // Set the primitive attributes
         setTitle(data.recipe.title);
         setPrivacy(data.recipe.is_private ? 'private' : 'public');
@@ -52,19 +61,35 @@ function CreateEditRecipe() {
         }
       })
       .catch((error) => {
+        if (!isCurrent) return;
+
         console.error(error)
         setError(error.message);
       });
-  }, [recipe_id, isEditing]);
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [recipe_id, isEditing, username, userUnits]);
   
   useEffect(() => {
-    getMeasurementOptions()
-      .then((data) => setMeasurement_options(data))
+    let isCurrent = true;
+
+    getMeasurementOptions(metricUnits ? 'metric' : 'imperial')
+      .then((data) => {
+        if (isCurrent) setMeasurement_options(data);
+      })
       .catch((error) => {
+        if (!isCurrent) return;
+
         console.error(error)
         setError(error.message);
       });
-  }, []);
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [metricUnits]);
 
   const imageInputRef = useRef(null);
 
@@ -176,6 +201,7 @@ function CreateEditRecipe() {
               id="recipe-privacy"
               value={privacy}
               onChange={(event) => setPrivacy(event.target.value)}
+              aria-label="Privacy"
             >
               <option value="private">Private</option>
               <option value="public">Public</option>
@@ -196,6 +222,7 @@ function CreateEditRecipe() {
                     type="text"
                     placeholder={`Ingredient ${index + 1}`}
                     aria-label={`Ingredient ${index + 1}`}
+                    className="entry-field"
                     value={ingredient.name}
                     onChange={(event) =>
                       updateIngredient(
@@ -213,6 +240,7 @@ function CreateEditRecipe() {
                     step="any"
                     placeholder="Quantity"
                     aria-label={`Quantity for ingredient ${index + 1}`}
+                    className="entry-field"
                     value={ingredient.quantity}
                     onChange={(event) =>
                       updateIngredient(
