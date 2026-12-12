@@ -1,4 +1,3 @@
-# Stub lint workflow
 # For each component of linting, should have a separate workflow file defining this. See pull_request.yml for general structure
 
 #Note: both linting & static analysis jobs are done here. If required, we can split these at a later date
@@ -8,18 +7,12 @@ on:
   workflow_call:
 jobs:
   sonarqube:
-    uses: ./.github/workflows/component_sonarqube.yml
+    uses: ./.github/workflows/component_lint_sonarqube.yml
     secrets: inherit
   eslint:
-    uses: ./.github/workflows/component_eslint.yml
+    uses: ./.github/workflows/component_lint_eslint.yml
     secrets: inherit
   stylelint:
-    uses: ./.github/workflows/component_stylelint.yml
+    uses: ./.github/workflows/component_lint_stylelint.yml
   sqlfluff:
-    uses: ./.github/workflows/component_sqlfluff.yml
-
-  # If we require a build first, should establish this in parent and pull artifact.
-  # See test.yml for an example.
-
-  # TODO: Prettier stage
-  # TODO: Other(?) stage
+    uses: ./.github/workflows/component_lint_sqlfluff.yml
