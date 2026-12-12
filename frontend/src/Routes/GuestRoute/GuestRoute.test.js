@@ -1,4 +1,3 @@
-
 import { render, screen } from '@testing-library/react';
 import { test, expect, vi, beforeEach } from 'vitest';
 import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
@@ -35,7 +34,7 @@ function renderGuestRoute() {
       </Routes>
 
       <LocationDisplay />
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 }
 
@@ -63,9 +62,7 @@ test('redirects authenticated users to home', () => {
 
   renderGuestRoute();
 
-  expect(
-    screen.getByRole('heading', { name: 'Home Page' })
-  ).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Home Page' })).toBeInTheDocument();
 
   expect(screen.queryByRole('heading', { name: 'Login Page' })).not.toBeInTheDocument();
 
@@ -80,9 +77,7 @@ test('allows unauthenticated users to access guest routes', () => {
 
   renderGuestRoute();
 
-  expect(
-    screen.getByRole('heading', { name: 'Login Page' })
-  ).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Login Page' })).toBeInTheDocument();
 
   expect(screen.getByText('Current location: /login')).toBeInTheDocument();
 });

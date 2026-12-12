@@ -1,56 +1,56 @@
 .recipe-card {
-    width: 100%;
-    height: 100%;
-    box-sizing: border-box;
-    background-color: var(--md-tertiary-container);
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 10px;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  background-color: var(--md-tertiary-container);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
 }
 
 .recipe-image-container {
-    flex: 8;
-    height: 60%;
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
+  flex: 8;
+  height: 60%;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
 }
 
 .card-image {
-    height: 100%;
-    width: 100%;
-    object-fit: cover;
-    object-position: center;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: center;
 }
 
-.recipe-title-row{
-    height: 40%;
-    flex: 1;
-    display: flex;
-    flex-direction: row;
-    justify-content: flex-start;
-    align-items: center;
-    color: var(--md-tertiary);
+.recipe-title-row {
+  height: 40%;
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  color: var(--md-tertiary);
 }
 
-.recipe-author-row{
-    flex: 1;
-    display: flex;
-    flex-direction: row;
-    justify-content: flex-end;
-    align-items: center;
-    color: var(--md-secondary);
-    text-decoration: none;
+.recipe-author-row {
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  align-items: center;
+  color: var(--md-secondary);
+  text-decoration: none;
 }
 
 .recipe-title {
-    margin: 0;
-    font-size: clamp(8px, 4vw, 24px);
+  margin: 0;
+  font-size: clamp(8px, 4vw, 24px);
 }
 
 .recipe-author {
-    margin: 0;
-    font-size: clamp(4px, 3vw, 18px);
+  margin: 0;
+  font-size: clamp(4px, 3vw, 18px);
 }

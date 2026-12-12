@@ -1,4 +1,3 @@
-
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { test, expect, vi, beforeEach } from 'vitest';
 
@@ -45,19 +44,12 @@ beforeEach(() => {
 // Shared render helper
 function renderLoginForm() {
   return render(
-    <LoginForm
-      onSuccess={mockOnSuccess}
-      onError={mockOnError}
-      onAttempt={mockOnAttempt}
-    />
+    <LoginForm onSuccess={mockOnSuccess} onError={mockOnError} onAttempt={mockOnAttempt} />,
   );
 }
 
 // Shared form submission helper
-function fillAndSubmit({
-  username = 'testuser',
-  password = 'password123',
-} = {}) {
+function fillAndSubmit({ username = 'testuser', password = 'password123' } = {}) {
   fireEvent.change(screen.getByPlaceholderText('Username'), {
     target: { value: username },
   });
@@ -164,7 +156,7 @@ test('disables login button while authentication is processing', async () => {
     () =>
       new Promise((resolve) => {
         resolveLogin = resolve;
-      })
+      }),
   );
 
   renderLoginForm();

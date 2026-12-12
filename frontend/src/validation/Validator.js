@@ -44,17 +44,17 @@ class Validator {
 
   //validate that the selected unit is accepted
   static validateUnits(unit) {
-      if (!['metric', 'imperial'].includes(unit)) {
-          return 'Invalid unit selection.';
-      }
-      return null
+    if (!['metric', 'imperial'].includes(unit)) {
+      return 'Invalid unit selection.';
+    }
+    return null;
   }
 
-  static validateTheme(theme){
+  static validateTheme(theme) {
     if (typeof theme !== 'boolean') {
       return 'Invalid theme selection.';
     }
-    return null
+    return null;
   }
 }
 
