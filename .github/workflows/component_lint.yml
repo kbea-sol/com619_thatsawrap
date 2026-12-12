@@ -16,3 +16,5 @@ jobs:
     uses: ./.github/workflows/component_lint_stylelint.yml
   sqlfluff:
     uses: ./.github/workflows/component_lint_sqlfluff.yml
+  prettier:
+    uses: ./.github/workflows/component_lint_prettier.yml
