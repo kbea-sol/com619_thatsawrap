@@ -24,6 +24,7 @@ Current workflows include:
 - **Main:** Runs linting when changes are pushed to the main branch.
 - **Release:** Builds and tests the application before publishing versioned images to GitHub Container Registry (GHCR).
 - **Deploy to Test:** Manually deploys a selected release to the Azure test environment by transferring images from GHCR to Azure Container Registry (ACR).
+- **Deploy to Live:** Manually deploys a selected release to the Azure live environment by transferring images from GHCR to Azure Container Registry (ACR).
 
 ### Workflow Dependencies
 
