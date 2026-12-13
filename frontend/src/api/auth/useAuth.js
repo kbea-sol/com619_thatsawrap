@@ -46,7 +46,7 @@ export default function useAuth() {
 
   // Update the currently authenticated user
   function updateUser(updatedUser) {
-      setUser(updatedUser);
+    setUser(updatedUser);
   }
 
   return { user, loading, login, logout, register, updateUser };

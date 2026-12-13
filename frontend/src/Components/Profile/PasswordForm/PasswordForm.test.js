@@ -1,4 +1,3 @@
-
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { test, expect, vi, beforeEach } from 'vitest';
 
@@ -8,17 +7,17 @@ import Validator from '../../../validation/Validator';
 
 // Mock ProfileService
 vi.mock('../../../api/profile/ProfileService', () => ({
-    default: {
-        updatePassword: vi.fn(),
-    },
+  default: {
+    updatePassword: vi.fn(),
+  },
 }));
 
 // Mock Validator
 vi.mock('../../../validation/Validator', () => ({
-    default: {
-        validateMatch: vi.fn(),
-        validatePassword: vi.fn(),
-    },
+  default: {
+    validateMatch: vi.fn(),
+    validatePassword: vi.fn(),
+  },
 }));
 
 let mockOnSuccess;
@@ -28,259 +27,253 @@ let mockOnCancel;
 
 // Reset mocks before each test
 beforeEach(() => {
-    vi.clearAllMocks();
+  vi.clearAllMocks();
 
-    mockOnSuccess = vi.fn();
-    mockOnError = vi.fn();
-    mockOnAttempt = vi.fn();
-    mockOnCancel = vi.fn();
+  mockOnSuccess = vi.fn();
+  mockOnError = vi.fn();
+  mockOnAttempt = vi.fn();
+  mockOnCancel = vi.fn();
 
-    ProfileService.updatePassword.mockResolvedValue({
-        detail: 'Password updated successfully',
-    });
+  ProfileService.updatePassword.mockResolvedValue({
+    detail: 'Password updated successfully',
+  });
 
-    // Default to valid passwords
-    Validator.validateMatch.mockReturnValue(null);
-    Validator.validatePassword.mockReturnValue(null);
+  // Default to valid passwords
+  Validator.validateMatch.mockReturnValue(null);
+  Validator.validatePassword.mockReturnValue(null);
 });
 
 // Shared render helper
 function renderPasswordForm() {
-    return render(
-        <PasswordForm
-            onSuccess={mockOnSuccess}
-            onError={mockOnError}
-            onAttempt={mockOnAttempt}
-            onCancel={mockOnCancel}
-        />
-    );
+  return render(
+    <PasswordForm
+      onSuccess={mockOnSuccess}
+      onError={mockOnError}
+      onAttempt={mockOnAttempt}
+      onCancel={mockOnCancel}
+    />,
+  );
 }
 
 // Shared form submission helper
 function fillAndSubmit({
-    currentPassword = 'oldpassword123',
-    password = 'newpassword123',
-    confirmPassword = 'newpassword123',
+  currentPassword = 'oldpassword123',
+  password = 'newpassword123',
+  confirmPassword = 'newpassword123',
 } = {}) {
-    fireEvent.change(screen.getByPlaceholderText('Current Password'), {
-        target: { value: currentPassword },
-    });
+  fireEvent.change(screen.getByPlaceholderText('Current Password'), {
+    target: { value: currentPassword },
+  });
 
-    fireEvent.change(screen.getByPlaceholderText('New Password'), {
-        target: { value: password },
-    });
+  fireEvent.change(screen.getByPlaceholderText('New Password'), {
+    target: { value: password },
+  });
 
-    fireEvent.change(screen.getByPlaceholderText('Confirm Password'), {
-        target: { value: confirmPassword },
-    });
+  fireEvent.change(screen.getByPlaceholderText('Confirm Password'), {
+    target: { value: confirmPassword },
+  });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Update Password' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Update Password' }));
 }
 
 // RENDERING
 
 test('renders password form', () => {
-    renderPasswordForm();
+  renderPasswordForm();
 
-    expect(screen.getByPlaceholderText('Current Password')).toBeInTheDocument();
-    expect(screen.getByPlaceholderText('New Password')).toBeInTheDocument();
-    expect(screen.getByPlaceholderText('Confirm Password')).toBeInTheDocument();
+  expect(screen.getByPlaceholderText('Current Password')).toBeInTheDocument();
+  expect(screen.getByPlaceholderText('New Password')).toBeInTheDocument();
+  expect(screen.getByPlaceholderText('Confirm Password')).toBeInTheDocument();
 
-    expect(screen.getByRole('button', { name: 'Update Password' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Update Password' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
 });
 
 // SUBMISSION CALLBACKS
 
 test('calls onAttempt when password update is submitted', () => {
-    renderPasswordForm();
+  renderPasswordForm();
 
-    fillAndSubmit();
+  fillAndSubmit();
 
-    expect(mockOnAttempt).toHaveBeenCalledOnce();
+  expect(mockOnAttempt).toHaveBeenCalledOnce();
 });
 
 test('calls onAttempt before validation', () => {
-    Validator.validatePassword.mockReturnValue('Invalid password');
+  Validator.validatePassword.mockReturnValue('Invalid password');
 
-    renderPasswordForm();
+  renderPasswordForm();
 
-    fillAndSubmit({ password: 'bad' });
+  fillAndSubmit({ password: 'bad' });
 
-    expect(mockOnAttempt).toHaveBeenCalledOnce();
-    expect(mockOnError).toHaveBeenCalledWith('Invalid password');
+  expect(mockOnAttempt).toHaveBeenCalledOnce();
+  expect(mockOnError).toHaveBeenCalledWith('Invalid password');
 });
 
 // VALIDATION
 
 test('rejects an empty current password', () => {
-    renderPasswordForm();
+  renderPasswordForm();
 
-    fillAndSubmit({ currentPassword: '' });
+  fillAndSubmit({ currentPassword: '' });
 
-    expect(mockOnError).toHaveBeenCalledWith('Current password is required');
-    expect(ProfileService.updatePassword).not.toHaveBeenCalled();
-    expect(mockOnSuccess).not.toHaveBeenCalled();
+  expect(mockOnError).toHaveBeenCalledWith('Current password is required');
+  expect(ProfileService.updatePassword).not.toHaveBeenCalled();
+  expect(mockOnSuccess).not.toHaveBeenCalled();
 });
 
 test('rejects a new password matching the current password', () => {
-    renderPasswordForm();
+  renderPasswordForm();
 
-    fillAndSubmit({
-        currentPassword: 'password123',
-        password: 'password123',
-        confirmPassword: 'password123',
-    });
+  fillAndSubmit({
+    currentPassword: 'password123',
+    password: 'password123',
+    confirmPassword: 'password123',
+  });
 
-    expect(mockOnError).toHaveBeenCalledWith(
-        'New password matches existing password'
-    );
+  expect(mockOnError).toHaveBeenCalledWith('New password matches existing password');
 
-    expect(ProfileService.updatePassword).not.toHaveBeenCalled();
+  expect(ProfileService.updatePassword).not.toHaveBeenCalled();
 });
 
 test('rejects non-matching passwords', () => {
-    Validator.validateMatch.mockReturnValue('Please ensure required fields match');
+  Validator.validateMatch.mockReturnValue('Please ensure required fields match');
 
-    renderPasswordForm();
+  renderPasswordForm();
 
-    fillAndSubmit({
-        password: 'newpassword123',
-        confirmPassword: 'differentpassword123',
-    });
+  fillAndSubmit({
+    password: 'newpassword123',
+    confirmPassword: 'differentpassword123',
+  });
 
-    expect(mockOnError).toHaveBeenCalledWith(
-        'Please ensure required fields match'
-    );
+  expect(mockOnError).toHaveBeenCalledWith('Please ensure required fields match');
 
-    expect(ProfileService.updatePassword).not.toHaveBeenCalled();
+  expect(ProfileService.updatePassword).not.toHaveBeenCalled();
 });
 
 test('rejects an invalid new password', () => {
-    Validator.validatePassword.mockReturnValue('Invalid password');
+  Validator.validatePassword.mockReturnValue('Invalid password');
 
-    renderPasswordForm();
+  renderPasswordForm();
 
-    fillAndSubmit({ password: 'bad' });
+  fillAndSubmit({ password: 'bad' });
 
-    expect(mockOnError).toHaveBeenCalledWith('Invalid password');
-    expect(ProfileService.updatePassword).not.toHaveBeenCalled();
+  expect(mockOnError).toHaveBeenCalledWith('Invalid password');
+  expect(ProfileService.updatePassword).not.toHaveBeenCalled();
 });
 
 // PASSWORD UPDATE
 
 test('successfully updates password and invokes onSuccess', async () => {
-    renderPasswordForm();
+  renderPasswordForm();
 
-    fillAndSubmit();
+  fillAndSubmit();
 
-    await waitFor(() => {
-        expect(ProfileService.updatePassword).toHaveBeenCalledWith({
-            current_password: 'oldpassword123',
-            new_password: 'newpassword123',
-        });
-
-        expect(mockOnSuccess).toHaveBeenCalledOnce();
+  await waitFor(() => {
+    expect(ProfileService.updatePassword).toHaveBeenCalledWith({
+      current_password: 'oldpassword123',
+      new_password: 'newpassword123',
     });
 
-    expect(mockOnError).not.toHaveBeenCalled();
+    expect(mockOnSuccess).toHaveBeenCalledOnce();
+  });
+
+  expect(mockOnError).not.toHaveBeenCalled();
 });
 
 test('propagates password update errors through onError', async () => {
-    ProfileService.updatePassword.mockRejectedValue(
-        new Error('Incorrect current password')
-    );
+  ProfileService.updatePassword.mockRejectedValue(new Error('Incorrect current password'));
 
-    renderPasswordForm();
+  renderPasswordForm();
 
-    fillAndSubmit();
+  fillAndSubmit();
 
-    await waitFor(() => {
-        expect(mockOnError).toHaveBeenCalledWith('Incorrect current password');
-    });
+  await waitFor(() => {
+    expect(mockOnError).toHaveBeenCalledWith('Incorrect current password');
+  });
 
-    expect(mockOnSuccess).not.toHaveBeenCalled();
+  expect(mockOnSuccess).not.toHaveBeenCalled();
 });
 
 // CANCEL
 
 test('calls onCancel when cancel button is clicked', () => {
-    renderPasswordForm();
+  renderPasswordForm();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
-    expect(mockOnCancel).toHaveBeenCalledOnce();
+  expect(mockOnCancel).toHaveBeenCalledOnce();
 });
 
 // LOADING
 
 test('disables update button while password update is processing', async () => {
-    let resolveUpdate;
+  let resolveUpdate;
 
-    ProfileService.updatePassword.mockImplementation(
-        () =>
-            new Promise((resolve) => {
-                resolveUpdate = resolve;
-            })
-    );
+  ProfileService.updatePassword.mockImplementation(
+    () =>
+      new Promise((resolve) => {
+        resolveUpdate = resolve;
+      }),
+  );
 
-    renderPasswordForm();
+  renderPasswordForm();
 
-    fillAndSubmit();
+  fillAndSubmit();
 
-    const button = screen.getByRole('button', { name: 'Update Password' });
+  const button = screen.getByRole('button', { name: 'Update Password' });
 
-    await waitFor(() => {
-        expect(button).toBeDisabled();
-    });
+  await waitFor(() => {
+    expect(button).toBeDisabled();
+  });
 
-    await act(async () => {
-        resolveUpdate({ detail: 'Password updated successfully' });
-    });
+  await act(async () => {
+    resolveUpdate({ detail: 'Password updated successfully' });
+  });
 
-    await waitFor(() => {
-        expect(button).not.toBeDisabled();
-    });
+  await waitFor(() => {
+    expect(button).not.toBeDisabled();
+  });
 
-    expect(mockOnSuccess).toHaveBeenCalledOnce();
+  expect(mockOnSuccess).toHaveBeenCalledOnce();
 });
 
 // DEFAULT CALLBACKS
 
 test('renders and operates without optional callbacks', async () => {
-    render(<PasswordForm />);
+  render(<PasswordForm />);
 
-    fireEvent.change(screen.getByPlaceholderText('Current Password'), {
-        target: { value: 'oldpassword123' },
-    });
+  fireEvent.change(screen.getByPlaceholderText('Current Password'), {
+    target: { value: 'oldpassword123' },
+  });
 
-    fireEvent.change(screen.getByPlaceholderText('New Password'), {
-        target: { value: 'newpassword123' },
-    });
+  fireEvent.change(screen.getByPlaceholderText('New Password'), {
+    target: { value: 'newpassword123' },
+  });
 
-    fireEvent.change(screen.getByPlaceholderText('Confirm Password'), {
-        target: { value: 'newpassword123' },
-    });
+  fireEvent.change(screen.getByPlaceholderText('Confirm Password'), {
+    target: { value: 'newpassword123' },
+  });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Update Password' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Update Password' }));
 
-    await waitFor(() => {
-        expect(ProfileService.updatePassword).toHaveBeenCalledOnce();
-    });
+  await waitFor(() => {
+    expect(ProfileService.updatePassword).toHaveBeenCalledOnce();
+  });
 });
 
 test('handles validation errors without an onError callback', () => {
-    render(<PasswordForm />);
+  render(<PasswordForm />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Update Password' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Update Password' }));
 
-    expect(ProfileService.updatePassword).not.toHaveBeenCalled();
+  expect(ProfileService.updatePassword).not.toHaveBeenCalled();
 });
 
 test('handles cancellation without an onCancel callback', () => {
-    render(<PasswordForm />);
+  render(<PasswordForm />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
-    expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
 });

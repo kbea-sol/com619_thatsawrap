@@ -6,12 +6,12 @@ import base64
 import uvicorn
 import json
 import logging
-from fastapi import FastAPI, Depends, Response, Form, File, UploadFile, Request
+from fastapi import FastAPI, Depends, Response, Form, File, UploadFile, Request, Query
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import ResponseValidationError
 from fastapi.security import OAuth2PasswordRequestForm
 from fastapi.encoders import jsonable_encoder
-from typing import Annotated
+from typing import Annotated, Literal
 
 from src.dao.comment_dao import CommentDao
 from src.dao.recipe_dao import RecipeDao
@@ -584,13 +584,14 @@ def delete_comment(
 @app.get("/api/measurement-options")
 def get_measurement_options(
     user: Annotated[User|None, Depends(session_auth.get_current_user_or_guest)],
-    meas_unit_dao: Annotated[MeasurementUnitDao, Depends(daos.get_measurement_unit_dao)]
+    meas_unit_dao: Annotated[MeasurementUnitDao, Depends(daos.get_measurement_unit_dao)],
+    unit_type: Annotated[Literal["metric", "imperial"] | None, Query()] = None
 ):
     print(user)
-    # Get the correct units (metric or imperial)
-    units = "metric"
-    if user is not None:
-        units = user.units
+    # Use the requested display units, falling back to the user's preference.
+    units = unit_type
+    if units is None:
+        units = user.units if user is not None else "metric"
 
     # Get the measurements for that unit type
     measurement_options = meas_unit_dao.get_measurement_options(units)
@@ -635,7 +636,11 @@ async def general_exception_handler(
             "detail": "An unexpected error occurred."
         }
     )
-    
+
+#health check to ensure callers can access the API
+@app.get("/health")
+async def health():
+    return {"status": "ok"}
 
 def main(argv=sys.argv[1:]): # pragma: no cover 
     # TODO Exclusion to be remove once implementation is done
