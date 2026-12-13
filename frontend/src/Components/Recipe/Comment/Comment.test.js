@@ -84,22 +84,21 @@ describe('Comment', () => {
   });
 
   it('opens the edit popup when Edit is clicked', () => {
-  render(
-    <Comment
-      id={1}
-      user={{ username: 'Aidan' }}
-      commenter="Aidan"
-      text="Great recipe!"
-      handleRecipeAction={vi.fn()}
-    />,
-  );
+    render(
+      <Comment
+        id={1}
+        user={{ username: 'Aidan' }}
+        commenter="Aidan"
+        text="Great recipe!"
+        handleRecipeAction={vi.fn()}
+      />,
+    );
 
-  fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
 
-  expect(screen.getByRole('heading', { name: 'Edit comment' }))
-    .toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Edit comment' })).toBeInTheDocument();
 
-  expect(screen.getByRole('textbox')).toHaveValue('Great recipe!');
+    expect(screen.getByRole('textbox')).toHaveValue('Great recipe!');
   });
 
   it('resets the edited text when reopening the edit popup', () => {
@@ -139,9 +138,7 @@ describe('Comment', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
-    expect(
-      screen.queryByRole('heading', { name: 'Edit comment' }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Edit comment' })).not.toBeInTheDocument();
   });
 
   it('does not save an empty comment', async () => {
@@ -167,9 +164,7 @@ describe('Comment', () => {
 
     expect(handleRecipeAction).not.toHaveBeenCalled();
 
-    expect(
-      screen.getByRole('heading', { name: 'Edit comment' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Edit comment' })).toBeInTheDocument();
   });
 
   it('saves an edited comment and closes the popup on success', async () => {
@@ -194,16 +189,10 @@ describe('Comment', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => {
-      expect(handleRecipeAction).toHaveBeenCalledWith(
-        editComment,
-        5,
-        'Updated comment!',
-      );
+      expect(handleRecipeAction).toHaveBeenCalledWith(editComment, 5, 'Updated comment!');
     });
 
-    expect(
-      screen.queryByRole('heading', { name: 'Edit comment' }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Edit comment' })).not.toBeInTheDocument();
   });
 
   it('keeps the edit popup open when saving fails', async () => {
@@ -228,17 +217,9 @@ describe('Comment', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => {
-      expect(handleRecipeAction).toHaveBeenCalledWith(
-        editComment,
-        5,
-        'Updated comment!',
-      );
+      expect(handleRecipeAction).toHaveBeenCalledWith(editComment, 5, 'Updated comment!');
     });
 
-    expect(
-      screen.getByRole('heading', { name: 'Edit comment' }),
-  
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Edit comment' })).toBeInTheDocument();
   });
-
 });

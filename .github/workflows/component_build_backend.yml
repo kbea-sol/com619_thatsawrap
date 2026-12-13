@@ -25,7 +25,7 @@ jobs:
       #and push as an artifact for the rest of the pipeline to use
       #keep-alive for a day, shouldn't need more.
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: backend-image
           path: backend-image.tar.gz
