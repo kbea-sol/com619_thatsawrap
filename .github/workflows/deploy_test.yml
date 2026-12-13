@@ -26,7 +26,7 @@ env:
 
 jobs:
   deploy:
-    name: Deploy Backend
+    name: Deploy Release Images
     runs-on: ubuntu-latest
 
     permissions:

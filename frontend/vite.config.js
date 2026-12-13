@@ -41,8 +41,8 @@ export default defineConfig({
         statements: 70,
       },
     },
-  },  
-  
+  },
+
   build: {
     rolldownOptions: {
       moduleTypes: {
@@ -55,6 +55,6 @@ export default defineConfig({
     host: '0.0.0.0',
     port: 3000,
     strictPort: true,
-    allowedHosts: ['nginx']
+    allowedHosts: ['nginx'],
   },
 });

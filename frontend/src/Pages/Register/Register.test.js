@@ -15,17 +15,11 @@ vi.mock('react-router-dom', () => ({
 vi.mock('../../Components/RegisterForm/RegisterForm', () => ({
   default: ({ onSuccess, onError, onAttempt }) => (
     <div>
-      <button onClick={onSuccess}>
-        Test Registration Success
-      </button>
+      <button onClick={onSuccess}>Test Registration Success</button>
 
-      <button onClick={() => onError('Registration failed')}>
-        Test Registration Error
-      </button>
+      <button onClick={() => onError('Registration failed')}>Test Registration Error</button>
 
-      <button onClick={onAttempt}>
-        Test Registration Attempt
-      </button>
+      <button onClick={onAttempt}>Test Registration Attempt</button>
     </div>
   ),
 }));
