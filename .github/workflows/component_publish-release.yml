@@ -3,25 +3,77 @@
 name: Publish Release
 on:
   workflow_call:
+permissions:
+  contents: read
+  packages: write
+  actions: read
 jobs:
-  publish:
+  publish-backend:
+    name: Publish Backend Release Binary
     runs-on: ubuntu-latest
+    if: github.ref_type == 'tag'
     steps:
-      - name: Stub Publish Release
-        run: 'echo "Stub publish release called"'
+      #saves as backend-image.tar.gz
+      - name: Download Backend Artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: backend-image
+          path: backend
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
-      # retrieve build artifact
-      # https://github.com/actions/download-artifact
-      # - name: Download build artifact
-      #   uses: actions/download-artifact@v8
-      #   with:
-      #     name: artifact-name
-      #     path: destination/for/artifact
+      - name: Load Backend Image
+        run: docker load --input backend/backend-image.tar.gz
 
-      # publish to Github Release
-      # https://github.com/softprops/action-gh-release
-      # - name: Publish tagged release binary
-      #   uses: softprops/action-gh-release@v3
-      #   if: github.ref_type == 'tag'
-      #   with:
-      #       files: artifact_loc
+      - name: Verify Loaded Image
+        run: |
+          docker image inspect thatsawrap-backend:${{ github.sha }}
+          docker image inspect thatsawrap-backend:${{ github.sha }} \
+            --format 'Image ID: {{.Id}} | Layers: {{len .RootFS.Layers}}'
+
+      - name: Tag Backend Image
+        run: |
+          docker tag thatsawrap-backend:${{ github.sha }} ghcr.io/${{ github.repository_owner }}/thatsawrap-backend:${{ github.ref_name }}
+
+      - name: Push Backend Image
+        run: |
+          docker push ghcr.io/${{ github.repository_owner }}/thatsawrap-backend:${{ github.ref_name }}
+
+  publish-frontend:
+    name: Publish Frontend Release Binary
+    runs-on: ubuntu-latest
+    if: github.ref_type == 'tag'
+    steps:
+      #saves as frontend-image.tar.gz
+      - name: Download Frontend Artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: frontend-image
+          path: frontend
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Load Frontend Image
+        run: docker load --input frontend/frontend-image.tar.gz
+
+      - name: Verify Loaded Image
+        run: |
+          docker image inspect thatsawrap-nginxfrontend:${{ github.sha }}
+          docker image inspect thatsawrap-nginxfrontend:${{ github.sha }} \
+            --format 'Image ID: {{.Id}} | Layers: {{len .RootFS.Layers}}'
+
+      - name: Tag Frontend Image
+        run: |
+          docker tag thatsawrap-nginxfrontend:${{ github.sha }} ghcr.io/${{ github.repository_owner }}/thatsawrap-nginxfrontend:${{ github.ref_name }}
+
+      - name: Push Frontend Image
+        run: |
+          docker push ghcr.io/${{ github.repository_owner }}/thatsawrap-nginxfrontend:${{ github.ref_name }}

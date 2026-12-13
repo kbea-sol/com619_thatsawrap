@@ -1,149 +1,151 @@
-import RecipeCard from "../../Components/RecipeCard/RecipeCard"
-import { getAllRecipes, getCurrentUser, getUsersFavouriteRecipes, getUsersRecipes } from './HomePageService';
-import './HomePage.css'
-import { useEffect, useState } from "react";
+import RecipeCard from '../../Components/RecipeCard/RecipeCard';
+import { getAllRecipes, getUsersFavouriteRecipes, getUsersRecipes } from './HomePageService';
+import { useAuthContext } from '../../api/auth/AuthContext';
+import './HomePage.css';
+import { useEffect, useState } from 'react';
 
 function HomePage() {
+  const { user: currentUser } = useAuthContext();
+  const [allRecipes, setAllRecipes] = useState([]);
+  const [userRecipes, setUserRecipes] = useState([]);
+  const [userFavouriteRecipes, setUserFavouriteRecipes] = useState([]);
 
-    const [allRecipes, setAllRecipes] = useState([]);
-    const [currentUser, setCurrentUser] = useState([]);
-    const [userRecipes, setUserRecipes] = useState([]);
-    const [userFavouriteRecipes, setUserFavouriteRecipes] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [retryCount, setRetryCount] = useState(0);
 
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+  useEffect(() => {
+    let isCurrent = true;
 
-    async function loadPageData(){
-        setLoading(true)
-        setError(null)
+    async function loadPageData() {
+      setLoading(true);
+      setError(null);
 
-        try{
-            const recipes = await getAllRecipes();
-            setAllRecipes(recipes)
+      if (!currentUser) {
+        setUserRecipes([]);
+        setUserFavouriteRecipes([]);
+      }
 
-            const user = await getCurrentUser();
-            setCurrentUser(user)
-            
-            //only fetch if a user is logged in
-            if (user) {
-                const currentUserRecipes = await getUsersRecipes();
-                setUserRecipes(currentUserRecipes);
+      try {
+        const recipes = await getAllRecipes();
+        if (!isCurrent) return;
+        setAllRecipes(recipes);
 
-                const favouriteRecipes = await getUsersFavouriteRecipes();
-                setUserFavouriteRecipes(favouriteRecipes);
-            }
+        if (!currentUser) return;
 
+        const [currentUserRecipes, favouriteRecipes] = await Promise.all([
+          getUsersRecipes(),
+          getUsersFavouriteRecipes(),
+        ]);
+        if (!isCurrent) return;
+        setUserRecipes(currentUserRecipes);
+        setUserFavouriteRecipes(favouriteRecipes);
+      } catch (err) {
+        if (!isCurrent) return;
+        console.error('Failed to load homepage:', err);
+        setError(err.message || 'An unexpected error occurred while loading the homepage.');
+      } finally {
+        if (isCurrent) {
+          setLoading(false);
         }
-        catch(err){
-            console.error("Failed to load homepage:", error);
-
-            setError(
-                err.message || "An unexpected error occurred while loading the homepage."
-            );
-        } 
-        finally {
-            setLoading(false);
-        }
+      }
     }
 
-    useEffect(() => {
-        loadPageData();
-    }, []);
+    loadPageData();
 
-    if(loading){
-        return <p>Loading Homepage...</p>
-    }
+    return () => {
+      isCurrent = false;
+    };
+  }, [currentUser, retryCount]);
+  if (loading) {
+    return <p>Loading Homepage...</p>;
+  }
 
-    if(error){
-        return (
-            <div className="auth-error" role="alert">
-                <p>{error}</p>
-                <button onClick={loadPageData}>Try again</button>
-            </div>
-        )
-    }
-
+  if (error) {
     return (
-        <div className='page-container'>
-            <div className='banner-image-container'>
-                <img className='banner-image' src='/Yorkshire-Pudding-Roast-Wraps.jpg' alt='Yorkshire Pudding Wrap'/>
-                <h1 className='banner-text'>Wrap yourself in joy</h1>
-            </div>
-            <div className='recipe-card-carousel'>
-                <div className='recipe-title-container'>
-                    <h1 className='carousel-title'>All recipes</h1>
-                </div>
-                <ul className='recipe-card-list'>
-                    {allRecipes.map(recipe => (
-                        <li key={recipe["recipe_id"]} className="recipe-card-item">
-                        <a className='recipe-card-container' href={`/recipes/${recipe.recipe_id}`}>
-                            <RecipeCard recipe={recipe}/>
-                        </a>
-                    </li>
-                    ))}
-                </ul>
-            </div>
-
-            {currentUser ? (
-                <>
-                    {userRecipes.length > 0 ? (
-
-                        <div className='recipe-card-carousel'>
-                            <div className='recipe-title-container'>
-                                <h1 className='carousel-title'>Your recipes</h1>
-                            </div>
-                            <ul className='recipe-card-list'>
-                                {userRecipes.map(recipe => (
-                                    <li key={recipe["recipe_id"]} className="recipe-card-item">
-                                    <a className='recipe-card-container' href={`/recipes/${recipe.recipe_id}`}>
-                                        <RecipeCard recipe={recipe}/>
-                                    </a>
-                                </li>
-                                ))}
-                            </ul>
-                        </div>
-
-                    ) : (
-                        
-                        <div className='recipe-title-container'>
-                            <h1 className='carousel-title'>Your recipes</h1>
-                            <h2>Add some recipes and see them here!</h2>
-                        </div>
-
-                    )}
-
-                    {userFavouriteRecipes.length > 0 ? (
-
-                        <div className='recipe-card-carousel'>
-                            <div className='recipe-title-container'>
-                                <h1 className='carousel-title'>Your FAVOURITE recipes</h1>
-                            </div>
-                            <ul className='recipe-card-list'>
-                                {userFavouriteRecipes.map(recipe => (
-                                    <li key={recipe["recipe_id"]} className="recipe-card-item">
-                                    <a className='recipe-card-container' href={`/recipes/${recipe.recipe_id}`}>
-                                        <RecipeCard recipe={recipe}/>
-                                    </a>
-                                </li>
-                                ))}
-                            </ul>
-                        </div>
-
-                    ) : (
-
-                        <div className='recipe-title-container'>
-                            <h1 className='carousel-title'>Your FAVOURITE recipes</h1>
-                            <h2>Favourite some recipes and see them here!</h2>
-                        </div>
-
-                    )}
-                </>
-            ) : (
-                <h2>Log in to view your recipes and your favourites!</h2>
-            )}
-
-        </div>
+      <div className="auth-error" role="alert">
+        <p>{error}</p>
+        <button onClick={() => setRetryCount((count) => count + 1)}>Try again</button>
+      </div>
     );
+  }
+
+  return (
+    <div className="page-container">
+      <div className="banner-image-container">
+        <img
+          className="banner-image"
+          src="/Yorkshire-Pudding-Roast-Wraps.jpg"
+          alt="Yorkshire Pudding Wrap"
+        />
+        <h1 className="banner-text">Wrap yourself in joy</h1>
+      </div>
+      <div className="recipe-card-carousel">
+        <div className="recipe-title-container">
+          <h1 className="carousel-title">All recipes</h1>
+        </div>
+        <ul className="recipe-card-list">
+          {allRecipes.map((recipe) => (
+            <li key={recipe['recipe_id']} className="recipe-card-item">
+              <a className="recipe-card-container" href={`/recipes/${recipe.recipe_id}`}>
+                <RecipeCard recipe={recipe} />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {currentUser ? (
+        <>
+          {userRecipes.length > 0 ? (
+            <div className="recipe-card-carousel">
+              <div className="recipe-title-container">
+                <h1 className="carousel-title">Your recipes</h1>
+              </div>
+              <ul className="recipe-card-list">
+                {userRecipes.map((recipe) => (
+                  <li key={recipe['recipe_id']} className="recipe-card-item">
+                    <a className="recipe-card-container" href={`/recipes/${recipe.recipe_id}`}>
+                      <RecipeCard recipe={recipe} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <div className="recipe-title-container">
+              <h1 className="carousel-title">Your recipes</h1>
+              <h2>Add some recipes and see them here!</h2>
+            </div>
+          )}
+
+          {userFavouriteRecipes.length > 0 ? (
+            <div className="recipe-card-carousel">
+              <div className="recipe-title-container">
+                <h1 className="carousel-title">Your FAVOURITE recipes</h1>
+              </div>
+              <ul className="recipe-card-list">
+                {userFavouriteRecipes.map((recipe) => (
+                  <li key={recipe['recipe_id']} className="recipe-card-item">
+                    <a className="recipe-card-container" href={`/recipes/${recipe.recipe_id}`}>
+                      <RecipeCard recipe={recipe} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <div className="recipe-title-container">
+              <h1 className="carousel-title">Your FAVOURITE recipes</h1>
+              <h2>Favourite some recipes and see them here!</h2>
+            </div>
+          )}
+        </>
+      ) : (
+        <h2>Log in to view your recipes and your favourites!</h2>
+      )}
+    </div>
+  );
 }
 
 export default HomePage;

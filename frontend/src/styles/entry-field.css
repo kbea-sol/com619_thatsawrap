@@ -5,7 +5,7 @@
   background-color: var(--md-surface-container-high);
   border: var(--border-width) solid var(--md-outline);
   border-radius: clamp(8px, 1.1vw, 15px);
-  color: var(--md-on-tertiary-container);
+  color: var(--md-on-surface);
   font-size: clamp(20px, 3vw, 40px);
   font-family: var(--font-family-base);
   line-height: normal;
@@ -15,7 +15,7 @@
 }
 
 .entry-field::placeholder {
-  color: var(--md-on-tertiary-container);
+  color: var(--md-on-surface);
 }
 
 .entry-field:focus {

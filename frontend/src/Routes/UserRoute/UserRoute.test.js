@@ -1,4 +1,3 @@
-
 import { render, screen } from '@testing-library/react';
 import { test, expect, vi, beforeEach } from 'vitest';
 import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
@@ -35,7 +34,7 @@ function renderUserRoute() {
       </Routes>
 
       <LocationDisplay />
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 }
 
@@ -51,9 +50,7 @@ test('displays loading message while authentication is loading', () => {
 
   expect(screen.getByText('Loading...')).toBeInTheDocument();
 
-  expect(
-    screen.queryByRole('heading', { name: 'Profile Page' })
-  ).not.toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: 'Profile Page' })).not.toBeInTheDocument();
 });
 
 // AUTHENTICATION
@@ -66,13 +63,9 @@ test('redirects unauthenticated users to home', () => {
 
   renderUserRoute();
 
-  expect(
-    screen.getByRole('heading', { name: 'Home Page' })
-  ).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Home Page' })).toBeInTheDocument();
 
-  expect(
-    screen.queryByRole('heading', { name: 'Profile Page' })
-  ).not.toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: 'Profile Page' })).not.toBeInTheDocument();
 
   expect(screen.getByText('Current location: /')).toBeInTheDocument();
 });
@@ -85,9 +78,7 @@ test('allows authenticated users to access protected routes', () => {
 
   renderUserRoute();
 
-  expect(
-    screen.getByRole('heading', { name: 'Profile Page' })
-  ).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Profile Page' })).toBeInTheDocument();
 
   expect(screen.getByText('Current location: /profile')).toBeInTheDocument();
 });

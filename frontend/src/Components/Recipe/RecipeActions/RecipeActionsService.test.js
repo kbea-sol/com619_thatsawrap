@@ -43,17 +43,14 @@ describe('RecipeActionsService', () => {
 
       await interactWithRecipe(1, 'POST', '/comments', requestBody);
 
-      expect(callApi).toHaveBeenCalledWith(
-        '/api/recipes/1/comments',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          credentials: 'include',
-          body: JSON.stringify(requestBody),
+      expect(callApi).toHaveBeenCalledWith('/api/recipes/1/comments', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
         },
-      );
+        credentials: 'include',
+        body: JSON.stringify(requestBody),
+      });
     });
 
     it('does not include a request body when null is supplied', async () => {
@@ -67,17 +64,13 @@ describe('RecipeActionsService', () => {
     it('throws an error when the API response indicates failure', async () => {
       callApi.mockResolvedValue({ success: false });
 
-      await expect(
-        interactWithRecipe(1, 'PUT', '/like'),
-      ).rejects.toThrow('Failed to like recipe:');
+      await expect(interactWithRecipe(1, 'PUT', '/like')).rejects.toThrow('Failed to like recipe:');
     });
 
     it('propagates errors thrown by callApi', async () => {
       callApi.mockRejectedValue(new Error('Network error'));
 
-      await expect(
-        interactWithRecipe(1, 'PUT', '/like'),
-      ).rejects.toThrow('Network error');
+      await expect(interactWithRecipe(1, 'PUT', '/like')).rejects.toThrow('Network error');
     });
 
     it('logs the request method and endpoint', async () => {

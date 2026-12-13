@@ -40,10 +40,7 @@ describe('RecipeActions', () => {
   it('does not display the Edit button when the current user does not own the recipe', () => {
     render(
       <MemoryRouter>
-        <RecipeActions
-          recipe_response={mockRecipeResponse}
-          handleRecipeAction={vi.fn()}
-        />
+        <RecipeActions recipe_response={mockRecipeResponse} handleRecipeAction={vi.fn()} />
       </MemoryRouter>,
     );
 
@@ -53,10 +50,7 @@ describe('RecipeActions', () => {
   it('displays Favourite when the recipe is not favourited', () => {
     render(
       <MemoryRouter>
-        <RecipeActions
-          recipe_response={mockRecipeResponse}
-          handleRecipeAction={vi.fn()}
-        />
+        <RecipeActions recipe_response={mockRecipeResponse} handleRecipeAction={vi.fn()} />
       </MemoryRouter>,
     );
 
@@ -121,10 +115,7 @@ describe('RecipeActions', () => {
   it('displays Like and the number of likes when the recipe is not liked', () => {
     render(
       <MemoryRouter>
-        <RecipeActions
-          recipe_response={mockRecipeResponse}
-          handleRecipeAction={vi.fn()}
-        />
+        <RecipeActions recipe_response={mockRecipeResponse} handleRecipeAction={vi.fn()} />
       </MemoryRouter>,
     );
 

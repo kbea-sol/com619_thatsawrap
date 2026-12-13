@@ -15,7 +15,7 @@
 
 .auth-message {
   margin-bottom: clamp(12px, 3vw, 48px);
-  color: var(--md-on-secondary-container);
+  color: var(--md-tertiary);
   text-align: center;
 }
 
