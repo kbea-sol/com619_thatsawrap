@@ -38,7 +38,7 @@ class MeasurementUnitDao:
             ).fetchone()
 
             if multiplier_reciprical:
-                return 1/multiplier_reciprical[0]
+                return 1 / float(multiplier_reciprical[0])
             else:
                 return 1
 

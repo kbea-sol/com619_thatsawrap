@@ -71,12 +71,7 @@ describe('CommentsSection', () => {
   it('submits a comment using handleRecipeAction', async () => {
     const handleRecipeAction = vi.fn().mockResolvedValue(true);
 
-    render(
-      <CommentsSection
-        comments={[]}
-        handleRecipeAction={handleRecipeAction}
-      />,
-    );
+    render(<CommentsSection comments={[]} handleRecipeAction={handleRecipeAction} />);
 
     const input = screen.getByPlaceholderText('Add your comment here...');
     fireEvent.change(input, { target: { value: 'Great recipe!' } });
@@ -84,11 +79,7 @@ describe('CommentsSection', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Post' }));
 
     expect(handleRecipeAction).toHaveBeenCalledOnce();
-    expect(handleRecipeAction).toHaveBeenCalledWith(
-      addComment,
-      undefined,
-      'Great recipe!',
-    );
+    expect(handleRecipeAction).toHaveBeenCalledWith(addComment, undefined, 'Great recipe!');
 
     await waitFor(() => {
       expect(input).toHaveValue('');
@@ -98,12 +89,7 @@ describe('CommentsSection', () => {
   it('does not clear the comment input when submission fails', async () => {
     const handleRecipeAction = vi.fn().mockResolvedValue(false);
 
-    render(
-      <CommentsSection
-        comments={[]}
-        handleRecipeAction={handleRecipeAction}
-      />,
-    );
+    render(<CommentsSection comments={[]} handleRecipeAction={handleRecipeAction} />);
 
     const input = screen.getByPlaceholderText('Add your comment here...');
     fireEvent.change(input, { target: { value: 'Great recipe!' } });

@@ -46,11 +46,7 @@ beforeEach(() => {
 // Shared render helper
 function renderRegisterForm() {
   return render(
-    <RegisterForm
-      onSuccess={mockOnSuccess}
-      onError={mockOnError}
-      onAttempt={mockOnAttempt}
-    />
+    <RegisterForm onSuccess={mockOnSuccess} onError={mockOnError} onAttempt={mockOnAttempt} />,
   );
 }
 
@@ -135,17 +131,13 @@ test('rejects invalid password', () => {
 });
 
 test('rejects passwords that do not match', () => {
-  Validator.validateMatch.mockReturnValue(
-    'Please ensure required fields match'
-  );
+  Validator.validateMatch.mockReturnValue('Please ensure required fields match');
 
   renderRegisterForm();
 
   fillAndSubmit({ confirmPassword: 'differentpassword' });
 
-  expect(mockOnError).toHaveBeenCalledWith(
-    'Please ensure required fields match'
-  );
+  expect(mockOnError).toHaveBeenCalledWith('Please ensure required fields match');
 
   expect(mockRegister).not.toHaveBeenCalled();
   expect(mockOnSuccess).not.toHaveBeenCalled();
@@ -167,9 +159,7 @@ test('successfully registers and invokes onSuccess', async () => {
 });
 
 test('propagates registration errors through onError', async () => {
-  mockRegister.mockRejectedValue(
-    new Error('Username already exists')
-  );
+  mockRegister.mockRejectedValue(new Error('Username already exists'));
 
   renderRegisterForm();
 
@@ -191,7 +181,7 @@ test('disables registration button while registration is processing', async () =
     () =>
       new Promise((resolve) => {
         resolveRegistration = resolve;
-      })
+      }),
   );
 
   renderRegisterForm();

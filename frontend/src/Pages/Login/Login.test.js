@@ -15,17 +15,11 @@ vi.mock('react-router-dom', () => ({
 vi.mock('../../Components/LoginForm/LoginForm', () => ({
   default: ({ onSuccess, onError, onAttempt }) => (
     <div>
-      <button onClick={onSuccess}>
-        Test Login Success
-      </button>
+      <button onClick={onSuccess}>Test Login Success</button>
 
-      <button onClick={() => onError('Login failed')}>
-        Test Login Error
-      </button>
+      <button onClick={() => onError('Login failed')}>Test Login Error</button>
 
-      <button onClick={onAttempt}>
-        Test Login Attempt
-      </button>
+      <button onClick={onAttempt}>Test Login Attempt</button>
     </div>
   ),
 }));

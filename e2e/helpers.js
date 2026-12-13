@@ -1,3 +1,5 @@
+const { test, expect } = require('./fixtures.js');
+
 export async function login(page, username, password) {
     await page.goto('/');
     await page.getByRole('button', { name: 'Toggle menu' }).click();
