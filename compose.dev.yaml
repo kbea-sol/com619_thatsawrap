@@ -3,7 +3,7 @@
 name: thatsawrap
 services:
   nginx:
-    image: nginx:1.17
+    image: nginx:alpine
     volumes:
       - ./nginx/nginx_template.conf:/etc/nginx/templates/default.conf.template:ro
     environment:

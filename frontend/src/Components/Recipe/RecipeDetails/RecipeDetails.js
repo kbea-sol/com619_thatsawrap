@@ -1,8 +1,7 @@
 import './RecipeDetails.css';
-import RecipeActions from '../RecipeActions/RecipeActions'
+import RecipeActions from '../RecipeActions/RecipeActions';
 
 function RecipeDetails({ recipe_response, handleRecipeAction, unit_type }) {
-
   return (
     <div className="RecipeDetails">
       {/* Recipe title and buttons */}
@@ -11,10 +10,7 @@ function RecipeDetails({ recipe_response, handleRecipeAction, unit_type }) {
       </div>
 
       {/* The buttons used to like, save and edit the recipe */}
-      <RecipeActions 
-        recipe_response={recipe_response}
-        handleRecipeAction={handleRecipeAction}
-      />
+      <RecipeActions recipe_response={recipe_response} handleRecipeAction={handleRecipeAction} />
 
       {/* Ingredients */}
       <section className="Ingredients">
@@ -25,7 +21,7 @@ function RecipeDetails({ recipe_response, handleRecipeAction, unit_type }) {
             <li key={ingredient.ingredient_id}>
               <label>
                 <input type="checkbox" />
-                {formatIngredientString(ingredient, unit_type)} 
+                {formatIngredientString(ingredient, unit_type)}
               </label>
             </li>
           ))}
@@ -49,18 +45,15 @@ function RecipeDetails({ recipe_response, handleRecipeAction, unit_type }) {
 export default RecipeDetails;
 
 function formatIngredientString(ingredient, unit_type) {
-
-  var unit = ""
-  var quantity = ""
-  if (unit_type == "metric") {
-    unit = ingredient.metric_unit
-    quantity = ingredient.metric_quantity
-  }
-  else if (unit_type == "imperial") {
-    unit = ingredient.imperial_unit
-    quantity = ingredient.imperial_quantity
+  var unit = '';
+  var quantity = '';
+  if (unit_type == 'metric') {
+    unit = ingredient.metric_unit;
+    quantity = ingredient.metric_quantity;
+  } else if (unit_type == 'imperial') {
+    unit = ingredient.imperial_unit;
+    quantity = ingredient.imperial_quantity;
   }
 
-  return `${quantity}${unit} ${ingredient.ingredient_name}`
-
+  return `${quantity}${unit} ${ingredient.ingredient_name}`;
 }

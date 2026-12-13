@@ -24,13 +24,13 @@ jobs:
 
       # download build images
       - name: Load frontend build image
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: frontend-image
           path: images
 
       - name: Load backend build image
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: backend-image
           path: images
@@ -66,15 +66,16 @@ jobs:
 
       - name: Save test report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: |
             e2e/playwright-report
             e2e/test-results
           retention-days: 1
-
-      - name: Diagnose backend
+        
+        # Used to check health of containers. Useful for debugging
+      - name: Diagnose containers
         if: failure()
         run: |
           docker inspect --format '{{json .State.Health}}' e2e-prod-tests-backend-1
