@@ -22,8 +22,6 @@ beforeEach(() => {
 });
 
 describe('CreateRecipeService', () => {
-
-
   it('calls the API with the correct endpoint and POST method', async () => {
     callApi.mockResolvedValue(20);
 
@@ -130,9 +128,7 @@ describe('CreateRecipeService', () => {
       steps: [],
     };
 
-    await expect(createRecipe(recipe)).rejects.toThrow(
-      'Failed to create recipe'
-    );
+    await expect(createRecipe(recipe)).rejects.toThrow('Failed to create recipe');
   });
 
   it('adds an ingredient', () => {
@@ -180,9 +176,7 @@ describe('CreateRecipeService', () => {
 
     const updatedIngredients = setIngredients.mock.calls[0][0](ingredients);
 
-    expect(updatedIngredients).toEqual([
-      { name: 'Cheese', quantity: '50', measurement: 'g' },
-    ]);
+    expect(updatedIngredients).toEqual([{ name: 'Cheese', quantity: '50', measurement: 'g' }]);
   });
 
   it('adds a method step', () => {
@@ -192,47 +186,31 @@ describe('CreateRecipeService', () => {
 
     expect(setSteps).toHaveBeenCalledOnce();
 
-    const updatedSteps = setSteps.mock.calls[0][0]([
-      'Cook the chicken',
-    ]);
+    const updatedSteps = setSteps.mock.calls[0][0](['Cook the chicken']);
 
-    expect(updatedSteps).toEqual([
-      'Cook the chicken',
-      '',
-    ]);
+    expect(updatedSteps).toEqual(['Cook the chicken', '']);
   });
 
   it('updates a method step', () => {
-    const steps = [
-      'Cook the chicken',
-      'Add the cheese',
-    ];
+    const steps = ['Cook the chicken', 'Add the cheese'];
 
     const setSteps = vi.fn();
     updateStep(0, 'Fry the chicken', setSteps);
 
     const updatedSteps = setSteps.mock.calls[0][0](steps);
 
-    expect(updatedSteps).toEqual([
-      'Fry the chicken',
-      'Add the cheese',
-    ]);
+    expect(updatedSteps).toEqual(['Fry the chicken', 'Add the cheese']);
   });
 
   it('removes a method step', () => {
-    const steps = [
-      'Cook the chicken',
-      'Add the cheese',
-    ];
+    const steps = ['Cook the chicken', 'Add the cheese'];
 
     const setSteps = vi.fn();
     removeStep(0, setSteps);
 
     const updatedSteps = setSteps.mock.calls[0][0](steps);
 
-    expect(updatedSteps).toEqual([
-      'Add the cheese',
-    ]);
+    expect(updatedSteps).toEqual(['Add the cheese']);
   });
 
   it('shows an error when the title is empty', async () => {
@@ -242,21 +220,17 @@ describe('CreateRecipeService', () => {
     const setSubmitting = vi.fn();
     const navigate = vi.fn();
 
-    await handleSubmit(
-      event, 
-      false,
-      {
-        setError,
-        setSuccess,
-        setSubmitting,
-        title: '   ',
-        privacy: 'private',
-        image: null,
-        ingredients: [{ name: 'Chicken', quantity: '200', measurement: 'g' }],
-        steps: ['Cook the chicken'],
-        navigate,
-    }
-  );
+    await handleSubmit(event, false, {
+      setError,
+      setSuccess,
+      setSubmitting,
+      title: '   ',
+      privacy: 'private',
+      image: null,
+      ingredients: [{ name: 'Chicken', quantity: '200', measurement: 'g' }],
+      steps: ['Cook the chicken'],
+      navigate,
+    });
 
     expect(event.preventDefault).toHaveBeenCalledOnce();
     expect(setError).toHaveBeenCalledWith('Please enter a recipe title.');
@@ -266,49 +240,37 @@ describe('CreateRecipeService', () => {
   it('shows an error when there are no ingredients', async () => {
     const setError = vi.fn();
 
-    await handleSubmit(
-        { preventDefault: vi.fn() },
-        false,
-        {
-        setError,
-        setSuccess: vi.fn(),
-        setSubmitting: vi.fn(),
-        title: 'Chicken Wraps',
-        privacy: 'private',
-        image: null,
-        ingredients: [],
-        steps: ['Cook the chicken'],
-        navigate: vi.fn(),
-        }
-    );
+    await handleSubmit({ preventDefault: vi.fn() }, false, {
+      setError,
+      setSuccess: vi.fn(),
+      setSubmitting: vi.fn(),
+      title: 'Chicken Wraps',
+      privacy: 'private',
+      image: null,
+      ingredients: [],
+      steps: ['Cook the chicken'],
+      navigate: vi.fn(),
+    });
 
-    expect(setError).toHaveBeenCalledWith(
-      'Please add at least one ingredient.'
-    );
+    expect(setError).toHaveBeenCalledWith('Please add at least one ingredient.');
   });
 
   it('shows an error when there are no method steps', async () => {
     const setError = vi.fn();
 
-    await handleSubmit(
-        { preventDefault: vi.fn() },
-        false,
-        {
-        setError,
-        setSuccess: vi.fn(),
-        setSubmitting: vi.fn(),
-        title: 'Chicken Wraps',
-        privacy: 'private',
-        image: null,
-        ingredients: [{ name: 'Chicken', quantity: '200', measurement: 'g' }],
-        steps: [],
-        navigate: vi.fn(),
-        }
-    );
+    await handleSubmit({ preventDefault: vi.fn() }, false, {
+      setError,
+      setSuccess: vi.fn(),
+      setSubmitting: vi.fn(),
+      title: 'Chicken Wraps',
+      privacy: 'private',
+      image: null,
+      ingredients: [{ name: 'Chicken', quantity: '200', measurement: 'g' }],
+      steps: [],
+      navigate: vi.fn(),
+    });
 
-    expect(setError).toHaveBeenCalledWith(
-      'Please add at least one method step.'
-    );
+    expect(setError).toHaveBeenCalledWith('Please add at least one method step.');
   });
 
   it('creates a recipe and navigates to the new recipe', async () => {
@@ -319,23 +281,17 @@ describe('CreateRecipeService', () => {
     const setSubmitting = vi.fn();
     const navigate = vi.fn();
 
-    await handleSubmit(
-        { preventDefault: vi.fn() },
-        false,
-        {
-        setError,
-        setSuccess,
-        setSubmitting,
-        title: ' Chicken Wraps ',
-        privacy: 'private',
-        image: null,
-        ingredients: [
-            { name: ' Chicken ', quantity: '200', measurement: 'g' },
-        ],
-        steps: [' Cook the chicken '],
-        navigate,
-        }
-    );
+    await handleSubmit({ preventDefault: vi.fn() }, false, {
+      setError,
+      setSuccess,
+      setSubmitting,
+      title: ' Chicken Wraps ',
+      privacy: 'private',
+      image: null,
+      ingredients: [{ name: ' Chicken ', quantity: '200', measurement: 'g' }],
+      steps: [' Cook the chicken '],
+      navigate,
+    });
 
     expect(callApi).toHaveBeenCalledOnce();
 
@@ -360,9 +316,7 @@ describe('CreateRecipeService', () => {
       },
     ]);
 
-    expect(setSuccess).toHaveBeenCalledWith(
-      'Your recipe has been created.'
-    );
+    expect(setSuccess).toHaveBeenCalledWith('Your recipe has been created.');
     expect(navigate).toHaveBeenCalledWith('/recipes/20');
     expect(setSubmitting).toHaveBeenNthCalledWith(1, true);
     expect(setSubmitting).toHaveBeenLastCalledWith(false);
@@ -374,21 +328,17 @@ describe('CreateRecipeService', () => {
     const setError = vi.fn();
     const setSubmitting = vi.fn();
 
-    await handleSubmit(
-        { preventDefault: vi.fn() },
-        false,
-        {
-        setError,
-        setSuccess: vi.fn(),
-        setSubmitting,
-        title: 'Chicken Wraps',
-        privacy: 'private',
-        image: null,
-        ingredients: [{ name: 'Chicken', quantity: '200', measurement: 'g' }],
-        steps: ['Cook the chicken'],
-        navigate: vi.fn(),
-        }
-    );
+    await handleSubmit({ preventDefault: vi.fn() }, false, {
+      setError,
+      setSuccess: vi.fn(),
+      setSubmitting,
+      title: 'Chicken Wraps',
+      privacy: 'private',
+      image: null,
+      ingredients: [{ name: 'Chicken', quantity: '200', measurement: 'g' }],
+      steps: ['Cook the chicken'],
+      navigate: vi.fn(),
+    });
 
     expect(setError).toHaveBeenCalledWith('Failed to create recipe');
     expect(setSubmitting).toHaveBeenNthCalledWith(1, true);
@@ -442,13 +392,16 @@ it('propagates errors when editing a recipe fails', async () => {
   callApi.mockRejectedValue(new Error('Failed to edit recipe'));
 
   await expect(
-    editRecipe({
-      title: 'Chicken Wraps',
-      is_private: false,
-      image: null,
-      ingredients: [],
-      steps: [],
-    }, 20)
+    editRecipe(
+      {
+        title: 'Chicken Wraps',
+        is_private: false,
+        image: null,
+        ingredients: [],
+        steps: [],
+      },
+      20,
+    ),
   ).rejects.toThrow('Failed to edit recipe');
 });
 
@@ -460,18 +413,16 @@ it('gets the available measurement options from the API', async () => {
 
   callApi.mockResolvedValue(options);
 
-  const result = await getMeasurementOptions();
+  const result = await getMeasurementOptions('imperial');
 
-  expect(callApi).toHaveBeenCalledWith('/api/measurement-options');
+  expect(callApi).toHaveBeenCalledWith('/api/measurement-options?unit_type=imperial');
   expect(result).toEqual(options);
 });
 
 it('propagates errors when getting measurement options fails', async () => {
   callApi.mockRejectedValue(new Error('Failed to get measurements'));
 
-  await expect(getMeasurementOptions()).rejects.toThrow(
-    'Failed to get measurements'
-  );
+  await expect(getMeasurementOptions()).rejects.toThrow('Failed to get measurements');
 });
 
 it('updates an ingredient at a different index', () => {
@@ -510,27 +461,20 @@ it('ignores blank ingredients and method steps when submitting', async () => {
 
   const navigate = vi.fn();
 
-  await handleSubmit(
-    { preventDefault: vi.fn() },
-    false,
-    {
-      setError: vi.fn(),
-      setSuccess: vi.fn(),
-      setSubmitting: vi.fn(),
-      title: 'Chicken Wraps',
-      privacy: 'private',
-      image: null,
-      ingredients: [
-        { name: 'Chicken', quantity: '200', measurement: 'g' },
-        { name: '   ', quantity: '', measurement: '' },
-      ],
-      steps: [
-        'Cook the chicken',
-        '   ',
-      ],
-      navigate,
-    }
-  );
+  await handleSubmit({ preventDefault: vi.fn() }, false, {
+    setError: vi.fn(),
+    setSuccess: vi.fn(),
+    setSubmitting: vi.fn(),
+    title: 'Chicken Wraps',
+    privacy: 'private',
+    image: null,
+    ingredients: [
+      { name: 'Chicken', quantity: '200', measurement: 'g' },
+      { name: '   ', quantity: '', measurement: '' },
+    ],
+    steps: ['Cook the chicken', '   '],
+    navigate,
+  });
 
   const formData = callApi.mock.calls[0][1].body;
 
@@ -569,15 +513,13 @@ it('edits a recipe and navigates to the updated recipe', async () => {
       title: 'Updated Chicken Wraps',
       privacy: 'public',
       image: null,
-      ingredients: [
-        { name: 'Chicken', quantity: '200', measurement: 'g' },
-      ],
+      ingredients: [{ name: 'Chicken', quantity: '200', measurement: 'g' }],
       steps: ['Cook the chicken'],
       navigate,
     },
-    '20'
+    '20',
   );
-  
+
   expect(callApi).toHaveBeenCalledOnce();
 
   const [endpoint, options] = callApi.mock.calls[0];
@@ -590,9 +532,7 @@ it('edits a recipe and navigates to the updated recipe', async () => {
   expect(formData.get('title_in')).toBe('Updated Chicken Wraps');
   expect(formData.get('is_private_in')).toBe('false');
 
-  expect(setSuccess).toHaveBeenCalledWith(
-    'Your recipe has been created.'
-  );
+  expect(setSuccess).toHaveBeenCalledWith('Your recipe has been created.');
 
   expect(navigate).toHaveBeenCalledWith('/recipes/20');
   expect(setSubmitting).toHaveBeenNthCalledWith(1, true);
@@ -605,27 +545,19 @@ it('shows a default error when recipe submission fails without a message', async
   const setError = vi.fn();
   const setSubmitting = vi.fn();
 
-  await handleSubmit(
-    { preventDefault: vi.fn() },
-    false,
-    {
-      setError,
-      setSuccess: vi.fn(),
-      setSubmitting,
-      title: 'Chicken Wraps',
-      privacy: 'private',
-      image: null,
-      ingredients: [
-        { name: 'Chicken', quantity: '200', measurement: 'g' },
-      ],
-      steps: ['Cook the chicken'],
-      navigate: vi.fn(),
-    }
-  );
+  await handleSubmit({ preventDefault: vi.fn() }, false, {
+    setError,
+    setSuccess: vi.fn(),
+    setSubmitting,
+    title: 'Chicken Wraps',
+    privacy: 'private',
+    image: null,
+    ingredients: [{ name: 'Chicken', quantity: '200', measurement: 'g' }],
+    steps: ['Cook the chicken'],
+    navigate: vi.fn(),
+  });
 
-  expect(setError).toHaveBeenCalledWith(
-    'There was a problem creating your recipe.'
-  );
+  expect(setError).toHaveBeenCalledWith('There was a problem creating your recipe.');
 
   expect(setSubmitting).toHaveBeenLastCalledWith(false);
 });

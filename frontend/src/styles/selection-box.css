@@ -17,10 +17,7 @@
   outline: none;
   width: 100%;
   min-height: inherit;
-  padding:
-    clamp(8px, 1vw, 12px)
-    clamp(40px, 4vw, 56px)
-    clamp(8px, 1vw, 12px)
+  padding: clamp(8px, 1vw, 12px) clamp(40px, 4vw, 56px) clamp(8px, 1vw, 12px)
     clamp(10px, 1.7vw, 24px);
   font-family: var(--font-family-base);
   font-size: clamp(20px, 3vw, 40px);

@@ -1,0 +1,15 @@
+# Deploy workflow
+
+# Inputs allow us to select the tag to deploy (e.g. v1.0.0, etc.)
+# Inputs will trigger a simultaneous frontend & backend push to azure, which will accept and run the provided image
+# This workflow handles deployment to the live server
+
+name: Deploy to Live
+on:
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Placeholder
+        run: echo "Placeholder as deploy-live isn't set up yet"
