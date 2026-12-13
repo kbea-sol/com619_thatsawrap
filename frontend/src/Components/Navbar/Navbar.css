@@ -1,138 +1,138 @@
 .navbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background-color: var(--md-primary);
-    padding: var(--spacing-2) var(--spacing-4);
-    position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--md-primary);
+  padding: var(--spacing-2) var(--spacing-4);
+  position: relative;
 }
 
 .navbar-brand h2 {
-    color: var(--md-on-primary);
-    font-family: var(--font-family-heading);
-    margin: 0;
+  color: var(--md-on-primary);
+  font-family: var(--font-family-heading);
+  margin: 0;
 }
 
 .navbar-toggle {
-    background: none;
-    border: none;
-    color: var(--md-on-primary);
-    font-size: var(--font-size-2xl);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 10px;
+  background: none;
+  border: none;
+  color: var(--md-on-primary);
+  font-size: var(--font-size-2xl);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .navbar-menu {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    background-color: var(--md-primary);
-    list-style: none;
-    margin: 0;
-    padding: var(--spacing-2) 0;
-    z-index: 1000;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  background-color: var(--md-primary);
+  list-style: none;
+  margin: 0;
+  padding: var(--spacing-2) 0;
+  z-index: 1000;
 }
 
 .navbar-menu li a {
-    display: block;
-    text-align: right;
-    color: var(--md-primary-fixed);
-    text-decoration: none;
-    padding: var(--spacing-3) var(--spacing-4);
-    font-size: var(--font-size-lg);
+  display: block;
+  text-align: right;
+  color: var(--md-on-primary);
+  text-decoration: none;
+  padding: var(--spacing-3) var(--spacing-4);
+  font-size: var(--font-size-lg);
 }
 
 .navbar-menu li a:hover {
-    text-decoration: underline;
+  text-decoration: underline;
 }
 
 .navbar-user {
-    text-align: right;
-    color: var(--md-on-primary);
-    padding: var(--spacing-3) var(--spacing-4);
-    font-size: var(--font-size-lg);
-    font-weight: bold;
+  text-align: right;
+  color: var(--md-on-primary);
+  padding: var(--spacing-3) var(--spacing-4);
+  font-size: var(--font-size-lg);
+  font-weight: bold;
 }
 
 .navbar-menu li button {
-    display: block;
-    text-align: right;
-    width: 100%;
-    background: none;
-    border: none;
-    color: var(--md-primary-fixed);
-    padding: var(--spacing-3) var(--spacing-4);
-    font-size: var(--font-size-lg);
-    cursor: pointer;
+  display: block;
+  text-align: right;
+  width: 100%;
+  background: none;
+  border: none;
+  color: var(--md-on-primary);
+  padding: var(--spacing-3) var(--spacing-4);
+  font-size: var(--font-size-lg);
+  cursor: pointer;
 }
 
 .navbar-menu li button:hover {
-    text-decoration: underline;
+  text-decoration: underline;
 }
 
 .navbar-setting {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-3);
-    padding: var(--spacing-3) var(--spacing-4);
-    color: var(--md-primary-fixed);
-    font-size: var(--font-size-lg);
-    width: 100%;
-    box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  padding: var(--spacing-3) var(--spacing-4);
+  color: var(--md-on-primary);
+  font-size: var(--font-size-lg);
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .navbar-setting span:last-child {
-    text-align: right;
+  text-align: right;
 }
 
 .switch {
-    position: relative;
-    display: inline-block;
-    flex-shrink: 0;
-    width: 42px;
-    height: 22px;
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: 42px;
+  height: 22px;
 }
 
 .switch input {
-    opacity: 0;
-    width: 0;
-    height: 0;
+  opacity: 0;
+  width: 0;
+  height: 0;
 }
 
 .slider {
-    position: absolute;
-    cursor: pointer;
-    inset: 0;
-    background-color: var(--md-surface-variant);
-    border-radius: 22px;
-    transition: 0.3s;
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background-color: var(--md-secondary);
+  border-radius: 22px;
+  transition: 0.3s;
 }
 
 .slider::before {
-    content: "";
-    position: absolute;
-    height: 16px;
-    width: 16px;
-    left: 3px;
-    bottom: 3px;
-    background-color: var(--md-on-surface-variant);
-    border-radius: 50%;
-    transition: 0.3s;
+  content: '';
+  position: absolute;
+  height: 16px;
+  width: 16px;
+  left: 3px;
+  bottom: 3px;
+  background-color: var(--md-on-secondary);
+  border-radius: 50%;
+  transition: 0.3s;
 }
 
 .switch input:checked + .slider {
-    background-color: var(--md-secondary);
+  background-color: var(--md-on-secondary);
 }
 
 .switch input:checked + .slider::before {
-    background-color: var(--md-on-secondary);
-    transform: translateX(20px);
+  background-color: var(--md-secondary);
+  transform: translateX(20px);
 }
 
 .switch input:focus-visible + .slider {
-    outline: 2px solid var(--md-primary-fixed);
-    outline-offset: 3px;
+  outline: 2px solid var(--md-primary-fixed);
+  outline-offset: 3px;
 }

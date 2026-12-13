@@ -5,15 +5,13 @@ name: Pull Request
 on:
   pull_request:
 jobs:
-  #TODO: may want a dependency retrieval step here as a requirement before anything else.
-  #Not deciding this yet as project structure is not fully established, and this may end up being redundant.
   build:
     uses: ./.github/workflows/component_build.yml
-  component_test:
+  test:
     uses: ./.github/workflows/component_test.yml
     needs: build
     secrets: inherit
-  #run parallel to other jobs. May be preferrable to pass artifacts at a later date from build.
+  #run parallel to other jobs
   lint:
     uses: ./.github/workflows/component_lint.yml
     secrets: inherit

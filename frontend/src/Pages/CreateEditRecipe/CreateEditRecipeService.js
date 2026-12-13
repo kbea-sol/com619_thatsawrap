@@ -38,10 +38,8 @@ export async function editRecipe(recipe, recipe_id) {
 export function updateIngredient(index, field, value, setIngredients) {
   setIngredients((currentIngredients) =>
     currentIngredients.map((ingredient, itemIndex) =>
-      itemIndex === index
-        ? { ...ingredient, [field]: value }
-        : ingredient
-    )
+      itemIndex === index ? { ...ingredient, [field]: value } : ingredient,
+    ),
   );
 }
 
@@ -60,18 +58,14 @@ export function addIngredient(setIngredients) {
 // Remove an ingredient
 export function removeIngredient(index, setIngredients) {
   setIngredients((currentIngredients) =>
-    currentIngredients.filter(
-      (_, itemIndex) => itemIndex !== index
-    )
+    currentIngredients.filter((_, itemIndex) => itemIndex !== index),
   );
 }
 
 // Update a method step
 export function updateStep(index, value, setSteps) {
   setSteps((currentSteps) =>
-    currentSteps.map((step, itemIndex) =>
-      itemIndex === index ? value : step
-    )
+    currentSteps.map((step, itemIndex) => (itemIndex === index ? value : step)),
   );
 }
 
@@ -82,39 +76,42 @@ export function addStep(setSteps) {
 
 // Remove a method step
 export function removeStep(index, setSteps) {
-  setSteps((currentSteps) =>
-    currentSteps.filter((_, itemIndex) => itemIndex !== index)
-  );
+  setSteps((currentSteps) => currentSteps.filter((_, itemIndex) => itemIndex !== index));
 }
 
 // Submit the recipe
-export async function handleSubmit(event, isEditing, {setError, setSuccess, setSubmitting, title, privacy, image, ingredients, steps, navigate}, recipe_id) {
+export async function handleSubmit(
+  event,
+  isEditing,
+  { setError, setSuccess, setSubmitting, title, privacy, image, ingredients, steps, navigate },
+  recipe_id,
+) {
   event.preventDefault();
 
   setError('');
   setSuccess('');
 
-  console.log("title: " + title)
-  console.log("privacy: " + privacy)
-  console.log("image: " + image)
-  console.log("ingredients: " + ingredients)
-  console.log("steps: " + steps)
+  console.log('title: ' + title);
+  console.log('privacy: ' + privacy);
+  console.log('image: ' + image);
+  console.log('ingredients: ' + ingredients);
+  console.log('steps: ' + steps);
 
-const cleanedIngredients = ingredients
+  const cleanedIngredients = ingredients
     .map((ingredient, index) => ({
       ingredient_name: ingredient.name.trim(),
       quantity: ingredient.quantity.toString().trim(),
       unit: ingredient.measurement,
-      sort_order: index + 1
+      sort_order: index + 1,
     }))
-    .filter((ingredient) => ingredient.ingredient_name)
-    
+    .filter((ingredient) => ingredient.ingredient_name);
+
   const cleanedSteps = steps
-  .map((step, index) => ({
-    step_number: index + 1,
-    instruction: step.trim(),
-  }))
-  .filter((step) => step.instruction);
+    .map((step, index) => ({
+      step_number: index + 1,
+      instruction: step.trim(),
+    }))
+    .filter((step) => step.instruction);
 
   if (!title.trim()) {
     setError('Please enter a recipe title.');
@@ -139,41 +136,34 @@ const cleanedIngredients = ingredients
       new_recipe_id = await editRecipe(
         {
           title: title.trim(),
-          is_private: privacy == "private",
+          is_private: privacy == 'private',
           image,
           ingredients: cleanedIngredients,
           steps: cleanedSteps,
         },
-        recipe_id
+        recipe_id,
       );
-    }
-    else {
+    } else {
       new_recipe_id = await createRecipe({
         title: title.trim(),
-        is_private: privacy == "private",
+        is_private: privacy == 'private',
         image,
         ingredients: cleanedIngredients,
         steps: cleanedSteps,
-      }
-    );
-
+      });
     }
 
     setSuccess('Your recipe has been created.');
 
-    navigate(`/recipes/${new_recipe_id}`)
-    
+    navigate(`/recipes/${new_recipe_id}`);
   } catch (submitError) {
-    setError(
-      submitError.message ||
-      'There was a problem creating your recipe.'
-    );
+    setError(submitError.message || 'There was a problem creating your recipe.');
   } finally {
     setSubmitting(false);
   }
 }
 
-export async function getMeasurementOptions() {
-  const data = await callApi(`/api/measurement-options`);
+export async function getMeasurementOptions(unitType = 'metric') {
+  const data = await callApi(`/api/measurement-options?unit_type=${unitType}`);
   return data;
 }

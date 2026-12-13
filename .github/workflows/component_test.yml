@@ -5,29 +5,14 @@ name: Test
 on:
   workflow_call:
 jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Stub Test
-        run: 'echo "Stub test called"'
+  #unit tests run directly on files in repo
   python_test:
-    uses: ./.github/workflows/component_python_test.yml
+    uses: ./.github/workflows/component_test_python.yml
     secrets: inherit
   react_test:
     uses:
-      ./.github/workflows/component_react_test.yml
-  e2e_test:
-    uses:
-      ./.github/workflows/component_e2e_test.yml
+      ./.github/workflows/component_test_react.yml
+  #.e2e tests use the artifacts from build, to ensure we test production images
+  component_e2e_production_test:
+    uses: ./.github/workflows/component_test_e2e_production.yml
     secrets: inherit
-
-      # retrieve build artifact
-      # https://github.com/actions/download-artifact
-      # - name: Download build artifact
-      #   uses: actions/download-artifact@v8
-      #   with:
-      #     name: artifact-name
-      #     path: destination/for/artifact
-
-      # TODO: perform tests on retrieved artifact
-      # Note: May have to pull artifact(s) within each testing step.

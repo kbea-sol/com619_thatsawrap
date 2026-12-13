@@ -1,11 +1,12 @@
-.login-form{
+.login-form {
   display: flex;
   flex-direction: column;
   width: 100%;
   min-width: 0;
+  color: var(--md-secondary-container);
 }
 
-.login-form form{
+.login-form form {
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -13,7 +14,7 @@
   min-width: 0;
 }
 
-.login-form .submit{
+.login-form .submit {
   width: min(100%, 241px);
   align-self: center;
 }
