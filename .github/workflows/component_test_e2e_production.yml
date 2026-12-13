@@ -24,13 +24,13 @@ jobs:
 
       # download build images
       - name: Load frontend build image
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: frontend-image
           path: images
 
       - name: Load backend build image
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: backend-image
           path: images
