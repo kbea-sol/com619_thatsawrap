@@ -116,3 +116,43 @@
   background-color: var(--md-on-surface-variant);
   transition: all 0.7s;
 }
+
+.browser-warning-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-index-modal, 400);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background-color: rgb(0 0 0 / 60%);
+}
+
+.browser-warning-dialog {
+  box-sizing: border-box;
+  width: min(100%, 28rem);
+  padding: 24px;
+  border-radius: 12px;
+  background-color: var(--md-surface-container, #f3ede0);
+  color: var(--md-on-surface, #1d1c13);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 25%);
+}
+
+.browser-warning-dialog h2 {
+  margin-top: 0;
+}
+
+.browser-warning-dialog button {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 6px;
+  background-color: var(--md-primary, #6a5f11);
+  color: var(--md-on-primary, #fff);
+  cursor: pointer;
+  font: inherit;
+}
+
+.browser-warning-dialog button:focus-visible {
+  outline: 2px solid var(--md-on-surface, #1d1c13);
+  outline-offset: 3px;
+}

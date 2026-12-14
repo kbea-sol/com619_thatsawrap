@@ -20,8 +20,14 @@ vi.mock('../../Components/RecipeCard/RecipeCard', () => ({
   default: ({ recipe }) => <div>{recipe['recipe_title']}</div>,
 }));
 
+const defaultUserAgent = window.navigator.userAgent;
+
 beforeEach(() => {
   vi.clearAllMocks();
+  Object.defineProperty(window.navigator, 'userAgent', {
+    configurable: true,
+    value: defaultUserAgent,
+  });
 
   getAllRecipes.mockResolvedValue([
     {
@@ -48,6 +54,37 @@ beforeEach(() => {
 });
 
 describe('HomePage', () => {
+  it('warns unsupported browsers and allows the user to continue', async () => {
+    Object.defineProperty(window.navigator, 'userAgent', {
+      configurable: true,
+      value: 'Mozilla/5.0 Firefox/120.0',
+    });
+
+    render(<HomePage />);
+
+    expect(
+      await screen.findByRole('dialog', { name: 'Browser compatibility notice' }),
+    ).toHaveTextContent('please use Google Chrome or Microsoft Edge');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Continue anyway' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['Chrome', 'Mozilla/5.0 Chrome/120.0.0.0 Safari/537.36'],
+    ['Edge', 'Mozilla/5.0 Chrome/120.0.0.0 Safari/537.36 Edg/120.0.0.0'],
+  ])('does not warn users on %s', async (_browser, userAgent) => {
+    Object.defineProperty(window.navigator, 'userAgent', {
+      configurable: true,
+      value: userAgent,
+    });
+
+    render(<HomePage />);
+
+    expect(await screen.findByText('All recipes')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('displays banner image', async () => {
     render(<HomePage />);
 
