@@ -12,5 +12,8 @@
   "devDependencies": {
     "@playwright/test": "^1.65.1",
     "pg": "^8.23.1"
+  },
+  "dependencies": {
+    "chrome": "^0.1.0"
   }
 }
