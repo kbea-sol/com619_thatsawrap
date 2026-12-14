@@ -5,7 +5,7 @@ import './HomePage.css';
 import { useEffect, useRef, useState } from 'react';
 
 function isChromeOrEdge() {
-  const { userAgent, brave } = window.navigator;
+  const { userAgent, brave } = globalThis.navigator;
   const isEdge = /\bEdg(?:A|iOS)?\//i.test(userAgent);
   const isChrome =
     /\b(?:Chrome|CriOS)\//i.test(userAgent) &&
@@ -15,43 +15,43 @@ function isChromeOrEdge() {
 }
 
 function BrowserCompatibilityDialog({ onContinue }) {
+  const dialogRef = useRef(null);
   const continueButtonRef = useRef(null);
 
   useEffect(() => {
-    continueButtonRef.current?.focus();
-  }, []);
-
-  function handleKeyDown(event) {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      onContinue();
-    } else if (event.key === 'Tab') {
-      event.preventDefault();
+    const dialog = dialogRef.current;
+    if (typeof dialog?.showModal === 'function') {
+      dialog.showModal();
+    } else {
+      dialog?.setAttribute('open', '');
       continueButtonRef.current?.focus();
     }
+  }, []);
+
+  function closeDialog() {
+    if (typeof dialogRef.current?.close === 'function') {
+      dialogRef.current.close();
+    }
+    onContinue();
   }
 
   return (
-    <div className="browser-warning-backdrop">
-      <section
-        className="browser-warning-dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="browser-warning-title"
-        aria-describedby="browser-warning-message"
-        onKeyDown={handleKeyDown}
-        tabIndex="-1"
-      >
-        <h2 id="browser-warning-title">Browser compatibility notice</h2>
-        <p id="browser-warning-message">
-          This website isn't fully optimized for your current browser. For the best experience,
-          please use Google Chrome or Microsoft Edge. (Daniel please use Chrome or Edge :D)
-        </p>
-        <button ref={continueButtonRef} type="button" onClick={onContinue}>
-          Continue anyway
-        </button>
-      </section>
-    </div>
+    <dialog
+      ref={dialogRef}
+      className="browser-warning-dialog"
+      aria-labelledby="browser-warning-title"
+      aria-describedby="browser-warning-message"
+      onClose={onContinue}
+    >
+      <h2 id="browser-warning-title">Browser compatibility notice</h2>
+      <p id="browser-warning-message">
+        This website isn't fully optimized for your current browser. For the best experience, please
+        use Google Chrome or Microsoft Edge. (Daniel please use Chrome or Edge :D)
+      </p>
+      <button ref={continueButtonRef} type="button" onClick={closeDialog}>
+        Continue anyway
+      </button>
+    </dialog>
   );
 }
 
