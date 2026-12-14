@@ -45,8 +45,7 @@ function BrowserCompatibilityDialog({ onContinue }) {
         <h2 id="browser-warning-title">Browser compatibility notice</h2>
         <p id="browser-warning-message">
           This website isn't fully optimized for your current browser. For the best experience,
-          please use Google Chrome or Microsoft Edge.
-          (Daniel please use Chrome or Edge :D)
+          please use Google Chrome or Microsoft Edge. (Daniel please use Chrome or Edge :D)
         </p>
         <button ref={continueButtonRef} type="button" onClick={onContinue}>
           Continue anyway
