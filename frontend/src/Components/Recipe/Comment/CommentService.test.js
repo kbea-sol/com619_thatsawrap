@@ -1,19 +1,16 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { callApi } from '../../../api/api';
 
-import {
-  interactWithComment,
-  deleteComment,
-} from './CommentService';
+import { interactWithComment, deleteComment, editComment } from './CommentService';
 
 vi.mock('../../../api/api', () => ({
   callApi: vi.fn(),
 }));
 
 describe('CommentService', () => {
-    beforeEach(() => {
-        vi.resetAllMocks();
-    });
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
 
   describe('interactWithComment', () => {
     it('calls the API with the correct URL and request options', async () => {
@@ -40,17 +37,14 @@ describe('CommentService', () => {
 
       await interactWithComment(5, 'PUT', requestBody);
 
-      expect(callApi).toHaveBeenCalledWith(
-        '/api/comments/5',
-        {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          credentials: 'include',
-          body: JSON.stringify(requestBody),
+      expect(callApi).toHaveBeenCalledWith('/api/comments/5', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
         },
-      );
+        credentials: 'include',
+        body: JSON.stringify(requestBody),
+      });
     });
 
     it('does not include a request body when null is supplied', async () => {
@@ -64,17 +58,13 @@ describe('CommentService', () => {
     it('throws an error when the API response indicates failure', async () => {
       callApi.mockResolvedValue({ success: false });
 
-      await expect(
-        interactWithComment(5, 'DELETE'),
-      ).rejects.toThrow('Failed to like recipe:');
+      await expect(interactWithComment(5, 'DELETE')).rejects.toThrow('Failed to delete comment:');
     });
 
     it('propagates errors thrown by callApi', async () => {
       callApi.mockRejectedValue(new Error('Network error'));
 
-      await expect(
-        interactWithComment(5, 'DELETE'),
-      ).rejects.toThrow('Network error');
+      await expect(interactWithComment(5, 'DELETE')).rejects.toThrow('Network error');
     });
 
     it('logs the request method and endpoint', async () => {
@@ -83,12 +73,21 @@ describe('CommentService', () => {
 
       await interactWithComment(5, 'DELETE');
 
-      expect(consoleSpy).toHaveBeenCalledWith(
-        'DELETE /api/comments/5',
-      );
+      expect(consoleSpy).toHaveBeenCalledWith('DELETE /api/comments/5');
 
       consoleSpy.mockRestore();
     });
+  });
+
+  it('includes the API error message when the request fails', async () => {
+    callApi.mockResolvedValue({
+      success: false,
+      message: 'Comment not found',
+    });
+
+    await expect(interactWithComment(5, 'DELETE')).rejects.toThrow(
+      'Failed to delete comment: Comment not found',
+    );
   });
 
   describe('deleteComment', () => {
@@ -105,6 +104,37 @@ describe('CommentService', () => {
       );
 
       expect(result).toEqual({ success: true });
+    });
+  });
+
+  describe('editComment', () => {
+    it('sends a PUT request with the updated comment', async () => {
+      callApi.mockResolvedValue({ success: true });
+
+      const result = await editComment(5, 'Updated comment');
+
+      expect(callApi).toHaveBeenCalledWith(
+        '/api/comments/5',
+        expect.objectContaining({
+          method: 'PUT',
+          body: JSON.stringify({
+            comment_text: 'Updated comment',
+          }),
+        }),
+      );
+
+      expect(result).toEqual({ success: true });
+    });
+
+    it('throws an error when editing a comment fails', async () => {
+      callApi.mockResolvedValue({
+        success: false,
+        message: 'Comment not found',
+      });
+
+      await expect(editComment(5, 'Updated comment')).rejects.toThrow(
+        'Failed to edit comment: Comment not found',
+      );
     });
   });
 });

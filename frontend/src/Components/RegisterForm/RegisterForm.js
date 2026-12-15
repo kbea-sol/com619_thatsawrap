@@ -15,7 +15,7 @@ function RegisterForm({ onSuccess = () => {}, onError = () => {}, onAttempt = ()
     event.preventDefault();
 
     //let caller know an attempt has started
-    onAttempt()
+    onAttempt();
 
     //and disable the register button
     setLoading(true);

@@ -48,8 +48,45 @@ USER_UPDATE_FAILED_EXCEPTION = HTTPException(
     detail="Failed to update user"
 )
 
+USER_PFP_NOT_FOUND_EXCEPTION = HTTPException(
+    status_code=status.HTTP_404_NOT_FOUND,
+    detail="Could not retrieve user profile picture"
+)
+
+INVALID_IMAGE_EXCEPTION = HTTPException(
+    status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+    detail="Provided image could not be processed. May be larger than 5mb, or not of JPEG format."
+)
+
 # Recipes
 RECIPE_NOT_FOUND_EXCEPTION = HTTPException(
     status_code=status.HTTP_404_NOT_FOUND,
     detail="Recipe Not Found"
+)
+
+INVALID_RECIPE_DETAILS = HTTPException(
+    status_code=status.HTTP_404_NOT_FOUND,
+    detail="Invalid Recipe Details"
+)
+
+# Comments
+
+COMMENT_ADD_EXCEPTION = HTTPException(
+    status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+    detail="Unable to post comment"
+)
+
+COMMENT_UPDATE_EXCEPTION = HTTPException(
+    status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+    detail="Unable to edit comment"
+)
+
+COMMENT_DELETE_EXCEPTION = HTTPException(
+    status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+    detail="Unable to delete comment"
+)
+
+COMMENT_NOT_FOUND_EXCEPTION = HTTPException(
+    status_code=status.HTTP_404_NOT_FOUND,
+    detail="Could not retrieve comment"
 )

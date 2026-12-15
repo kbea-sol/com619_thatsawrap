@@ -9,3 +9,5 @@
 */.coverage
 */.coverage.*
 backend/htmlcov/
+
+**/.pytest_cache

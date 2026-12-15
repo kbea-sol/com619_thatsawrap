@@ -1,0 +1,111 @@
+# Deploy workflow
+
+# Inputs allow us to select the tag to deploy (e.g. v1.0.0, etc.)
+# Inputs will trigger a simultaneous frontend & backend push to azure, which will accept and run the provided image
+# This workflow handles deployment to the test server
+
+name: Deploy to Test
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to deploy'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: read
+
+env:
+  AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+  AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+  AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+  AZURE_CONTAINER_REGISTRY_NAME: thatsawrapcrtest
+
+jobs:
+  deploy:
+    name: Deploy Release Images
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: read
+      id-token: write
+
+    steps:
+      - name: Login to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Login to Azure
+        uses: azure/login@v3
+        with:
+          client-id: ${{ env.AZURE_CLIENT_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Pull Backend Image
+        env:
+          IMAGE: ghcr.io/kbea-sol/thatsawrap-backend:${{ inputs.tag }}
+        run: docker pull "$IMAGE"
+
+      - name: Pull Frontend Image
+        env:
+          IMAGE: ghcr.io/kbea-sol/thatsawrap-nginxfrontend:${{ inputs.tag }}
+        run: docker pull "$IMAGE"
+
+      - name: Login to Azure Container Registry
+        run: az acr login --name "$AZURE_CONTAINER_REGISTRY_NAME"
+
+      - name: Tag Backend Image
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          docker tag \
+            "ghcr.io/kbea-sol/thatsawrap-backend:$TAG" \
+            "$AZURE_CONTAINER_REGISTRY_NAME.azurecr.io/thatsawrap/backend:$TAG"
+
+      - name: Tag Frontend Image
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          docker tag \
+            "ghcr.io/kbea-sol/thatsawrap-nginxfrontend:$TAG" \
+            "$AZURE_CONTAINER_REGISTRY_NAME.azurecr.io/thatsawrap/nginxfrontend:$TAG"
+
+      - name: Push Backend Image
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          docker push \
+            "$AZURE_CONTAINER_REGISTRY_NAME.azurecr.io/thatsawrap/backend:$TAG"
+
+      - name: Push Frontend Image
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          docker push \
+            "$AZURE_CONTAINER_REGISTRY_NAME.azurecr.io/thatsawrap/nginxfrontend:$TAG"
+
+      - name: Deploy Backend
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          az containerapp update \
+            --name backend \
+            --resource-group thatsawrap-test \
+            --image "$AZURE_CONTAINER_REGISTRY_NAME.azurecr.io/thatsawrap/backend:$TAG"
+
+      - name: Deploy Frontend
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          az containerapp update \
+            --name frontend \
+            --resource-group thatsawrap-test \
+            --image "$AZURE_CONTAINER_REGISTRY_NAME.azurecr.io/thatsawrap/nginxfrontend:$TAG"

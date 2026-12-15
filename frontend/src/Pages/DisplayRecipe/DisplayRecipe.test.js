@@ -5,9 +5,8 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import DisplayRecipe from './DisplayRecipe';
 import { getRecipe } from './DisplayRecipeService';
 import { useAuthContext } from '../../api/auth/AuthContext';
-import {
-  likeRecipe,
-} from '../../Components/Recipe/RecipeActions/RecipeActionsService';
+import { usePreferencesContext } from '../../api/pref/PreferenceContext';
+import { likeRecipe } from '../../Components/Recipe/RecipeActions/RecipeActionsService';
 
 vi.mock('./DisplayRecipeService', () => ({
   getRecipe: vi.fn(),
@@ -17,7 +16,12 @@ vi.mock('../../api/auth/AuthContext', () => ({
   useAuthContext: vi.fn(),
 }));
 
+vi.mock('../../api/pref/PreferenceContext', () => ({
+  usePreferencesContext: vi.fn(),
+}));
+
 vi.mock('../../Components/Recipe/RecipeActions/RecipeActionsService', () => ({
+  deleteRecipe: vi.fn(),
   favouriteRecipe: vi.fn(),
   likeRecipe: vi.fn(),
   unfavouriteRecipe: vi.fn(),
@@ -94,6 +98,11 @@ describe('DisplayRecipe', () => {
       },
     });
 
+    usePreferencesContext.mockReturnValue({
+      darkMode: false,
+      metricUnits: true,
+    });
+
     getRecipe.mockResolvedValue(mockRecipe);
   });
 
@@ -132,10 +141,7 @@ describe('DisplayRecipe', () => {
       name: 'Cheesy Chicken Wraps',
     });
 
-    expect(image).toHaveAttribute(
-      'src',
-      'data:image/jpeg;base64,' + mockRecipe.recipe.image_blob,
-    );
+    expect(image).toHaveAttribute('src', 'data:image/jpeg;base64,' + mockRecipe.recipe.image_blob);
   });
 
   it('displays the recipe ingredients and method', async () => {
@@ -145,9 +151,9 @@ describe('DisplayRecipe', () => {
     expect(await screen.findByText('100g Cheddar cheese')).toBeInTheDocument();
 
     for (const step of mockRecipe.recipe.steps) {
-        expect(await screen.findByText(step.instruction)).toBeInTheDocument();
+      expect(await screen.findByText(step.instruction)).toBeInTheDocument();
     }
-});
+  });
 
   it('displays the recipe comments', async () => {
     renderDisplayRecipe();
@@ -172,13 +178,9 @@ describe('DisplayRecipe', () => {
 
     renderDisplayRecipe();
 
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Like (12)' }),
-    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Like (12)' }));
 
-    expect(
-      await screen.findByRole('heading', { name: 'Login Page' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Login Page' })).toBeInTheDocument();
 
     expect(likeRecipe).not.toHaveBeenCalled();
   });
@@ -193,25 +195,19 @@ describe('DisplayRecipe', () => {
       is_liked_by_current_user: true,
     };
 
-    getRecipe
-      .mockResolvedValueOnce(mockRecipe)
-      .mockResolvedValueOnce(updatedRecipe);
+    getRecipe.mockResolvedValueOnce(mockRecipe).mockResolvedValueOnce(updatedRecipe);
 
     likeRecipe.mockResolvedValue(true);
 
     renderDisplayRecipe();
 
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Like (12)' }),
-    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Like (12)' }));
 
     await waitFor(() => {
       expect(likeRecipe).toHaveBeenCalledWith(1);
       expect(getRecipe).toHaveBeenCalledTimes(2);
     });
 
-    expect(
-      await screen.findByRole('button', { name: 'Unlike (13)' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Unlike (13)' })).toBeInTheDocument();
   });
 });

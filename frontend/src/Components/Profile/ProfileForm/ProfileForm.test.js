@@ -1,317 +1,567 @@
-
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { test, expect, vi, beforeEach } from 'vitest';
 
 import ProfileForm from './ProfileForm';
 import ProfileService from '../../../api/profile/ProfileService';
+import PreferencesService from '../../../api/pref/PreferencesService';
 import Validator from '../../../validation/Validator';
 
-// Mock ProfileService
+// MOCK PROFILE SERVICE
+
 vi.mock('../../../api/profile/ProfileService', () => ({
-    default: {
-        updateProfile: vi.fn(),
-    },
+  default: {
+    updateProfile: vi.fn(),
+  },
 }));
 
-// Mock Validator
-vi.mock('../../../validation/Validator', () => ({
-    default: {
-        validateUsername: vi.fn(),
-        validateUnits: vi.fn(),
-        validateTheme: vi.fn(),
-    },
+// MOCK PREFERENCES SERVICE
+
+vi.mock('../../../api/pref/PreferencesService', () => ({
+  default: {
+    updatePreferences: vi.fn(),
+  },
 }));
+
+// MOCK VALIDATOR
+
+vi.mock('../../../validation/Validator', () => ({
+  default: {
+    validateUsername: vi.fn(),
+    validateUnits: vi.fn(),
+    validateTheme: vi.fn(),
+  },
+}));
+
+// MOCK CALLBACKS
 
 let mockOnSuccess;
 let mockOnError;
 let mockOnAttempt;
 let mockOnCancel;
 
-const mockUser = {
-    username: 'testuser',
-    units: 'metric',
-    dark_mode: false,
-};
+// MOCK USER
 
-// Reset mocks before each test
+let mockUser;
+let mockDarkMode;
+let mockMetricUnits;
+
+// RESET MOCKS BEFORE EACH TEST
+
 beforeEach(() => {
-    vi.clearAllMocks();
+  vi.clearAllMocks();
 
-    mockOnSuccess = vi.fn();
-    mockOnError = vi.fn();
-    mockOnAttempt = vi.fn();
-    mockOnCancel = vi.fn();
+  mockUser = {
+    user_id: 1,
+    username: 'testuser',
+  };
 
-    ProfileService.updateProfile.mockResolvedValue({
-        ...mockUser,
-        username: 'newuser',
-    });
+  mockDarkMode = false;
+  mockMetricUnits = true;
 
-    // Default to valid fields
-    Validator.validateUsername.mockReturnValue(null);
-    Validator.validateUnits.mockReturnValue(null);
-    Validator.validateTheme.mockReturnValue(null);
+  mockOnSuccess = vi.fn();
+  mockOnError = vi.fn();
+  mockOnAttempt = vi.fn();
+  mockOnCancel = vi.fn();
+
+  ProfileService.updateProfile.mockResolvedValue({
+    ...mockUser,
+    username: 'newuser',
+  });
+
+  PreferencesService.updatePreferences.mockResolvedValue({
+    units: 'imperial',
+    dark_mode: true,
+  });
+
+  // Default to valid fields
+
+  Validator.validateUsername.mockReturnValue(null);
+  Validator.validateUnits.mockReturnValue(null);
+  Validator.validateTheme.mockReturnValue(null);
 });
 
-// Shared render helper
-function renderProfileForm(user = mockUser) {
-    return render(
-        <ProfileForm
-            user={user}
-            onSuccess={mockOnSuccess}
-            onError={mockOnError}
-            onAttempt={mockOnAttempt}
-            onCancel={mockOnCancel}
-        />
-    );
+// SHARED RENDER HELPER
+
+function renderProfileForm(user = mockUser, props = {}) {
+  return render(
+    <ProfileForm
+      user={user}
+      darkMode={mockDarkMode}
+      metricUnits={mockMetricUnits}
+      onSuccess={mockOnSuccess}
+      onError={mockOnError}
+      onAttempt={mockOnAttempt}
+      onCancel={mockOnCancel}
+      {...props}
+    />,
+  );
 }
 
-// Shared form submission helper
-// Shared form submission helper
+// SHARED FORM SUBMISSION HELPER
+
 function fillAndSubmit({
-    username = mockUser.username,
-    units = mockUser.units,
-    theme = mockUser.dark_mode ? 'dark' : 'light',
+  username = mockUser.username,
+  units = mockMetricUnits ? 'metric' : 'imperial',
+  theme = mockDarkMode ? 'dark' : 'light',
 } = {}) {
-    fireEvent.change(screen.getByPlaceholderText('username'), {
-        target: { value: username },
-    });
+  fireEvent.change(screen.getByPlaceholderText('username'), {
+    target: { value: username },
+  });
 
-    const selects = screen.getAllByRole('combobox');
+  const selects = screen.getAllByRole('combobox');
 
-    fireEvent.change(selects[0], {
-        target: { value: units },
-    });
+  fireEvent.change(selects[0], {
+    target: { value: units },
+  });
 
-    fireEvent.change(selects[1], {
-        target: { value: theme },
-    });
+  fireEvent.change(selects[1], {
+    target: { value: theme },
+  });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Update Details' }));
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: 'Update Details',
+    }),
+  );
 }
 
 // RENDERING
 
 test('renders profile form with current user details', () => {
-    renderProfileForm();
+  renderProfileForm();
 
-    expect(screen.getByDisplayValue('testuser')).toBeInTheDocument();
+  expect(screen.getByDisplayValue('testuser')).toBeInTheDocument();
 
-    expect(screen.getAllByRole('combobox')[0]).toHaveValue('metric');
-    expect(screen.getAllByRole('combobox')[1]).toHaveValue('light');
+  expect(screen.getAllByRole('combobox')[0]).toHaveValue('metric');
+  expect(screen.getAllByRole('combobox')[1]).toHaveValue('light');
 
-    expect(screen.getByRole('button', { name: 'Update Details' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+  expect(
+    screen.getByRole('button', {
+      name: 'Update Details',
+    }),
+  ).toBeInTheDocument();
+
+  expect(
+    screen.getByRole('button', {
+      name: 'Cancel',
+    }),
+  ).toBeInTheDocument();
+});
+
+test('renders Imperial when metricUnits is false', () => {
+  mockMetricUnits = false;
+
+  renderProfileForm();
+
+  expect(screen.getAllByRole('combobox')[0]).toHaveValue('imperial');
+});
+
+test('renders Dark Mode when darkMode is true', () => {
+  mockDarkMode = true;
+
+  renderProfileForm();
+
+  expect(screen.getAllByRole('combobox')[1]).toHaveValue('dark');
 });
 
 // SUBMISSION CALLBACKS
 
 test('calls onAttempt when profile update is submitted', () => {
-    renderProfileForm();
+  renderProfileForm();
 
-    fillAndSubmit({ username: 'newuser' });
+  fillAndSubmit({
+    username: 'newuser',
+  });
 
-    expect(mockOnAttempt).toHaveBeenCalledOnce();
+  expect(mockOnAttempt).toHaveBeenCalledOnce();
 });
 
 test('calls onAttempt before validation', () => {
-    Validator.validateUsername.mockReturnValue('Invalid username');
+  Validator.validateUsername.mockReturnValue('Invalid username');
 
-    renderProfileForm();
+  renderProfileForm();
 
-    fillAndSubmit({ username: 'bad username' });
+  fillAndSubmit({
+    username: 'bad username',
+  });
 
-    expect(mockOnAttempt).toHaveBeenCalledOnce();
-    expect(mockOnError).toHaveBeenCalledWith('Invalid username');
+  expect(mockOnAttempt).toHaveBeenCalledOnce();
+
+  expect(mockOnError).toHaveBeenCalledWith('Invalid username');
 });
 
 // NO CHANGES
 
 test('rejects submission when no changes have been made', () => {
-    renderProfileForm();
+  renderProfileForm();
 
-    fillAndSubmit();
+  fillAndSubmit();
 
-    expect(mockOnError).toHaveBeenCalledWith('No changes have been made.');
-    expect(ProfileService.updateProfile).not.toHaveBeenCalled();
-    expect(mockOnSuccess).not.toHaveBeenCalled();
+  expect(mockOnError).toHaveBeenCalledWith('No changes have been made.');
+
+  expect(ProfileService.updateProfile).not.toHaveBeenCalled();
+  expect(PreferencesService.updatePreferences).not.toHaveBeenCalled();
+
+  expect(mockOnSuccess).not.toHaveBeenCalled();
 });
 
 // VALIDATION
 
 test('rejects invalid username', () => {
-    Validator.validateUsername.mockReturnValue('Invalid username');
+  Validator.validateUsername.mockReturnValue('Invalid username');
 
-    renderProfileForm();
+  renderProfileForm();
 
-    fillAndSubmit({ username: 'bad username' });
+  fillAndSubmit({
+    username: 'bad username',
+  });
 
-    expect(mockOnError).toHaveBeenCalledWith('Invalid username');
-    expect(ProfileService.updateProfile).not.toHaveBeenCalled();
+  expect(mockOnError).toHaveBeenCalledWith('Invalid username');
+
+  expect(ProfileService.updateProfile).not.toHaveBeenCalled();
+  expect(PreferencesService.updatePreferences).not.toHaveBeenCalled();
 });
 
 test('rejects invalid units', () => {
-    Validator.validateUnits.mockReturnValue('Invalid unit selection.');
+  Validator.validateUnits.mockReturnValue('Invalid unit selection.');
 
-    renderProfileForm();
+  renderProfileForm();
 
-    fillAndSubmit({ units: 'invalid' });
+  fillAndSubmit({
+    units: 'invalid',
+  });
 
-    expect(mockOnError).toHaveBeenCalledWith('Invalid unit selection.');
-    expect(ProfileService.updateProfile).not.toHaveBeenCalled();
+  expect(mockOnError).toHaveBeenCalledWith('Invalid unit selection.');
+
+  expect(ProfileService.updateProfile).not.toHaveBeenCalled();
+  expect(PreferencesService.updatePreferences).not.toHaveBeenCalled();
 });
 
 test('rejects invalid theme', () => {
-    Validator.validateTheme.mockReturnValue('Invalid theme selection.');
+  Validator.validateTheme.mockReturnValue('Invalid theme selection.');
 
-    renderProfileForm();
+  renderProfileForm();
 
-    fillAndSubmit({ theme: 'dark' });
+  fillAndSubmit({
+    theme: 'dark',
+  });
 
-    expect(mockOnError).toHaveBeenCalledWith('Invalid theme selection.');
-    expect(ProfileService.updateProfile).not.toHaveBeenCalled();
+  expect(mockOnError).toHaveBeenCalledWith('Invalid theme selection.');
+
+  expect(ProfileService.updateProfile).not.toHaveBeenCalled();
+  expect(PreferencesService.updatePreferences).not.toHaveBeenCalled();
 });
 
 // PATCH FIELD SELECTION
 
-test('only sends changed username', async () => {
-    renderProfileForm();
+test('only sends changed username to ProfileService', async () => {
+  renderProfileForm();
 
-    fillAndSubmit({ username: 'newuser' });
+  fillAndSubmit({
+    username: 'newuser',
+  });
 
-    await waitFor(() => {
-        expect(ProfileService.updateProfile).toHaveBeenCalledWith({
-            username: 'newuser',
-        });
+  await waitFor(() => {
+    expect(ProfileService.updateProfile).toHaveBeenCalledWith({
+      username: 'newuser',
     });
+  });
+
+  expect(PreferencesService.updatePreferences).not.toHaveBeenCalled();
 });
 
-test('only sends changed units', async () => {
-    renderProfileForm();
+test('only sends changed units to PreferencesService', async () => {
+  renderProfileForm();
 
-    fillAndSubmit({ units: 'imperial' });
+  fillAndSubmit({
+    units: 'imperial',
+  });
 
-    await waitFor(() => {
-        expect(ProfileService.updateProfile).toHaveBeenCalledWith({
-            units: 'imperial',
-        });
+  await waitFor(() => {
+    expect(PreferencesService.updatePreferences).toHaveBeenCalledWith({
+      units: 'imperial',
     });
+  });
+
+  expect(ProfileService.updateProfile).not.toHaveBeenCalled();
 });
 
-test('only sends changed theme', async () => {
-    renderProfileForm();
+test('only sends changed theme to PreferencesService', async () => {
+  renderProfileForm();
 
-    fillAndSubmit({ theme: 'dark' });
+  fillAndSubmit({
+    theme: 'dark',
+  });
 
-    await waitFor(() => {
-        expect(ProfileService.updateProfile).toHaveBeenCalledWith({
-            dark_mode: true,
-        });
+  await waitFor(() => {
+    expect(PreferencesService.updatePreferences).toHaveBeenCalledWith({
+      dark_mode: true,
     });
+  });
+
+  expect(ProfileService.updateProfile).not.toHaveBeenCalled();
 });
 
-test('sends multiple changed fields together', async () => {
-    renderProfileForm();
+test('sends multiple changed preferences together', async () => {
+  renderProfileForm();
 
-    fillAndSubmit({
-        username: 'newuser',
-        units: 'imperial',
-        theme: 'dark',
+  fillAndSubmit({
+    units: 'imperial',
+    theme: 'dark',
+  });
+
+  await waitFor(() => {
+    expect(PreferencesService.updatePreferences).toHaveBeenCalledWith({
+      units: 'imperial',
+      dark_mode: true,
+    });
+  });
+
+  expect(ProfileService.updateProfile).not.toHaveBeenCalled();
+});
+
+test('sends username and preferences to separate services', async () => {
+  renderProfileForm();
+
+  fillAndSubmit({
+    username: 'newuser',
+    units: 'imperial',
+    theme: 'dark',
+  });
+
+  await waitFor(() => {
+    expect(ProfileService.updateProfile).toHaveBeenCalledWith({
+      username: 'newuser',
     });
 
-    await waitFor(() => {
-        expect(ProfileService.updateProfile).toHaveBeenCalledWith({
-            username: 'newuser',
-            units: 'imperial',
-            dark_mode: true,
-        });
+    expect(PreferencesService.updatePreferences).toHaveBeenCalledWith({
+      units: 'imperial',
+      dark_mode: true,
     });
+  });
 });
 
 // PROFILE UPDATE
 
-test('successfully updates profile and invokes onSuccess', async () => {
-    const updatedUser = {
-        username: 'newuser',
-        units: 'imperial',
-        dark_mode: true,
-    };
+test('successfully updates username and invokes onSuccess', async () => {
+  const updatedUser = {
+    ...mockUser,
+    username: 'newuser',
+  };
 
-    ProfileService.updateProfile.mockResolvedValue(updatedUser);
+  ProfileService.updateProfile.mockResolvedValue(updatedUser);
 
-    renderProfileForm();
+  renderProfileForm();
 
-    fillAndSubmit({
-        username: 'newuser',
-        units: 'imperial',
-        theme: 'dark',
-    });
+  fillAndSubmit({
+    username: 'newuser',
+  });
 
-    await waitFor(() => {
-        expect(mockOnSuccess).toHaveBeenCalledWith(updatedUser);
-    });
+  await waitFor(() => {
+    expect(mockOnSuccess).toHaveBeenCalledWith(updatedUser, null);
+  });
 
-    expect(mockOnError).not.toHaveBeenCalled();
+  expect(mockOnError).not.toHaveBeenCalled();
 });
 
 test('propagates profile update errors through onError', async () => {
-    ProfileService.updateProfile.mockRejectedValue(
-        new Error('Profile update failed')
-    );
+  ProfileService.updateProfile.mockRejectedValue(new Error('Profile update failed'));
 
-    renderProfileForm();
+  renderProfileForm();
 
-    fillAndSubmit({ username: 'newuser' });
+  fillAndSubmit({
+    username: 'newuser',
+  });
 
-    await waitFor(() => {
-        expect(mockOnError).toHaveBeenCalledWith('Profile update failed');
-    });
+  await waitFor(() => {
+    expect(mockOnError).toHaveBeenCalledWith('Profile update failed');
+  });
 
-    expect(mockOnSuccess).not.toHaveBeenCalled();
+  expect(mockOnSuccess).not.toHaveBeenCalled();
+});
+
+// PREFERENCES UPDATE
+
+test('successfully updates preferences and invokes onSuccess', async () => {
+  const updatedPreferences = {
+    units: 'imperial',
+    dark_mode: true,
+  };
+
+  PreferencesService.updatePreferences.mockResolvedValue(updatedPreferences);
+
+  renderProfileForm();
+
+  fillAndSubmit({
+    units: 'imperial',
+    theme: 'dark',
+  });
+
+  await waitFor(() => {
+    expect(mockOnSuccess).toHaveBeenCalledWith(mockUser, updatedPreferences);
+  });
+
+  expect(mockOnError).not.toHaveBeenCalled();
+});
+
+test('propagates preference update errors through onError', async () => {
+  PreferencesService.updatePreferences.mockRejectedValue(new Error('Preference update failed'));
+
+  renderProfileForm();
+
+  fillAndSubmit({
+    units: 'imperial',
+  });
+
+  await waitFor(() => {
+    expect(mockOnError).toHaveBeenCalledWith('Preference update failed');
+  });
+
+  expect(mockOnSuccess).not.toHaveBeenCalled();
+});
+
+// COMBINED UPDATE
+
+test('successfully updates both profile and preferences', async () => {
+  const updatedUser = {
+    ...mockUser,
+    username: 'newuser',
+  };
+
+  const updatedPreferences = {
+    units: 'imperial',
+    dark_mode: true,
+  };
+
+  ProfileService.updateProfile.mockResolvedValue(updatedUser);
+
+  PreferencesService.updatePreferences.mockResolvedValue(updatedPreferences);
+
+  renderProfileForm();
+
+  fillAndSubmit({
+    username: 'newuser',
+    units: 'imperial',
+    theme: 'dark',
+  });
+
+  await waitFor(() => {
+    expect(mockOnSuccess).toHaveBeenCalledWith(updatedUser, updatedPreferences);
+  });
+
+  expect(ProfileService.updateProfile).toHaveBeenCalledOnce();
+  expect(PreferencesService.updatePreferences).toHaveBeenCalledOnce();
+
+  expect(mockOnError).not.toHaveBeenCalled();
 });
 
 // CANCEL
 
 test('calls onCancel when cancel button is clicked', () => {
-    renderProfileForm();
+  renderProfileForm();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: 'Cancel',
+    }),
+  );
 
-    expect(mockOnCancel).toHaveBeenCalledOnce();
+  expect(mockOnCancel).toHaveBeenCalledOnce();
 });
 
 // LOADING
 
 test('disables update button while profile update is processing', async () => {
-    let resolveUpdate;
+  let resolveUpdate;
 
-    ProfileService.updateProfile.mockImplementation(
-        () =>
-            new Promise((resolve) => {
-                resolveUpdate = resolve;
-            })
-    );
+  ProfileService.updateProfile.mockImplementation(
+    () =>
+      new Promise((resolve) => {
+        resolveUpdate = resolve;
+      }),
+  );
 
-    renderProfileForm();
+  renderProfileForm();
 
-    fillAndSubmit({ username: 'newuser' });
+  fillAndSubmit({
+    username: 'newuser',
+  });
 
-    const button = screen.getByRole('button', { name: 'Update Details' });
+  const button = screen.getByRole('button', {
+    name: 'Update Details',
+  });
 
-    await waitFor(() => {
-        expect(button).toBeDisabled();
+  await waitFor(() => {
+    expect(button).toBeDisabled();
+  });
+
+  await act(async () => {
+    resolveUpdate({
+      ...mockUser,
+      username: 'newuser',
     });
+  });
 
-    await act(async () => {
-        resolveUpdate({
-            ...mockUser,
-            username: 'newuser',
-        });
+  await waitFor(() => {
+    expect(button).not.toBeDisabled();
+  });
+
+  expect(mockOnSuccess).toHaveBeenCalledOnce();
+});
+
+test('disables update button while preference update is processing', async () => {
+  let resolveUpdate;
+
+  PreferencesService.updatePreferences.mockImplementation(
+    () =>
+      new Promise((resolve) => {
+        resolveUpdate = resolve;
+      }),
+  );
+
+  renderProfileForm();
+
+  fillAndSubmit({
+    units: 'imperial',
+  });
+
+  const button = screen.getByRole('button', {
+    name: 'Update Details',
+  });
+
+  await waitFor(() => {
+    expect(button).toBeDisabled();
+  });
+
+  await act(async () => {
+    resolveUpdate({
+      units: 'imperial',
+      dark_mode: false,
     });
+  });
 
-    await waitFor(() => {
-        expect(button).not.toBeDisabled();
-    });
+  await waitFor(() => {
+    expect(button).not.toBeDisabled();
+  });
 
-    expect(mockOnSuccess).toHaveBeenCalledOnce();
+  expect(mockOnSuccess).toHaveBeenCalledOnce();
+});
+
+test('re-enables update button after an error', async () => {
+  ProfileService.updateProfile.mockRejectedValue(new Error('Update failed'));
+
+  renderProfileForm();
+
+  fillAndSubmit({
+    username: 'newuser',
+  });
+
+  const button = screen.getByRole('button', {
+    name: 'Update Details',
+  });
+
+  await waitFor(() => {
+    expect(mockOnError).toHaveBeenCalledWith('Update failed');
+    expect(button).not.toBeDisabled();
+  });
 });

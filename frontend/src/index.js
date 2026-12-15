@@ -12,6 +12,7 @@ import App from './App';
 import reportWebVitals from './reportWebVitals';
 import { AuthProvider } from './api/auth/AuthContext';
 import { initAppInsights, trackMetric } from './appInsights';
+import { PreferencesProvider } from './api/pref/PreferenceContext';
 
 initAppInsights();
 
@@ -20,7 +21,10 @@ root.render(
   <React.StrictMode>
     {/*Allow children (the app) to access authorisation context*/}
     <AuthProvider>
-      <App />
+      {/*Handle preferences*/}
+      <PreferencesProvider>
+        <App />
+      </PreferencesProvider>
     </AuthProvider>
   </React.StrictMode>,
 );

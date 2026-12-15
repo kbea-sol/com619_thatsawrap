@@ -6,12 +6,10 @@
   border: var(--border-width) solid var(--md-outline);
   border-radius: clamp(8px, 1.1vw, 15px);
   box-shadow: var(--shadow-md);
-
   width: 100%;
   max-width: 241px;
   min-height: clamp(48px, 6.1vw, 80px);
   height: auto;
-
   padding: clamp(8px, 1vw, 12px);
   font-family: var(--font-family-heading);
   font-style: normal;

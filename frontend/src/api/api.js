@@ -13,29 +13,35 @@ export function callApi(path, options = {}) {
 async function realApi(path, options = {}) {
   const response = await fetch(path, options);
 
-  const responseBody = await response.text();
-
   if (!response.ok) {
-    console.error(`API request failed: ${responseBody}`)
+    const responseBody = await response.text();
+
+    console.error(`API request failed: ${responseBody}`);
 
     //Modifiable variable, default value
     let detail = `API request failed: ${response.status}`;
 
     //attempt to parse as json, if no value fallback to detail
     //if json error fallback to response body
-    try{
-      const data = JSON.parse(responseBody)
-      detail = data.detail || detail
-    } catch{
-      detail = responseBody || detail
+    try {
+      const data = JSON.parse(responseBody);
+      detail = data.detail || detail;
+    } catch {
+      detail = responseBody || detail;
     }
     //and throw
-    throw new Error(detail)
+    throw new Error(detail);
   }
 
   if (response.status === 204) {
     return null;
   }
+
+  if (options.responseType === 'blob') {
+    return response.blob();
+  }
+
+  const responseBody = await response.text();
 
   return JSON.parse(responseBody);
 }

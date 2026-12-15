@@ -2,20 +2,36 @@
 # Run with: docker compose -f compose.dev.yaml up -d --build
 name: thatsawrap
 services:
-  frontend:
-    image: thatsawrap/frontend
-    build:
-      context: ./frontend
-      args:
-        # optional, leave unset in .env to run without monitoring
-        - VITE_APPINSIGHTS_CONNECTION_STRING=${VITE_APPINSIGHTS_CONNECTION_STRING:-}
+  nginx:
+    image: nginx:alpine
+    volumes:
+      - ./nginx/nginx_template.conf:/etc/nginx/templates/default.conf.template:ro
+    environment:
+      BACKEND_PORT_SUFFIX: ":3001"
     ports:
-      - '8000:80'
+      - 8000:80
     depends_on:
       - backend
+      - frontend
+  frontend:
+    image: 'node:22'
+    user: 'node'
+    working_dir: /home/node/app
+    environment:
+      - NODE_ENV=development
+      - WDS_SOCKET_PORT=0
+    volumes:
+      - ./frontend/:/home/node/app
+    expose:
+      - '3000'
+    ports:
+      - '3000:3000'
+    command: sh -c "npm install && npm start"
   backend:
     image: thatsawrap/backend
-    build: ./backend
+    build: 
+      context: ./backend
+      dockerfile: Dockerfile.dev
     working_dir: /usr/src/app
     volumes:
       - ./backend/:/usr/src/app
