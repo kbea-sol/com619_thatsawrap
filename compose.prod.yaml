@@ -7,25 +7,27 @@ services:
       context: .
       dockerfile: frontend/Dockerfile.prod
     ports:
-      - 8000:8080
+      - 8000:80
     depends_on:
       - backend
+    environment:
+      BACKEND_PORT_SUFFIX: ":3001"
   backend:
     image: thatsawrap/backend
-    build: 
+    build:
       context: ./backend
       dockerfile: Dockerfile.prod
     working_dir: /usr/src/app
     expose:
       - '3001'
-    command: 'python src/server.py'
+    command: python src/server.py
     environment:
-      - DEBUG=false
-      - PYTHONPATH=/usr/src/app
-      - ARG_SECRET_KEY=dev_secret_key
-      - ARG_DUMMY_HASH=dev_dummy_hash
+      DEBUG: "false"
+      PYTHONPATH: /usr/src/app
     env_file:
       - path: ./.env
+        required: true
+      - path: ./backend/.env
         required: true
     depends_on:
       db:

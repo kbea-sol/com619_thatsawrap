@@ -1,0 +1,95 @@
+name: E2E production tests
+
+on: 
+  workflow_call:
+
+jobs:
+  e2e-test-prod:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # set dummmy postgres password for test only
+    env:
+      POSTGRES_PASSWORD: e2e-test-prod-password
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # create .env file to hold necessary variables
+      - name: Create .env file for tests
+        run: |
+          cat > .env <<'EOF'
+          POSTGRES_PASSWORD=e2e-test-prod-password
+          EOF
+
+      # download build images
+      - name: Load frontend build image
+        uses: actions/download-artifact@v8
+        with:
+          name: frontend-image
+          path: images
+
+      - name: Load backend build image
+        uses: actions/download-artifact@v8
+        with:
+          name: backend-image
+          path: images
+
+      - name: Pull third party dependencies
+        run: |
+          docker pull mcr.microsoft.com/playwright:v1.65.1-noble
+          docker pull postgres:17
+
+      # load images in docker
+      - name: Load frontend image
+        run: docker load --input images/frontend-image.tar.gz
+
+      - name: Load backend image
+        run: docker load --input images/backend-image.tar.gz
+
+      # run images
+      - name: Start app from images
+        run: docker compose -f compose.e2e-prod.yaml up -d --no-build --pull never
+        env:
+          TAG: ${{ github.sha }}
+      # run tests
+      - name: Run playwright tests
+        run: docker compose -f compose.e2e-prod.yaml run --rm playwright
+        env:
+          TAG: ${{ github.sha }}
+
+      - name: Show container logs if test failed
+        if: failure()
+        run: docker compose -f compose.e2e-prod.yaml logs
+        env:
+          TAG: ${{ github.sha }}
+
+      - name: Save test report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+          retention-days: 1
+        
+        # Used to check health of containers. Useful for debugging
+      - name: Diagnose containers
+        if: failure()
+        run: |
+          docker inspect --format '{{json .State.Health}}' e2e-prod-tests-backend-1
+          docker compose -f compose.e2e-prod.yaml logs backend
+          docker compose -f compose.e2e-prod.yaml ps -a
+          docker compose -f compose.e2e-prod.yaml logs frontend
+          docker exec e2e-prod-tests-frontend-1 sh -c "grep -r listen /etc/nginx/" || true
+        env:
+          TAG: ${{ github.sha }}
+
+      # stop test, close containers
+      - name: Stop e2e test containers
+        if: always()
+        run: docker compose -f compose.e2e-prod.yaml down
+        env:
+          TAG: ${{ github.sha }}
+

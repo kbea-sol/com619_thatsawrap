@@ -1,13 +1,26 @@
 import './CreateEditRecipe.css';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { addIngredient, addStep,  getMeasurementOptions, handleSubmit, removeIngredient, removeStep, updateIngredient, updateStep } from './CreateEditRecipeService';
-import {getRecipe} from '../DisplayRecipe/DisplayRecipeService'
+import {
+  addIngredient,
+  addStep,
+  getMeasurementOptions,
+  handleSubmit,
+  removeIngredient,
+  removeStep,
+  updateIngredient,
+  updateStep,
+} from './CreateEditRecipeService';
+import { getRecipe } from '../DisplayRecipe/DisplayRecipeService';
 import { useAuthContext } from '../../api/auth/AuthContext';
+import { usePreferencesContext } from '../../api/pref/PreferenceContext';
 
 function CreateEditRecipe() {
   const navigate = useNavigate();
   const { user } = useAuthContext();
+  const username = user?.username;
+  const userUnits = user?.units;
+  const { metricUnits } = usePreferencesContext();
 
   // Recipe Details
   const [title, setTitle] = useState('');
@@ -27,23 +40,30 @@ function CreateEditRecipe() {
   const isEditing = Boolean(recipe_id);
 
   useEffect(() => {
-    if (!isEditing || !user) return;
+    if (!isEditing || !username) return;
+
+    // Ignore stale responses so an earlier recipe load cannot overwrite the current form
+    let isCurrent = true;
 
     // Define the units
-    let is_imperial = user.units == "imperial"
+    let is_imperial = userUnits == 'imperial';
 
     getRecipe(recipe_id)
       .then((data) => {
+        if (!isCurrent) return;
+
         // Set the primitive attributes
         setTitle(data.recipe.title);
         setPrivacy(data.recipe.is_private ? 'private' : 'public');
 
         // Set the lists attributes
-        setIngredients(data.recipe.ingredients.map((ingredient) => ({
-          name: ingredient.ingredient_name,
-          quantity: is_imperial ? ingredient.imperial_quantity : ingredient.metric_quantity,
-          measurement: is_imperial ? ingredient.imperial_unit : ingredient.metric_unit
-        })));
+        setIngredients(
+          data.recipe.ingredients.map((ingredient) => ({
+            name: ingredient.ingredient_name,
+            quantity: is_imperial ? ingredient.imperial_quantity : ingredient.metric_quantity,
+            measurement: is_imperial ? ingredient.imperial_unit : ingredient.metric_unit,
+          })),
+        );
         setSteps(data.recipe.steps.map((step) => step.instruction));
 
         // Set the image
@@ -52,19 +72,35 @@ function CreateEditRecipe() {
         }
       })
       .catch((error) => {
-        console.error(error)
+        if (!isCurrent) return;
+
+        console.error(error);
         setError(error.message);
       });
-  }, [recipe_id, isEditing]);
-  
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [recipe_id, isEditing, username, userUnits]);
+
   useEffect(() => {
-    getMeasurementOptions()
-      .then((data) => setMeasurement_options(data))
+    let isCurrent = true;
+
+    getMeasurementOptions(metricUnits ? 'metric' : 'imperial')
+      .then((data) => {
+        if (isCurrent) setMeasurement_options(data);
+      })
       .catch((error) => {
-        console.error(error)
+        if (!isCurrent) return;
+
+        console.error(error);
         setError(error.message);
       });
-  }, []);
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [metricUnits]);
 
   const imageInputRef = useRef(null);
 
@@ -81,7 +117,6 @@ function CreateEditRecipe() {
     return () => URL.revokeObjectURL(previewUrl);
   }, [image]);
 
-
   let submitButtonText;
 
   if (isEditing) {
@@ -94,17 +129,31 @@ function CreateEditRecipe() {
     <main className="CreateRecipePage">
       <form
         className="CreateRecipeContent"
-        onSubmit={(event)=>handleSubmit(event, isEditing, {setError, setSuccess, setSubmitting, title, privacy, image, ingredients, steps, navigate}, recipe_id)}
+        onSubmit={(event) =>
+          handleSubmit(
+            event,
+            isEditing,
+            {
+              setError,
+              setSuccess,
+              setSubmitting,
+              title,
+              privacy,
+              image,
+              ingredients,
+              steps,
+              navigate,
+            },
+            recipe_id,
+          )
+        }
       >
         {/* Recipe image */}
         <section className="CreateRecipeImageSection">
           <div className="CreateRecipeImagePanel">
             <div className="CreateRecipeImagePreview">
               {imagePreview ? (
-                <img
-                  src={imagePreview}
-                  alt="Recipe preview"
-                />
+                <img src={imagePreview} alt="Recipe preview" />
               ) : (
                 <button
                   type="button"
@@ -133,23 +182,15 @@ function CreateEditRecipe() {
             type="file"
             accept="image/*"
             aria-label="Upload recipe image"
-            onChange={(event) =>
-              setImage(event.target.files?.[0] || null)
-            }
+            onChange={(event) => setImage(event.target.files?.[0] || null)}
           />
         </section>
 
         {/* Recipe details */}
         <section className="CreateRecipeFields">
-
           {/* Title */}
-          <label
-            className="CreateRecipeTitleLabel"
-            htmlFor="recipe-title"
-          >
-            <span className="visually-hidden">
-              Recipe title
-            </span>
+          <label className="CreateRecipeTitleLabel" htmlFor="recipe-title">
+            <span className="visually-hidden">Recipe title</span>
 
             <input
               id="recipe-title"
@@ -164,18 +205,14 @@ function CreateEditRecipe() {
           </label>
 
           {/* Privacy */}
-          <label
-            className="CreateRecipePrivacy"
-            htmlFor="recipe-privacy"
-          >
-            <span className="visually-hidden">
-              Recipe privacy
-            </span>
+          <label className="CreateRecipePrivacy" htmlFor="recipe-privacy">
+            <span className="visually-hidden">Recipe privacy</span>
 
             <select
               id="recipe-privacy"
               value={privacy}
               onChange={(event) => setPrivacy(event.target.value)}
+              aria-label="Privacy"
             >
               <option value="private">Private</option>
               <option value="public">Public</option>
@@ -188,22 +225,15 @@ function CreateEditRecipe() {
 
             <div className="CreateRecipeDynamicList">
               {ingredients.map((ingredient, index) => (
-                <div
-                  className="CreateRecipeIngredientRow"
-                  key={`ingredient-${index}`}
-                >
+                <div className="CreateRecipeIngredientRow" key={`ingredient-${index}`}>
                   <input
                     type="text"
                     placeholder={`Ingredient ${index + 1}`}
                     aria-label={`Ingredient ${index + 1}`}
+                    className="entry-field"
                     value={ingredient.name}
                     onChange={(event) =>
-                      updateIngredient(
-                        index,
-                        'name',
-                        event.target.value,
-                        setIngredients
-                      )
+                      updateIngredient(index, 'name', event.target.value, setIngredients)
                     }
                   />
 
@@ -213,14 +243,10 @@ function CreateEditRecipe() {
                     step="any"
                     placeholder="Quantity"
                     aria-label={`Quantity for ingredient ${index + 1}`}
+                    className="entry-field"
                     value={ingredient.quantity}
                     onChange={(event) =>
-                      updateIngredient(
-                        index,
-                        'quantity',
-                        event.target.value,
-                        setIngredients
-                      )
+                      updateIngredient(index, 'quantity', event.target.value, setIngredients)
                     }
                   />
 
@@ -228,20 +254,12 @@ function CreateEditRecipe() {
                     aria-label={`Measurement for ingredient ${index + 1}`}
                     value={ingredient.measurement}
                     onChange={(event) =>
-                      updateIngredient(
-                        index,
-                        'measurement',
-                        event.target.value,
-                        setIngredients
-                      )
+                      updateIngredient(index, 'measurement', event.target.value, setIngredients)
                     }
                   >
-                  <option value="">Measurement</option>
+                    <option value="">Measurement</option>
                     {measurement_options.map((unit) => (
-                      <option
-                        key={unit.measurement_id}
-                        value={unit.unit}
-                      >
+                      <option key={unit.measurement_id} value={unit.unit}>
                         {unit.unit}
                       </option>
                     ))}
@@ -262,7 +280,7 @@ function CreateEditRecipe() {
             <button
               type="button"
               className="CreateRecipeAddButton"
-              onClick={()=>addIngredient(setIngredients)}
+              onClick={() => addIngredient(setIngredients)}
             >
               + Add ingredient
             </button>
@@ -274,18 +292,13 @@ function CreateEditRecipe() {
 
             <div className="CreateRecipeDynamicList">
               {steps.map((step, index) => (
-                <div
-                  className="CreateRecipeListRow"
-                  key={`step-${index}`}
-                >
+                <div className="CreateRecipeListRow" key={`step-${index}`}>
                   <textarea
                     placeholder={`Step ${index + 1}`}
                     aria-label={`Method step ${index + 1}`}
                     rows={2}
                     value={step}
-                    onChange={(event) =>
-                      updateStep(index, event.target.value, setSteps)
-                    }
+                    onChange={(event) => updateStep(index, event.target.value, setSteps)}
                   />
 
                   <button
@@ -303,7 +316,7 @@ function CreateEditRecipe() {
             <button
               type="button"
               className="CreateRecipeAddButton"
-              onClick={()=>addStep(setSteps)}
+              onClick={() => addStep(setSteps)}
             >
               + Add step
             </button>
@@ -311,29 +324,19 @@ function CreateEditRecipe() {
 
           {/* Feedback messages */}
           {error && (
-            <p
-              className="CreateRecipeMessage CreateRecipeError"
-              role="alert"
-            >
+            <p className="CreateRecipeMessage CreateRecipeError" role="alert">
               {error}
             </p>
           )}
 
           {success && (
-            <output className="CreateRecipeMessage CreateRecipeSuccess">
-              {success}
-            </output>
+            <output className="CreateRecipeMessage CreateRecipeSuccess">{success}</output>
           )}
 
           {/* Submit button */}
-          <button
-            className="CreateRecipeSubmitButton"
-            type="submit"
-            disabled={submitting}
-          >
+          <button className="CreateRecipeSubmitButton" type="submit" disabled={submitting}>
             {submitButtonText}
           </button>
-
         </section>
       </form>
     </main>
