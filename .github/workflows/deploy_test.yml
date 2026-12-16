@@ -108,4 +108,5 @@ jobs:
           az containerapp update \
             --name frontend \
             --resource-group thatsawrap-test \
-            --image "$AZURE_CONTAINER_REGISTRY_NAME.azurecr.io/thatsawrap/nginxfrontend:$TAG"
+            --image "$AZURE_CONTAINER_REGISTRY_NAME.azurecr.io/thatsawrap/nginxfrontend:$TAG" \
+            --set-env-vars "BACKEND_PORT_SUFFIX="
