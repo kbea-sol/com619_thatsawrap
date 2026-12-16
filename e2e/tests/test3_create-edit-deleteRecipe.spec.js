@@ -180,6 +180,9 @@ test('user recipe appears on home page', async ({ page }) => {
     // create recipe
     await page.getByRole('button', { name: 'Create recipe' }).click();
 
+    // wait for the recipe to be created before leaving the page
+    await expect(page.getByRole('heading', { name: 'Test Wrap' })).toBeVisible();
+
     // return to home page
     await page.getByRole('button', { name: 'Toggle menu' }).click();
     await page.getByRole('link', { name: 'Home' }).click();
@@ -197,6 +200,9 @@ test('user can edit recipe from home page', async ({ page }) => {
     await openCreateRecipePage(page);
     await fillRecipeForm(page);
     await page.getByRole('button', { name: 'Create recipe' }).click();
+
+    // wait for the recipe to be created before leaving the page
+    await expect(page.getByRole('heading', { name: 'Test Wrap' })).toBeVisible();
 
     // return to home page
     await page.getByRole('button', { name: 'Toggle menu' }).click();
