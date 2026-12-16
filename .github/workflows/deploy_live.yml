@@ -22,7 +22,7 @@ env:
   AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
   AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID_PROD }}
   AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID_PROD }}
-  AZURE_CONTAINER_REGISTRY_NAME: thatsawrapcrtest
+  AZURE_CONTAINER_REGISTRY_NAME: thatsawrapcrprod
 
 jobs:
   deploy:
@@ -108,4 +108,5 @@ jobs:
           az containerapp update \
             --name frontend-prod \
             --resource-group thatsawrap-prod-rg \
-            --image "$AZURE_CONTAINER_REGISTRY_NAME.azurecr.io/thatsawrap/nginxfrontend-prod:$TAG"
+            --image "$AZURE_CONTAINER_REGISTRY_NAME.azurecr.io/thatsawrap/nginxfrontend-prod:$TAG" \
+            --set-env-vars "BACKEND_PORT_SUFFIX="
