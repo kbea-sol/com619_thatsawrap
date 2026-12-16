@@ -22,15 +22,13 @@
       Learn how to configure a non-root public URL by running `npm run build`.
     -->
 
-    <!--Google Analytics Embedding-->
-    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PX7JL9Z9"></script>
+    <!-- Google Tag Manager -->
     <script>
       window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      gtag('js', new Date());
+      window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
     </script>
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PX7JL9Z9"></script>
+    <!-- End Google Tag Manager -->
 
     <title>That's a Wrap</title>
   </head>
