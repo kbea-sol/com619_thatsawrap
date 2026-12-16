@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useAuthContext } from '../auth/AuthContext';
 import PreferencesService from './PreferencesService';
 
@@ -10,6 +10,8 @@ export default function usePreferences() {
 
   //loading flag
   const [preferencesLoading, setPreferencesLoading] = useState(true);
+  //ref copy of the loading flag, updates straight away unlike state
+  const preferencesLoadingRef = useRef(true);
 
   //default values
   const [darkMode, setDarkMode] = useState(false);
@@ -40,6 +42,7 @@ export default function usePreferences() {
 
     async function loadPreferences() {
       //set loading flag
+      preferencesLoadingRef.current = true;
       setPreferencesLoading(true);
 
       //if user, load from database
@@ -52,6 +55,7 @@ export default function usePreferences() {
       }
 
       //unset loading flag
+      preferencesLoadingRef.current = false;
       setPreferencesLoading(false);
     }
 
@@ -66,7 +70,8 @@ export default function usePreferences() {
   //update preferences
   useEffect(() => {
     //do not save until preferences have loaded
-    if (preferencesLoading) return;
+    //use the ref so this works even in the same render that loading starts
+    if (preferencesLoadingRef.current) return;
 
     const preferences = {
       dark_mode: darkMode,
