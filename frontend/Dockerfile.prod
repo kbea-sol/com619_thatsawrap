@@ -6,8 +6,13 @@ COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 
 COPY frontend/vite.config.js frontend/index.html ./
+COPY frontend/.env.production ./
 COPY frontend/public ./public
 COPY frontend/src ./src
+
+# vite reads the app insights connection string from .env.production; --build-arg overrides it
+ARG VITE_APPINSIGHTS_CONNECTION_STRING
+
 RUN npm run build
 
 FROM nginx:alpine
