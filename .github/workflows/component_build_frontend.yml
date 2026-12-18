@@ -16,6 +16,7 @@ jobs:
           docker build \
             -t thatsawrap-nginxfrontend:${{ github.sha }} \
             -f frontend/Dockerfile.prod \
+            --build-arg VITE_APPINSIGHTS_CONNECTION_STRING=${{ secrets.VITE_APPINSIGHTS_CONNECTION_STRING }} \
             .
       #save the image as gunzip (compressed)
       - name: Save image

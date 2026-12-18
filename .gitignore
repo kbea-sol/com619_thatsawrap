@@ -11,3 +11,4 @@
 backend/htmlcov/
 
 **/.pytest_cache
+infra/main.json
